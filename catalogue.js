@@ -3,7 +3,8 @@
 //   theme : "matiere" | "mouvement" | "ondes"
 //   statut : "en-ligne" (carte cliquable) ou "bientot" (carte grisée, annoncée)
 //   niveau : facultatif, "seconde" par défaut ; "quatrieme" pour la 4e (thèmes de la 4e dans niveaux.js :
-//            "matiere-4" | "mouvement-4" | "energie-4" | "signaux-4")
+//            "matiere-4" | "mouvement-4" | "energie-4" | "signaux-4") ; "terminale" pour la Terminale
+//            (thèmes "matiere-t" | "mouvement-t" | "energie-t" | "ondes-t")
 window.THEMES = [
   { id: "matiere",   titre: "Constitution et transformations de la matière", couleur: "#7a3fd0" },
   { id: "mouvement", titre: "Mouvement et interactions",                      couleur: "#1f7fbf" },
@@ -409,6 +410,16 @@ window.CATALOGUE = [
     niveau: "quatrieme",
     chapitre: "Vitesse et mouvement",
     mots: ["vitesse", "v = d / t", "km/h et m/s", "chronophotographie", "mouvement uniforme", "accéléré", "ralenti", "trajectoire", "référentiel", "relativité du mouvement", "exercices"],
+    statut: "en-ligne"
+  },
+  {
+    dossier: "lunette-astronomique",
+    titre: "La lunette astronomique",
+    resume: "Lunette afocale de Kepler construite pas à pas, grossissement G = f'1/f'2, cercle oculaire, mise au point (œil myope, projection du Soleil), lunette de Galilée, lunette terrestre avec véhicule, et la vue dans l'oculaire (Lune, Jupiter, Saturne). Exercices corrigés.",
+    theme: "ondes-t",
+    niveau: "terminale",
+    chapitre: "Former des images",
+    mots: ["lunette afocale", "objectif", "oculaire", "grossissement", "diamètre apparent", "cercle oculaire", "lunette de Galilée", "véhicule", "exercices"],
     statut: "en-ligne"
   }
 ];

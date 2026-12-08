@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La lunette astronomique</title>
+<meta name="description" content="Simulation interactive de la lunette astronomique (Terminale, spécialité physique-chimie) : lunette afocale de Kepler, grossissement, cercle oculaire, mise au point, lunette de Galilée, lunette terrestre, vue dans l'oculaire, exercices corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#b03a5b; --accent-soft:#fbeaf0; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --grid:rgba(60,80,120,.09); --axis:#5a6478; --lens:#2b6fb3; --lens-fill:rgba(90,160,230,.16);
+  --rb:#d9822b; --rb-fill:rgba(217,130,43,.16); --ra:#1e9a55; --ra-fill:rgba(30,154,85,.14);
+  --cons:#8a4fd6; --img:#d0342c; --focal:#7c8598; --co:#c21f7a;
+  --sky:#0b1530; --sky2:#1a2a55;
+  --ok:#1e8a4c; --ok-soft:#e5f5ea; --ko:#c0392b; --ko-soft:#fbe9e7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#f07a9a; --accent-soft:#3a1d27; --accent-ink:#1a0b10;
+    --canvas:#141821; --grid:rgba(190,205,235,.08); --axis:#9aa3b6; --lens:#7fb6ee; --lens-fill:rgba(120,180,240,.13);
+    --rb:#f2a65a; --rb-fill:rgba(242,166,90,.16); --ra:#4fd08a; --ra-fill:rgba(79,208,138,.13);
+    --cons:#b78cff; --img:#ff7a6e; --focal:#8f99ad; --co:#ff6fb8;
+    --sky:#05091a; --sky2:#10183a;
+    --ok:#5fd08e; --ok-soft:#173022; --ko:#ff8a7a; --ko-soft:#3a1f1c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#f07a9a; --accent-soft:#3a1d27; --accent-ink:#1a0b10;
+  --canvas:#141821; --grid:rgba(190,205,235,.08); --axis:#9aa3b6; --lens:#7fb6ee; --lens-fill:rgba(120,180,240,.13);
+  --rb:#f2a65a; --rb-fill:rgba(242,166,90,.16); --ra:#4fd08a; --ra-fill:rgba(79,208,138,.13);
+  --cons:#b78cff; --img:#ff7a6e; --focal:#8f99ad; --co:#ff6fb8;
+  --sky:#05091a; --sky2:#10183a;
+  --ok:#5fd08e; --ok-soft:#173022; --ko:#ff8a7a; --ko-soft:#3a1f1c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:80ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tabs button{background:var(--bg);color:var(--text);border-color:var(--border)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);
+  border:1px solid var(--border);touch-action:none}
+#cv{aspect-ratio:1000/560}
+#cvx{aspect-ratio:1000/430;margin-top:8px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:1rem;margin:0 0 .35rem}
+.panel [data-mode]{display:flex;flex-direction:column;gap:12px}
+.panel [data-mode][hidden]{display:none}
+button{font:inherit;font-weight:600;padding:.45rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:40px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid3 button{padding:.35rem .4rem;font-size:.86rem}
+.sl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center}
+.sl label{font-weight:600;font-size:.92rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:6.5ch;text-align:right}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+.check{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.check i{display:inline-block;flex:none;width:18px;height:3px;border-radius:2px}
+.check input{flex:none}
+select{font:inherit;padding:.3rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.selrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selrow label{font-weight:600;font-size:.92rem}
+.res{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:.5rem .7rem;font-size:.92rem}
+.res table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.res td{padding:1px 0;vertical-align:top}
+.res td:last-child{text-align:right;font-weight:700}
+.res .hl td{color:var(--accent)}
+.tag{display:inline-block;font-weight:700;border-radius:6px;padding:0 .45rem;font-size:.85rem}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.ko{background:var(--ko-soft);color:var(--ko)}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+.small{font-size:.85rem;color:var(--muted)}
+.ov{text-decoration:overline}
+/* ---------- exercices : fond bleu ciel (commun/exercices.css) ---------- */
+.exercices > h2{margin:0 0 .2rem;font-size:1.25rem}
+.exercices button{background:var(--ex-chip);border-color:var(--ex-chip);color:var(--ex-chip-ink)}
+.exercices button.ghost{background:transparent;color:var(--ex-chip)}
+.exo-box{background:var(--surface);border:1px solid var(--ex-line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.exo-box h3{margin:0 0 .4rem;font-size:1.05rem}
+.exo-box h3 span{color:var(--ex-ink)}
+.exo-box p{margin:.3rem 0}
+.exo-box .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.fb{margin-top:8px;padding:.45rem .7rem;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.fb.ko{display:block;background:var(--ko-soft);color:var(--ko)}
+.fb.mid{display:block;background:var(--ex-mid-soft);color:var(--ex-mid)}
+.fb ul{margin:.2rem 0 0;padding-left:1.2rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+.scene:fullscreen{overflow:auto;border-radius:0;padding:14px 20px;width:100vw;height:100vh}
+.scene:fullscreen .layout{grid-template-columns:auto 340px;justify-content:center}
+.scene:fullscreen #cv{height:calc(100vh - 170px);width:auto;max-width:calc(100vw - 400px)}
+.scene:fullscreen .memo{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+<script src="../commun/integre.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>La lunette astronomique</h1>
+    <a href="../terminale/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Une lunette est modélisée par deux lentilles minces : l'<strong>objectif</strong> (L<sub>1</sub>, grande distance focale), qui donne
+    une image intermédiaire de l'astre, et l'<strong>oculaire</strong> (L<sub>2</sub>), qui sert de loupe pour regarder cette image.
+    Construis le trajet de la lumière pas à pas, mesure le <strong>grossissement</strong>, trouve le <strong>cercle oculaire</strong>,
+    fais la <strong>mise au point</strong>, puis compare avec la lunette de <strong>Galilée</strong> et la lunette <strong>terrestre</strong>.
+    Le dernier onglet montre ce que l'on voit vraiment dans l'oculaire. Des exercices corrigés t'attendent en bas de la page.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation de la lunette astronomique">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="afo" aria-selected="true">1. Lunette afocale</button>
+      <button type="button" role="tab" data-tab="cer" aria-selected="false">2. Cercle oculaire</button>
+      <button type="button" role="tab" data-tab="map" aria-selected="false">3. Mise au point</button>
+      <button type="button" role="tab" data-tab="gal" aria-selected="false">4. Lunette de Galilée</button>
+      <button type="button" role="tab" data-tab="ter" aria-selected="false">5. Lunette terrestre</button>
+      <button type="button" role="tab" data-tab="vue" aria-selected="false">6. Dans l'oculaire</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Schéma optique de la lunette : axe optique, objectif, oculaire, foyers, faisceaux lumineux"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <!-- ===== 1. Afocale (Kepler) ===== -->
+        <div data-mode="afo">
+          <div>
+            <h2>Réglages</h2>
+            <div class="sl">
+              <label for="afo-f1">f'<sub>1</sub></label><input id="afo-f1" type="range" min="15" max="60" step="1" value="40"><output id="afo-f1-o"></output>
+              <label for="afo-f2">f'<sub>2</sub></label><input id="afo-f2" type="range" min="3" max="20" step="0.5" value="10"><output id="afo-f2-o"></output>
+              <label for="afo-a">α</label><input id="afo-a" type="range" min="0.5" max="8" step="0.1" value="3"><output id="afo-a-o"></output>
+              <label for="afo-D">D objectif</label><input id="afo-D" type="range" min="2" max="14" step="0.5" value="10"><output id="afo-D-o"></output>
+              <label for="afo-D2">D oculaire</label><input id="afo-D2" type="range" min="2" max="12" step="0.5" value="8"><output id="afo-D2-o"></output>
+            </div>
+            <p class="small" style="margin:.3rem 0 0">Astuce : attrape l'étoile B<sub>∞</sub> à gauche pour changer l'angle α.</p>
+          </div>
+          <div>
+            <h2>Afficher</h2>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="afo-sb" checked><i style="background:var(--rb)"></i><span>Faisceau de B<sub>∞</sub></span></label>
+              <label class="check"><input type="checkbox" id="afo-sa"><i style="background:var(--ra)"></i><span>Faisceau de A<sub>∞</sub></span></label>
+              <label class="check"><input type="checkbox" id="afo-sc" checked><i style="background:var(--cons)"></i><span>Rayons de construction</span></label>
+              <label class="check"><input type="checkbox" id="afo-sang" checked><span>Angles α et α'</span></label>
+              <label class="check"><input type="checkbox" id="afo-sf" checked><span>Plans focaux</span></label>
+              <label class="check"><input type="checkbox" id="afo-sg"><span>Quadrillage (1 cm)</span></label>
+            </div>
+          </div>
+          <div class="grid2">
+            <button id="afo-step" type="button">Construire pas à pas</button>
+            <button class="ghost fs" type="button">Plein écran</button>
+          </div>
+          <div class="res" id="res-afo"></div>
+        </div>
+
+        <!-- ===== 2. Cercle oculaire ===== -->
+        <div data-mode="cer" hidden>
+          <div>
+            <h2>Réglages</h2>
+            <div class="sl">
+              <label for="cer-f1">f'<sub>1</sub></label><input id="cer-f1" type="range" min="15" max="60" step="1" value="36"><output id="cer-f1-o"></output>
+              <label for="cer-f2">f'<sub>2</sub></label><input id="cer-f2" type="range" min="3" max="20" step="0.5" value="9"><output id="cer-f2-o"></output>
+              <label for="cer-a">α</label><input id="cer-a" type="range" min="0" max="6" step="0.1" value="3"><output id="cer-a-o"></output>
+              <label for="cer-D">D objectif</label><input id="cer-D" type="range" min="2" max="14" step="0.5" value="10"><output id="cer-D-o"></output>
+              <label for="cer-eye">Œil (O<sub>2</sub>œil)</label><input id="cer-eye" type="range" min="1" max="30" step="0.1" value="20"><output id="cer-eye-o"></output>
+              <label for="cer-p">Pupille</label><input id="cer-p" type="range" min="0.5" max="5" step="0.1" value="2.5"><output id="cer-p-o"></output>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="cer-cons" checked><i style="background:var(--cons)"></i><span>Construire l'image du bord de l'objectif</span></label>
+            <label class="check"><input type="checkbox" id="cer-sg"><span>Quadrillage (1 cm)</span></label>
+          </div>
+          <div class="grid2">
+            <button id="cer-go" type="button">Placer l'œil au cercle oculaire</button>
+            <button class="ghost fs" type="button">Plein écran</button>
+          </div>
+          <div class="res" id="res-cer"></div>
+        </div>
+
+        <!-- ===== 3. Mise au point ===== -->
+        <div data-mode="map" hidden>
+          <div>
+            <h2>Réglages</h2>
+            <div class="sl">
+              <label for="map-f1">f'<sub>1</sub></label><input id="map-f1" type="range" min="15" max="50" step="1" value="30"><output id="map-f1-o"></output>
+              <label for="map-f2">f'<sub>2</sub></label><input id="map-f2" type="range" min="4" max="15" step="0.5" value="8"><output id="map-f2-o"></output>
+              <label for="map-d">Tirage Δ</label><input id="map-d" type="range" min="-4" max="6" step="0.1" value="0"><output id="map-d-o"></output>
+              <label for="map-a">α</label><input id="map-a" type="range" min="0.5" max="6" step="0.1" value="3"><output id="map-a-o"></output>
+            </div>
+            <p class="small" style="margin:.3rem 0 0">Δ = F'<sub>1</sub>F<sub>2</sub> : décalage de l'oculaire par rapport au réglage afocal. Tu peux aussi faire glisser l'oculaire sur le schéma.</p>
+          </div>
+          <div class="grid3">
+            <button id="map-p0" class="ghost" type="button">Afocale</button>
+            <button id="map-p1" class="ghost" type="button">Œil myope</button>
+            <button id="map-p2" class="ghost" type="button">Projection</button>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="map-sa" checked><i style="background:var(--ra)"></i><span>Faisceau de A<sub>∞</sub></span></label>
+            <label class="check"><input type="checkbox" id="map-sg"><span>Quadrillage (1 cm)</span></label>
+          </div>
+          <button class="ghost fs" type="button">Plein écran</button>
+          <div class="res" id="res-map"></div>
+        </div>
+
+        <!-- ===== 4. Galilée ===== -->
+        <div data-mode="gal" hidden>
+          <div>
+            <h2>Réglages</h2>
+            <div class="sl">
+              <label for="gal-f1">f'<sub>1</sub></label><input id="gal-f1" type="range" min="15" max="60" step="1" value="40"><output id="gal-f1-o"></output>
+              <label for="gal-f2">f'<sub>2</sub></label><input id="gal-f2" type="range" min="-20" max="-3" step="0.5" value="-10"><output id="gal-f2-o"></output>
+              <label for="gal-a">α</label><input id="gal-a" type="range" min="0.5" max="8" step="0.1" value="3"><output id="gal-a-o"></output>
+              <label for="gal-D">D objectif</label><input id="gal-D" type="range" min="2" max="14" step="0.5" value="10"><output id="gal-D-o"></output>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="gal-sb" checked><i style="background:var(--rb)"></i><span>Faisceau de B<sub>∞</sub></span></label>
+            <label class="check"><input type="checkbox" id="gal-sa"><i style="background:var(--ra)"></i><span>Faisceau de A<sub>∞</sub></span></label>
+            <label class="check"><input type="checkbox" id="gal-sc" checked><i style="background:var(--cons)"></i><span>Rayons de construction</span></label>
+            <label class="check"><input type="checkbox" id="gal-sang" checked><span>Angles α et α'</span></label>
+            <label class="check"><input type="checkbox" id="gal-kep"><span>Comparer avec Kepler</span></label>
+            <label class="check"><input type="checkbox" id="gal-sg"><span>Quadrillage (1 cm)</span></label>
+          </div>
+          <div class="grid2">
+            <button id="gal-step" type="button">Construire pas à pas</button>
+            <button class="ghost fs" type="button">Plein écran</button>
+          </div>
+          <div class="res" id="res-gal"></div>
+        </div>
+
+        <!-- ===== 5. Terrestre ===== -->
+        <div data-mode="ter" hidden>
+          <div>
+            <h2>Réglages</h2>
+            <div class="sl">
+              <label for="ter-f1">f'<sub>1</sub></label><input id="ter-f1" type="range" min="15" max="45" step="1" value="28"><output id="ter-f1-o"></output>
+              <label for="ter-f3">f'<sub>3</sub> véhicule</label><input id="ter-f3" type="range" min="2" max="8" step="0.5" value="4"><output id="ter-f3-o"></output>
+              <label for="ter-g">|γ| véhicule</label><input id="ter-g" type="range" min="0.5" max="2.5" step="0.1" value="1"><output id="ter-g-o"></output>
+              <label for="ter-f2">f'<sub>2</sub></label><input id="ter-f2" type="range" min="3" max="12" step="0.5" value="6"><output id="ter-f2-o"></output>
+              <label for="ter-a">α</label><input id="ter-a" type="range" min="0.5" max="5" step="0.1" value="2.5"><output id="ter-a-o"></output>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="ter-sa"><i style="background:var(--ra)"></i><span>Faisceau de A<sub>∞</sub></span></label>
+            <label class="check"><input type="checkbox" id="ter-sc" checked><i style="background:var(--cons)"></i><span>Rayons de construction</span></label>
+            <label class="check"><input type="checkbox" id="ter-sang" checked><span>Angles α et α'</span></label>
+            <label class="check"><input type="checkbox" id="ter-sg"><span>Quadrillage (1 cm)</span></label>
+          </div>
+          <button class="ghost fs" type="button">Plein écran</button>
+          <div class="res" id="res-ter"></div>
+        </div>
+
+        <!-- ===== 6. Vue dans l'oculaire ===== -->
+        <div data-mode="vue" hidden>
+          <div>
+            <h2>Réglages</h2>
+            <div class="selrow" style="margin-bottom:8px">
+              <label for="vue-cible">Cible</label>
+              <select id="vue-cible">
+                <option value="lune">La Lune</option>
+                <option value="jupiter">Jupiter et ses satellites</option>
+                <option value="saturne">Saturne et ses anneaux</option>
+                <option value="voilier">Un voilier à 3 km</option>
+              </select>
+            </div>
+            <div class="selrow" style="margin-bottom:8px">
+              <label for="vue-type">Lunette</label>
+              <select id="vue-type">
+                <option value="kep">Kepler (astronomique)</option>
+                <option value="gal">Galilée</option>
+                <option value="ter">Terrestre (avec véhicule)</option>
+              </select>
+            </div>
+            <div class="selrow" style="margin-bottom:8px">
+              <label for="vue-f1">Objectif f'<sub>1</sub></label>
+              <select id="vue-f1">
+                <option value="500">500 mm</option>
+                <option value="700">700 mm</option>
+                <option value="900" selected>900 mm</option>
+                <option value="1200">1 200 mm</option>
+              </select>
+            </div>
+            <div class="selrow" style="margin-bottom:8px">
+              <label for="vue-f2">Oculaire f'<sub>2</sub></label>
+              <select id="vue-f2">
+                <option value="40">40 mm</option>
+                <option value="25">25 mm</option>
+                <option value="20" selected>20 mm</option>
+                <option value="12">12 mm</option>
+                <option value="9">9 mm</option>
+                <option value="6">6 mm</option>
+                <option value="4">4 mm</option>
+              </select>
+            </div>
+            <div class="sl">
+              <label for="vue-D">D objectif</label><input id="vue-D" type="range" min="50" max="150" step="5" value="90"><output id="vue-D-o"></output>
+              <label for="vue-ch">Champ apparent</label><input id="vue-ch" type="range" min="30" max="80" step="1" value="50"><output id="vue-ch-o"></output>
+            </div>
+          </div>
+          <button class="ghost fs" type="button">Plein écran</button>
+          <div class="res" id="res-vue"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Lunette afocale</h3>Le foyer image F'<sub>1</sub> de l'objectif est confondu avec le foyer objet F<sub>2</sub> de l'oculaire :
+        un objet à l'infini donne une image à l'infini. L'œil observe sans accommoder. Longueur : O<sub>1</sub>O<sub>2</sub> = f'<sub>1</sub> + f'<sub>2</sub>.</div>
+      <div><h3>Grossissement</h3>G = α' / α, où α est le diamètre apparent de l'objet à l'œil nu et α' celui de l'image vue dans la lunette.
+        Pour une lunette afocale (petits angles, tan α ≈ α en radian) : <strong>G = f'<sub>1</sub> / f'<sub>2</sub></strong>.</div>
+      <div><h3>Cercle oculaire</h3>C'est l'image de l'objectif donnée par l'oculaire. Toute la lumière qui traverse la lunette y passe :
+        c'est là qu'on place l'œil. Son diamètre vaut d = D / G (D : diamètre de l'objectif).</div>
+    </div>
+  </section>
+
+  <!-- ===================== EXERCICES ===================== -->
+  <section class="scene exercices" id="sc-exo" aria-labelledby="h-exo">
+    <h2 id="h-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="small" style="margin:0">Les valeurs changent à chaque nouvel énoncé. Vérifie ta réponse ou affiche la correction.</p>
+
+    <div class="exo-box" id="cx">
+      <h3><span>Exercice 1.</span> Construire la marche d'un faisceau</h3>
+      <p id="cx-txt"></p>
+      <p>a) Fais glisser le point <strong style="color:var(--img)">B<sub>1</sub></strong> à l'endroit où l'objectif forme l'image de l'étoile B<sub>∞</sub>.<br>
+        b) Fais glisser la poignée <strong style="color:var(--rb)">◆</strong> à droite pour orienter le faisceau qui sort de l'oculaire.</p>
+      <canvas id="cvx" role="img" aria-label="Figure de l'exercice : objectif, oculaire, foyers et faisceau incident issu d'une étoile"></canvas>
+      <div class="row">
+        <button id="cx-check" type="button">Vérifier</button>
+        <button id="cx-corr" class="ghost" type="button">Voir la correction</button>
+        <button id="cx-new" class="ghost" type="button">Nouvelle figure</button>
+        <label class="check"><input type="checkbox" id="cx-gal"><span>Avec une lunette de Galilée</span></label>
+      </div>
+      <div class="fb" id="cx-fb" aria-live="polite"></div>
+    </div>
+
+    <div class="exo-box">
+      <h3><span>Exercice 2.</span> Calculs sur la lunette</h3>
+      <div id="exo"></div>
+    </div>
+  </section>
+</div>
+<footer>
+  <span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie</span>
+  <span>Terminale · spécialité physique-chimie · Former des images</span>
+</footer>
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   La lunette astronomique : modélisation par des lentilles minces.
+   Unités du schéma : cm. Axe optique horizontal, lumière de gauche à droite.
+   Un rayon = (hauteur y, pente m = dy/dx). Lentille mince de distance focale f' :
+   y inchangé, m' = m − y / f'. Objet à l'infini « au-dessus de l'axe » vu sous
+   l'angle α : rayons de pente −tan α.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const W = 1000, H = 560;
+const deg = Math.PI / 180;
+const C = {};
+const CVARS = ['bg','surface','text','muted','border','accent','accent-soft','canvas','grid','axis','lens','lens-fill',
+  'rb','rb-fill','ra','ra-fill','cons','img','focal','co','sky','sky2','ok','ko'];
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  CVARS.forEach(k => C[k] = cs.getPropertyValue('--' + k).trim());
+}
+readTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); draw(); drawX(); });
+
+/* ---------- nombres en français ---------- */
+const fr = (x, d = 1) => (Math.abs(x) < 1e-12 ? 0 : x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }).replace('-', '−');
+const frs = (x, d = 1) => (x > 0 ? '+' : '') + fr(x, d);
+const sig = (x, n = 3) => { if (!isFinite(x) || x === 0) return fr(0, n - 1); const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12); return fr(x, Math.max(0, n - 1 - e)); };
+
+/* ---------- canvas haute définition ---------- */
+function prep(cv, w0, h0) {
+  const w = cv.clientWidth || w0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const pw = Math.round(w * dpr), ph = Math.round(w * dpr * h0 / w0);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const c = cv.getContext('2d');
+  c.setTransform(pw / w0, 0, 0, pw / w0, 0, 0);
+  return c;
+}
+const cv = $('cv');
+let ctx = cv.getContext('2d');
+
+/* ---------- repère monde → écran ---------- */
+const V = { xmin: -10, xmax: 70, k: 12, ky: 12, ev: 1, cy: H / 2 };
+/* maxR : demi-hauteur utile (cm). Si le schéma est très allongé, on dilate l'échelle verticale (×1 à ×4). */
+function fit(xmin, xmax, cy = H / 2, maxR = 0) {
+  V.xmin = xmin; V.xmax = xmax; V.k = W / (xmax - xmin); V.cy = cy;
+  V.ev = maxR > 0 ? Math.max(1, Math.min(4, Math.floor(H * 0.36 / (maxR * V.k) * 2) / 2)) : 1;
+  V.ky = V.k * V.ev;
+}
+function evLabel() {
+  if (V.ev <= 1) return;
+  txt(`Échelle verticale dilatée × ${fr(V.ev, V.ev % 1 ? 1 : 0)} (les angles paraissent plus grands)`, 12, 16, C.muted, 'left', '600 12px system-ui, sans-serif');
+}
+const sx = x => (x - V.xmin) * V.k;
+const sy = y => V.cy - y * V.ky;
+const wx = X => X / V.k + V.xmin;
+const wy = Y => (V.cy - Y) / V.ky;
+
+/* ---------- optique ---------- */
+function traceRay(L, h, s) {
+  const st = []; let x = L[0].x, y = h, m = s, blocked = -1;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    y += m * (l.x - x); x = l.x;
+    if (blocked < 0 && Math.abs(y) > l.R + 1e-9) blocked = i;
+    m -= y / l.f;
+    st.push({ x, y, m });
+  }
+  return { h, s, st, blocked };
+}
+/* image, après la lentille i, d'un point à l'infini (pente s) */
+function imgAfter(L, s, i) {
+  const a = traceRay(L, 0, s).st[i], b = traceRay(L, 1, s).st[i];
+  if (Math.abs(a.m - b.m) < 1e-10) return { inf: true, m: a.m };
+  const x = a.x + (b.y - a.y) / (a.m - b.m);
+  return { inf: false, x, y: a.y + a.m * (x - a.x) };
+}
+/* image d'un point (x0, y0) à distance finie par une lentille */
+function imgPoint(l, x0, y0) {
+  const u = x0 - l.x;
+  if (Math.abs(u + l.f) < 1e-9) return { inf: true };
+  const v = 1 / (1 / l.f + 1 / u);
+  return { inf: false, x: l.x + v, y: y0 * v / u };
+}
+
+/* ---------- dessin ---------- */
+function seg(x1, y1, x2, y2, col, w = 1.6, dash = null) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(sx(x1), sy(y1)); ctx.lineTo(sx(x2), sy(y2)); ctx.stroke(); ctx.restore();
+}
+function txt(s, X, Y, col, align = 'center', font = '600 14px system-ui, sans-serif', base = 'middle') {
+  ctx.save(); ctx.fillStyle = col; ctx.font = font; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, X, Y); ctx.restore();
+}
+function halo(s, X, Y, col, align = 'center', font = '600 14px system-ui, sans-serif') {
+  ctx.save(); ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = C.canvas; ctx.lineJoin = 'round'; ctx.strokeText(s, X, Y);
+  ctx.fillStyle = col; ctx.fillText(s, X, Y); ctx.restore();
+}
+function dot(x, y, col, r = 4) { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx(x), sy(y), r, 0, 7); ctx.fill(); ctx.restore(); }
+function arrowHead(X1, Y1, X2, Y2, col, size = 9) {
+  const a = Math.atan2(Y2 - Y1, X2 - X1);
+  ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X2, Y2);
+  ctx.lineTo(X2 - size * Math.cos(a - .38), Y2 - size * Math.sin(a - .38));
+  ctx.lineTo(X2 - size * Math.cos(a + .38), Y2 - size * Math.sin(a + .38)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+/* flèche verticale (objet, image) */
+function vArrow(x, y, col, dashed = false, label = '', w = 3) {
+  const X = sx(x), Y0 = sy(0), Y1 = sy(y);
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; if (dashed) ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.moveTo(X, Y0); ctx.lineTo(X, Y1); ctx.stroke(); ctx.restore();
+  if (Math.abs(Y1 - Y0) > 6) arrowHead(X, Y0, X, Y1, col, 11);
+  if (label) halo(label, X + 16, Y1 + (y > 0 ? -2 : 4), col, 'left', '700 15px system-ui, sans-serif');
+}
+/* flèche de rayon (indique le sens de propagation) */
+function rayArrow(x1, y1, x2, y2, col) {
+  const xm = (x1 + x2) / 2, ym = (y1 + y2) / 2, X = sx(xm), Y = sy(ym);
+  const dx = sx(x2) - sx(x1), dy = sy(y2) - sy(y1), n = Math.hypot(dx, dy) || 1;
+  if (n < 40) return;
+  arrowHead(X - dx / n * 6, Y - dy / n * 6, X + dx / n * 3, Y + dy / n * 3, col, 8);
+}
+
+function drawGrid() {
+  if (V.k < 5) return;
+  ctx.save(); ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = Math.ceil(V.xmin); x <= V.xmax; x++) { const X = Math.round(sx(x)) + .5; ctx.moveTo(X, 0); ctx.lineTo(X, H); }
+  const ym = H / 2 / V.ky + Math.abs(V.cy - H / 2) / V.ky + 1;
+  for (let y = -Math.ceil(ym); y <= ym; y++) { const Y = Math.round(sy(y)) + .5; if (Y < 0 || Y > H) continue; ctx.moveTo(0, Y); ctx.lineTo(W, Y); }
+  ctx.stroke(); ctx.restore();
+}
+function drawAxis() {
+  ctx.save(); ctx.strokeStyle = C.axis; ctx.lineWidth = 1.2; ctx.setLineDash([14, 5, 3, 5]);
+  ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.stroke(); ctx.restore();
+  arrowHead(W - 30, sy(0), W - 6, sy(0), C.axis, 9);
+}
+function drawLens(l) {
+  const X = sx(l.x), Yt = sy(l.R), Yb = sy(-l.R), conv = l.f > 0;
+  // forme de lentille légère
+  const bw = Math.max(5, Math.min(14, l.R * V.ky * 0.16));
+  ctx.save(); ctx.fillStyle = C['lens-fill'];
+  ctx.beginPath();
+  if (conv) { ctx.moveTo(X, Yt); ctx.quadraticCurveTo(X + 2 * bw, sy(0), X, Yb); ctx.quadraticCurveTo(X - 2 * bw, sy(0), X, Yt); }
+  else { ctx.moveTo(X - bw, Yt); ctx.lineTo(X + bw, Yt); ctx.quadraticCurveTo(X + 2, sy(0), X + bw, Yb); ctx.lineTo(X - bw, Yb); ctx.quadraticCurveTo(X - 2, sy(0), X - bw, Yt); }
+  ctx.fill(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = C.lens; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(X, Yt); ctx.lineTo(X, Yb); ctx.stroke(); ctx.restore();
+  if (conv) { arrowHead(X, Yt + 14, X, Yt - 1, C.lens, 12); arrowHead(X, Yb - 14, X, Yb + 1, C.lens, 12); }
+  else { arrowHead(X, Yt - 12, X, Yt + 1, C.lens, 12); arrowHead(X, Yb + 12, X, Yb - 1, C.lens, 12); }
+  if (l.role) txt(l.role, X, Yt - 30, C.lens, 'center', '700 13px system-ui, sans-serif');
+  if (l.name) txt(l.name, X, Yt - 15, C.lens, 'center', '600 13px system-ui, sans-serif');
+  halo(l.O, X - 9, sy(0) + 13, C.text, 'right', '600 13px system-ui, sans-serif');
+}
+/* foyers : on regroupe les foyers confondus (F'1 = F2) */
+function drawFoci(L, below = true) {
+  const pts = [];
+  const add = (x, lab) => { const p = pts.find(q => Math.abs(q.x - x) < 0.05); if (p) p.lab.push(lab); else pts.push({ x, lab: [lab] }); };
+  L.forEach(l => { add(l.x - l.f, 'F' + l.i); add(l.x + l.f, "F'" + l.i); });
+  pts.forEach((p, j) => {
+    if (p.x < V.xmin || p.x > V.xmax) return;
+    const X = sx(p.x);
+    ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X, sy(0) - 6); ctx.lineTo(X, sy(0) + 6); ctx.stroke(); ctx.restore();
+    halo(p.lab.join(' = '), X, sy(0) + (below ? 20 : -16), C.text, 'center', '600 13px system-ui, sans-serif');
+  });
+}
+function focalPlane(x, col = C.focal) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.moveTo(sx(x), 20); ctx.lineTo(sx(x), H - 20); ctx.stroke(); ctx.restore();
+}
+/* tracé d'un rayon : du bord gauche jusqu'à la lentille n (exclue = n lentilles traversées) puis jusqu'à toX */
+function rayPath(L, r, opt = {}) {
+  const n = opt.n === undefined ? L.length : opt.n;
+  const col = opt.col || C.rb, w = opt.w || 1.7;
+  const x0 = opt.fromX !== undefined ? opt.fromX : V.xmin;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = opt.alpha || 1;
+  ctx.beginPath();
+  let x = x0, y = r.h + r.s * (x0 - L[0].x);
+  ctx.moveTo(sx(x), sy(y));
+  const pts = [[x, y]];
+  let stop = false;
+  for (let i = 0; i < L.length; i++) {
+    const p = r.st[i];
+    const target = i < n ? p.x : (opt.toX !== undefined ? Math.min(opt.toX, p.x) : p.x);
+    const pm = i === 0 ? r.s : r.st[i - 1].m, px = i === 0 ? L[0].x : r.st[i - 1].x, py = i === 0 ? r.h : r.st[i - 1].y;
+    if (i >= n) {
+      const yt = py + pm * (target - px); ctx.lineTo(sx(target), sy(yt)); pts.push([target, yt]); stop = true; break;
+    }
+    ctx.lineTo(sx(p.x), sy(p.y)); pts.push([p.x, p.y]);
+    if (r.blocked === i) { stop = true; break; }
+  }
+  if (!stop) {
+    const p = r.st[L.length - 1], xe = opt.toX !== undefined ? opt.toX : V.xmax + 5;
+    const ye = p.y + p.m * (xe - p.x); ctx.lineTo(sx(xe), sy(ye)); pts.push([xe, ye]);
+  }
+  ctx.stroke(); ctx.restore();
+  if (opt.arrows !== false) for (let j = 0; j + 1 < pts.length; j++) rayArrow(pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1], col);
+  return pts;
+}
+/* prolongements virtuels (pointillés) d'un rayon vers les images de chaque étage */
+function rayVirtual(L, r, imgs, col, n = L.length) {
+  for (let i = 0; i < Math.min(n, L.length); i++) {
+    if (r.blocked >= 0 && r.blocked <= i) return;
+    const I = imgs[i]; if (!I || I.inf || Math.abs(I.x) > 1e4) continue;
+    const a = r.st[i], next = L[i + 1];
+    if (next && I.x > next.x + 1e-6 && i + 1 < n + 1) {
+      const yn = a.y + a.m * (next.x - a.x);
+      seg(next.x, yn, I.x, I.y, col, 1.3, [5, 5]);
+    }
+    if (I.x < a.x - 1e-6) seg(a.x, a.y, I.x, I.y, col, 1.3, [5, 5]);
+  }
+}
+/* faisceau plein entre deux rayons extrêmes */
+function beamFill(L, rTop, rBot, col) {
+  const path = r => { const p = [[V.xmin, r.h + r.s * (V.xmin - L[0].x)]]; r.st.forEach(q => p.push([q.x, q.y])); const q = r.st[r.st.length - 1]; p.push([V.xmax + 5, q.y + q.m * (V.xmax + 5 - q.x)]); return p; };
+  const a = path(rTop), b = path(rBot);
+  ctx.save(); ctx.fillStyle = col;
+  for (let j = 0; j + 1 < a.length; j++) {
+    ctx.beginPath(); ctx.moveTo(sx(a[j][0]), sy(a[j][1])); ctx.lineTo(sx(a[j + 1][0]), sy(a[j + 1][1]));
+    ctx.lineTo(sx(b[j + 1][0]), sy(b[j + 1][1])); ctx.lineTo(sx(b[j][0]), sy(b[j][1])); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+/* étoile (point B∞) */
+function star(X, Y, col, r = 10) {
+  ctx.save(); ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; ctx.lineTo(X + rr * Math.cos(a), Y + rr * Math.sin(a)); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+/* arc d'angle entre deux directions (en radians, repère écran) */
+function angleArc(X, Y, a1, a2, rad, col, label, lx, ly) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X, Y, rad, Math.min(a1, a2), Math.max(a1, a2)); ctx.stroke(); ctx.restore();
+  if (label) halo(label, lx, ly, col, 'center', '700 15px system-ui, sans-serif');
+}
+/* angle d'entrée α (en O1) et angle de sortie α' (au centre de la dernière lentille), tracés dans le repère écran */
+function drawAngles(L, s, mOut, xo, opts = {}) {
+  const X1 = sx(L[0].x), Y1 = sy(0);
+  const aSrc = Math.atan2(s * V.ky, -V.k);            // vers la source (écran, y vers le bas) ; proche de π
+  const a1 = aSrc < 0 ? aSrc + 2 * Math.PI : aSrc;
+  const r1 = 62;
+  ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.moveTo(X1, Y1); ctx.lineTo(X1 + (r1 + 16) * Math.cos(a1), Y1 + (r1 + 16) * Math.sin(a1)); ctx.stroke(); ctx.restore();
+  const m1 = (Math.PI + a1) / 2;
+  angleArc(X1, Y1, Math.PI, a1, r1, C.accent, 'α', X1 + (r1 + 14) * Math.cos(m1), Y1 + (r1 + 14) * Math.sin(m1) + (a1 < Math.PI ? -6 : 6));
+  if (mOut === null || !isFinite(mOut)) return;
+  const X2 = sx(xo), aOut = Math.atan2(-mOut * V.ky, V.k), r2 = opts.r2 || 70;
+  ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(X2, Y1); ctx.lineTo(X2 + (r2 + 30) * Math.cos(aOut), Y1 + (r2 + 30) * Math.sin(aOut)); ctx.stroke(); ctx.restore();
+  const m2 = aOut / 2;
+  angleArc(X2, Y1, 0, aOut, r2, C.accent, "α'", X2 + (r2 + 16) * Math.cos(m2), Y1 + (r2 + 16) * Math.sin(m2) + (aOut > 0 ? 6 : -6));
+}
+
+/* =====================================================================
+   Réglages
+   ===================================================================== */
+const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+let mode = 'afo';
+const step = { afo: 99, gal: 99 };
+const NSTEP = 5;
+const num = id => parseFloat($(id).value);
+const outs = {
+  'afo-f1': v => fr(v, 0) + ' cm', 'afo-f2': v => fr(v, 1) + ' cm', 'afo-a': v => fr(v, 1) + '°', 'afo-D': v => fr(v, 1) + ' cm', 'afo-D2': v => fr(v, 1) + ' cm',
+  'cer-f1': v => fr(v, 0) + ' cm', 'cer-f2': v => fr(v, 1) + ' cm', 'cer-a': v => fr(v, 1) + '°', 'cer-D': v => fr(v, 1) + ' cm', 'cer-eye': v => fr(v, 1) + ' cm', 'cer-p': v => fr(v, 1) + ' cm',
+  'map-f1': v => fr(v, 0) + ' cm', 'map-f2': v => fr(v, 1) + ' cm', 'map-d': v => frs(v, 1) + ' cm', 'map-a': v => fr(v, 1) + '°',
+  'gal-f1': v => fr(v, 0) + ' cm', 'gal-f2': v => fr(v, 1) + ' cm', 'gal-a': v => fr(v, 1) + '°', 'gal-D': v => fr(v, 1) + ' cm',
+  'ter-f1': v => fr(v, 0) + ' cm', 'ter-f3': v => fr(v, 1) + ' cm', 'ter-g': v => fr(v, 1), 'ter-f2': v => fr(v, 1) + ' cm', 'ter-a': v => fr(v, 1) + '°',
+  'vue-D': v => fr(v, 0) + ' mm', 'vue-ch': v => fr(v, 0) + '°'
+};
+function syncOuts() { for (const id in outs) { const o = $(id + '-o'); if (o) o.textContent = outs[id](num(id)); } }
+document.querySelectorAll('.panel input, .panel select').forEach(el => el.addEventListener('input', () => { syncOuts(); draw(); }));
+tabs.forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.tab;
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t === b)));
+  document.querySelectorAll('.panel [data-mode]').forEach(p => p.hidden = p.dataset.mode !== mode);
+  draw();
+}));
+document.querySelectorAll('.fs').forEach(b => b.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('sc').requestFullscreen()));
+document.addEventListener('fullscreenchange', () => setTimeout(draw, 60));
+function stepButton(m) {
+  const b = $(m + '-step');
+  if (step[m] >= NSTEP) b.textContent = 'Construire pas à pas';
+  else b.textContent = `Étape suivante (${step[m] + 1} / ${NSTEP})`;
+}
+['afo', 'gal'].forEach(m => $(m + '-step').addEventListener('click', () => {
+  step[m] = step[m] >= NSTEP ? 0 : step[m] + 1; stepButton(m); draw();
+}));
+['afo-f1', 'afo-f2', 'afo-a', 'gal-f1', 'gal-f2', 'gal-a'].forEach(id => $(id).addEventListener('input', () => {}));
+
+const setMsg = h => { $('msg').innerHTML = h; };
+const setRes = (id, rows) => {
+  $(id).innerHTML = '<table>' + rows.map(r => `<tr${r[2] ? ' class="hl"' : ''}><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
+};
+
+/* =====================================================================
+   1. Lunette afocale de Kepler et 4. lunette de Galilée (même moteur)
+   ===================================================================== */
+const STEP_TXT = {
+  afo: [
+    "<strong>Étape 0.</strong> L'objectif L<sub>1</sub> (grande distance focale) et l'oculaire L<sub>2</sub> (petite distance focale) ont le même axe optique. La lunette est <strong>afocale</strong> : le foyer image F'<sub>1</sub> de l'objectif est confondu avec le foyer objet F<sub>2</sub> de l'oculaire.",
+    "<strong>Étape 1.</strong> L'astre est à l'infini : chaque point, comme B<sub>∞</sub>, envoie un <strong>faisceau de rayons parallèles</strong>, incliné d'un angle α par rapport à l'axe. α est le <strong>diamètre apparent</strong> sous lequel on voit l'objet à l'œil nu.",
+    "<strong>Étape 2.</strong> Le rayon qui passe par le centre optique O<sub>1</sub> n'est pas dévié. Un faisceau parallèle converge dans le <strong>plan focal image</strong> de l'objectif : l'image intermédiaire B<sub>1</sub> est à l'intersection de ce rayon et du plan focal (A<sub>1</sub> est en F'<sub>1</sub>). A<sub>1</sub>B<sub>1</sub> = f'<sub>1</sub> × tan α.",
+    "<strong>Étape 3.</strong> Tous les rayons du faisceau issu de B<sub>∞</sub> passent par B<sub>1</sub> après l'objectif. L'image intermédiaire A<sub>1</sub>B<sub>1</sub> est <strong>réelle et renversée</strong>.",
+    "<strong>Étape 4.</strong> B<sub>1</sub> est dans le <strong>plan focal objet</strong> de l'oculaire : les rayons qui en sont issus ressortent <strong>parallèles entre eux</strong>. Pour trouver leur direction, on trace le rayon de construction B<sub>1</sub>O<sub>2</sub>, qui n'est pas dévié.",
+    "<strong>Étape 5.</strong> Les rayons émergents sont parallèles à (B<sub>1</sub>O<sub>2</sub>) : l'image finale est <strong>à l'infini</strong>, vue sous l'angle α'. L'œil l'observe sans accommoder. Comme tan α = A<sub>1</sub>B<sub>1</sub>/f'<sub>1</sub> et tan α' = A<sub>1</sub>B<sub>1</sub>/f'<sub>2</sub>, on obtient pour de petits angles <strong>G = α'/α = f'<sub>1</sub>/f'<sub>2</sub></strong>."
+  ],
+  gal: [
+    "<strong>Étape 0.</strong> L'oculaire de Galilée est une lentille <strong>divergente</strong> (f'<sub>2</sub> < 0), placée <strong>avant</strong> le foyer F'<sub>1</sub> de l'objectif. Pour une lunette afocale, F'<sub>1</sub> est encore confondu avec le foyer objet F<sub>2</sub>, qui est ici <strong>derrière</strong> l'oculaire. Longueur : O<sub>1</sub>O<sub>2</sub> = f'<sub>1</sub> + f'<sub>2</sub> = f'<sub>1</sub> − |f'<sub>2</sub>|.",
+    "<strong>Étape 1.</strong> Le point B<sub>∞</sub> de l'astre envoie un faisceau parallèle incliné de α (diamètre apparent à l'œil nu).",
+    "<strong>Étape 2.</strong> Le rayon passant par O<sub>1</sub> n'est pas dévié. Le faisceau <em>convergerait</em> en B<sub>1</sub>, dans le plan focal image de l'objectif… mais l'oculaire l'intercepte avant : B<sub>1</sub> est un <strong>objet virtuel</strong> pour l'oculaire (pointillés).",
+    "<strong>Étape 3.</strong> Tous les rayons issus de l'objectif se dirigent vers B<sub>1</sub>. Ils rencontrent l'oculaire avant d'y arriver.",
+    "<strong>Étape 4.</strong> B<sub>1</sub> est dans le plan focal objet de l'oculaire divergent : les rayons ressortent parallèles entre eux, parallèles au rayon de construction qui passe par O<sub>2</sub> en se dirigeant vers B<sub>1</sub> (non dévié).",
+    "<strong>Étape 5.</strong> Les rayons émergents descendent comme les rayons incidents : l'image est <strong>droite</strong>, à l'infini, vue sous l'angle α'. On a encore <strong>G = α'/α = f'<sub>1</sub>/|f'<sub>2</sub>|</strong>. Lunette plus courte, image droite, mais champ de vision étroit (pas de cercle oculaire accessible)."
+  ]
+};
+function sceneKG(m) {
+  const g = m === 'gal';
+  const f1 = num(m + '-f1'), f2 = num(m + '-f2'), a = num(m + '-a') * deg, D = num(m + '-D');
+  const D2 = g ? Math.max(5, D * 0.6) : num('afo-D2');
+  const e = f1 + f2;
+  const L = [
+    { x: 0, f: f1, R: D / 2, i: '₁', name: 'L₁', role: 'Objectif', O: 'O₁' },
+    { x: e, f: f2, R: D2 / 2, i: '₂', name: 'L₂', role: 'Oculaire', O: 'O₂' }
+  ];
+  return { g, f1, f2, a, D, D2, e, L, s: -Math.tan(a) };
+}
+function drawKG(m) {
+  const S = sceneKG(m), { L, s, f1, f2, e, g } = S;
+  const st = step[m] >= NSTEP ? NSTEP : step[m];
+  const showB = $(m + '-sb').checked, showA = $(m + '-sa').checked, showC = $(m + '-sc').checked, showAng = $(m + '-sang').checked;
+  const Ltot = Math.max(f1, e);
+  const left = Math.max(10, 0.26 * Ltot), right = Math.max(16, 0.5 * Ltot);
+  fit(-left, Math.max(f1, e) + right, H / 2, Math.max(S.D / 2, S.D2 / 2, f1 * Math.tan(S.a) + 0.6) + 1.2);
+  if ($(m + '-sg').checked) drawGrid();
+  drawAxis(); evLabel();
+  if (m === 'afo' && $('afo-sf').checked) { focalPlane(f1); }
+  if (m === 'gal') focalPlane(f1);
+  // comparaison Kepler (Galilée)
+  if (g && $('gal-kep').checked) {
+    const fk = Math.abs(f2), Lk = [{ x: 0, f: f1, R: S.D / 2 }, { x: f1 + fk, f: fk, R: 99 }];
+    const X = sx(f1 + fk);
+    ctx.save(); ctx.globalAlpha = .45; ctx.strokeStyle = C.lens; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X, sy(S.D2 / 2)); ctx.lineTo(X, sy(-S.D2 / 2)); ctx.stroke(); ctx.restore();
+    halo('Oculaire de Kepler', X, sy(S.D2 / 2) - 12, C.muted, 'center', '600 12px system-ui, sans-serif');
+    const hk = [-S.D / 2 * .8, 0, S.D / 2 * .8];
+    hk.forEach(h => rayPath(Lk, traceRay(Lk, h, s), { col: C.muted, w: 1.1, alpha: .5, arrows: false, fromX: f1 + fk - 0.01 }));
+    // longueur comparée
+    const yb = -Math.max(S.D / 2, S.D2 / 2) - 3.2;
+    seg(0, yb, f1 + fk, yb, C.muted, 1.2); arrowHead(sx(1), sy(yb), sx(0), sy(yb), C.muted, 7); arrowHead(sx(f1 + fk - 1), sy(yb), sx(f1 + fk), sy(yb), C.muted, 7);
+    halo('Kepler : ' + fr(f1 + fk, 1) + ' cm', sx((f1 + fk) / 2), sy(yb) + 13, C.muted, 'center', '600 12px system-ui, sans-serif');
+  }
+  // longueur de la lunette
+  {
+    const yb = -Math.max(S.D / 2, S.D2 / 2) - 1.6;
+    seg(0, yb, e, yb, C.muted, 1.2); arrowHead(sx(1), sy(yb), sx(0), sy(yb), C.muted, 7); arrowHead(sx(e - 1), sy(yb), sx(e), sy(yb), C.muted, 7);
+    halo('O₁O₂ = ' + fr(e, 1) + ' cm', sx(e / 2), sy(yb) + 13, C.muted, 'center', '600 12px system-ui, sans-serif');
+  }
+  const imgs = [imgAfter(L, s, 0), imgAfter(L, s, 1)];
+  const B1 = imgs[0];
+  const hs = [-1, -0.5, 0, 0.5, 1].map(t => t * S.D / 2 * 0.92);
+  const rays = hs.map(h => traceRay(L, h, s));
+  // faisceau de A∞ (parallèle à l'axe)
+  if (showA && st >= 1) {
+    const ra = [-1, 0, 1].map(t => traceRay(L, t * S.D / 2 * 0.92, 0));
+    ra.forEach(r => {
+      const n = st >= 5 ? 2 : (st >= 3 ? 1 : 0);
+      rayPath(L, r, { col: C.ra, w: 1.4, n, toX: n === 1 ? (g ? e : f1) : undefined });
+      if (st >= 2) rayVirtual(L, r, [imgAfter(L, 0, 0), imgAfter(L, 0, 1)], C.ra, st >= 5 ? 2 : 1);
+    });
+  }
+  // faisceau de B∞
+  if (showB && st >= 1) {
+    rays.forEach((r, j) => {
+      const central = Math.abs(r.h) < 1e-9;
+      let n, toX;
+      if (st === 1) n = 0, toX = 0;
+      else if (st === 2) { if (!central) { n = 0; toX = 0; } else { n = 1; toX = g ? e : f1; } }
+      else if (st <= 4) { n = 1; toX = e; }
+      else n = 2;
+      if (st === 1 || (st === 2 && !central)) { rayPath(L, r, { n: 0, toX: 0 }); return; }
+      rayPath(L, r, { n, toX, w: central ? 2.2 : 1.7 });
+      rayVirtual(L, r, imgs, C.rb, n);
+    });
+  }
+  // image intermédiaire A1B1
+  if (st >= 2 && !B1.inf) {
+    vArrow(B1.x, B1.y, C.img, g, '', 2.6);
+    dot(B1.x, B1.y, C.img, 4.5);
+    halo('B₁', sx(B1.x) + 16, sy(B1.y) + 10, C.img, 'left', '700 15px system-ui, sans-serif');
+    halo('A₁', sx(B1.x) + 14, sy(0) - 12, C.img, 'left', '700 14px system-ui, sans-serif');
+  }
+  // rayon de construction B1 O2
+  const mOut = imgs[1].inf ? imgs[1].m : null;
+  if (showC && st >= 4 && !B1.inf) {
+    const x2 = V.xmax + 5;
+    const sl = B1.y / (B1.x - e);
+    if (!g) seg(B1.x, B1.y, x2, sl * (x2 - e), C.cons, 1.8, [8, 5]);
+    else { seg(e, 0, x2, sl * (x2 - e), C.cons, 1.8, [8, 5]); seg(e - 6, -sl * 6, B1.x, B1.y, C.cons, 1.4, [2, 5]); }
+    halo(g ? '(O₂B₁)' : '(B₁O₂)', sx(e + (x2 - e) * .55) , sy(sl * (x2 - e) * .55) - 14, C.cons, 'center', '700 13px system-ui, sans-serif');
+  }
+  L.forEach(drawLens);
+  drawFoci(L);
+  // étoile B∞ (attrapable)
+  if (st >= 1) {
+    const xs = V.xmin + 1.6, ys = s * (xs - 0);
+    const Y = Math.max(16, Math.min(H - 16, sy(ys)));
+    star(sx(xs), Y, C.rb, 11);
+    halo('B∞', sx(xs) + 16, Y - 14, C.rb, 'left', '700 14px system-ui, sans-serif');
+    if (showA) { star(sx(xs), sy(0) , C.ra, 9); halo('A∞', sx(xs) + 14, sy(0) + 16, C.ra, 'left', '700 14px system-ui, sans-serif'); }
+    drag.star = { X: sx(xs), Y };
+  } else drag.star = null;
+  if (showAng && st >= 1) drawAngles(L, s, st >= 5 ? mOut : null, e, { r2: 80 });
+  // résultats
+  const a = S.a, aO = mOut !== null ? Math.atan(Math.abs(mOut)) : NaN;
+  const A1B1 = f1 * Math.tan(a);
+  const G = Math.abs(f1 / f2);
+  setRes('res-' + m, [
+    ['Longueur O₁O₂ = f\'₁ + f\'₂', fr(e, 1) + ' cm'],
+    ['Diamètre apparent α', fr(a / deg, 2) + '° = ' + sig(a, 3) + ' rad'],
+    ['Image intermédiaire A₁B₁', fr(A1B1, 2) + ' cm'],
+    ["Angle de sortie α'", isFinite(aO) ? fr(aO / deg, 1) + '° = ' + sig(aO, 3) + ' rad' : '—'],
+    ["G = α'/α (mesuré)", isFinite(aO) ? fr(aO / a, 2) : '—'],
+    ["G = f'₁/|f'₂|", fr(G, 2), true],
+    ['Image finale', g ? '<span class="tag ok">droite</span>' : '<span class="tag ko">renversée</span>']
+  ]);
+  stepButton(m);
+  let msg = st < NSTEP ? STEP_TXT[m][st] : STEP_TXT[m][5];
+  if (st >= NSTEP && !g) {
+    const blocked = rays.filter(r => r.blocked === 1).length;
+    if (blocked) msg += ` <br><strong>Attention :</strong> ${blocked} rayon${blocked > 1 ? 's' : ''} du faisceau passe${blocked > 1 ? 'nt' : ''} à côté de l'oculaire (trop petit ou α trop grand) : c'est ce qui limite le <strong>champ</strong> de la lunette.`;
+    msg += ` <br>Ici G = α'/α ≈ ${fr(aO / a, 2)} (angles réels) et f'<sub>1</sub>/f'<sub>2</sub> = ${fr(G, 2)} : l'égalité est parfaite pour les petits angles.`;
+  }
+  setMsg(msg);
+}
+
+/* =====================================================================
+   2. Cercle oculaire
+   ===================================================================== */
+function drawCer() {
+  const f1 = num('cer-f1'), f2 = num('cer-f2'), a = num('cer-a') * deg, D = num('cer-D'), pe = num('cer-p');
+  const e = f1 + f2, s = -Math.tan(a);
+  const L = [{ x: 0, f: f1, R: D / 2, i: '₁', name: 'L₁', role: 'Objectif', O: 'O₁' },
+             { x: e, f: f2, R: 99, i: '₂', name: 'L₂', role: 'Oculaire', O: 'O₂' }];
+  // ouverture de l'oculaire juste assez grande pour tout laisser passer
+  const need = Math.max(...[-1, 1].map(t => Math.abs(traceRay(L, t * D / 2, s).st[1].y)), ...[-1, 1].map(t => Math.abs(traceRay(L, t * D / 2, 0).st[1].y)));
+  L[1].R = need + 0.4;
+  const xc = e + f2 * e / f1, d = D * f2 / f1;
+  const xe = e + num('cer-eye');
+  let xr = Math.max(xe + 8, xc + 12, e + 0.42 * e + 8);
+  for (let it = 0; it < 3; it++) {
+    fit(-Math.max(8, 0.2 * e), xr, H / 2, Math.max(D / 2, L[1].R) + 1);
+    const need = xe + (2 * Math.max(1.4, pe * 0.9) * V.ky + 14) / V.k;
+    if (need <= V.xmax) break; xr = need + 1;
+  }
+  if ($('cer-sg').checked) drawGrid();
+  drawAxis(); evLabel();
+  // faisceaux pleins
+  const rA = [traceRay(L, D / 2, 0), traceRay(L, -D / 2, 0)], rB = [traceRay(L, D / 2, s), traceRay(L, -D / 2, s)];
+  beamFill(L, rA[0], rA[1], C['ra-fill']);
+  if (a > 0) beamFill(L, rB[0], rB[1], C['rb-fill']);
+  rA.forEach(r => rayPath(L, r, { col: C.ra, w: 1.4 }));
+  if (a > 0) rB.forEach(r => rayPath(L, r, { col: C.rb, w: 1.4 }));
+  // cercle oculaire
+  ctx.save(); ctx.strokeStyle = C.co; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx(xc), sy(d / 2)); ctx.lineTo(sx(xc), sy(-d / 2)); ctx.stroke(); ctx.restore();
+  halo('Cercle oculaire', sx(xc) - 8, sy(Math.max(d / 2, 1.2)) - 30, C.co, 'right', '700 14px system-ui, sans-serif');
+  halo('d = ' + fr(d, 2) + ' cm', sx(xc) - 8, sy(Math.max(d / 2, 1.2)) - 13, C.co, 'right', '600 13px system-ui, sans-serif');
+  // construction de l'image du bord P de l'objectif
+  if ($('cer-cons').checked) {
+    const P = { x: 0, y: D / 2 };
+    // rayon parallèle à l'axe → passe par F'2
+    seg(0, P.y, e, P.y, C.cons, 1.5, [7, 4]);
+    const sl = -P.y / f2;
+    seg(e, P.y, xc + 4, P.y + sl * (xc + 4 - e), C.cons, 1.5, [7, 4]);
+    // rayon par O2 non dévié
+    const so = -P.y / e;
+    seg(0, P.y, xc + 4, P.y + so * (xc + 4), C.cons, 1.5, [7, 4]);
+    dot(0, P.y, C.cons, 4.5); halo('P', sx(0) - 14, sy(P.y) + 12, C.cons, 'center', '700 14px system-ui, sans-serif');
+    dot(xc, -d / 2, C.cons, 4.5); halo("P'", sx(xc) + 14, sy(-d / 2) + 12, C.cons, 'left', '700 14px system-ui, sans-serif');
+  }
+  L.forEach(drawLens);
+  drawFoci(L);
+  // œil
+  const reY = Math.max(1.4, pe * 0.9), rPx = reY * V.ky;
+  ctx.save();
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1.6; ctx.fillStyle = C.surface; ctx.globalAlpha = .35;
+  ctx.beginPath(); ctx.ellipse(sx(xe) + rPx, sy(0), rPx, rPx, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = '#3f7d6a';
+  ctx.beginPath(); ctx.moveTo(sx(xe), sy(pe / 2)); ctx.lineTo(sx(xe), sy(reY)); ctx.moveTo(sx(xe), sy(-pe / 2)); ctx.lineTo(sx(xe), sy(-reY)); ctx.stroke();
+  ctx.restore();
+  halo('Œil (pupille)', sx(xe) + rPx, sy(reY) - 14, C.text, 'center', '600 13px system-ui, sans-serif');
+  // part de lumière qui entre dans la pupille
+  const frac = sl => { let n = 0, N = 401; for (let j = 0; j < N; j++) { const h = -D / 2 + D * j / (N - 1); const r = traceRay(L, h, sl), p = r.st[1]; const y = p.y + p.m * (xe - p.x); if (Math.abs(y) <= pe / 2) n++; } return n / N; };
+  const fA = frac(0), fB = a > 0 ? frac(s) : fA;
+  const G = f1 / f2;
+  setRes('res-cer', [
+    ["G = f'₁/f'₂", fr(G, 2)],
+    ['Position O₂C = f\'₂(f\'₁+f\'₂)/f\'₁', fr(xc - e, 2) + ' cm', true],
+    ['Diamètre d = D/G', fr(d, 2) + ' cm', true],
+    ['Œil : distance O₂–pupille', fr(xe - e, 1) + ' cm'],
+    ['Lumière reçue de A∞', fr(fA * 100, 0) + ' %'],
+    ['Lumière reçue de B∞', fr(fB * 100, 0) + ' %']
+  ]);
+  const at = Math.abs(xe - xc) < 0.35;
+  let msg = "Le <strong>cercle oculaire</strong> est l'image de la monture de l'objectif donnée par l'oculaire (construction du point P' en violet). C'est l'endroit le plus étroit par lequel passent <strong>tous</strong> les faisceaux qui sortent de la lunette : son diamètre est d = D/G.";
+  if (at) msg += ` <strong>L'œil est au cercle oculaire</strong> : il reçoit au mieux la lumière de A<sub>∞</sub> <em>et</em> de B<sub>∞</sub> ; il voit tout le champ, le plus lumineux possible.`;
+  else msg += ` L'œil n'est pas au cercle oculaire : il perd une partie de la lumière, surtout celle des points éloignés de l'axe comme B<sub>∞</sub> (le champ observé est réduit). Clique sur « Placer l'œil au cercle oculaire ».`;
+  if (d > pe + 1e-9) msg += ` Ici d > pupille : une partie de la lumière collectée par l'objectif est perdue (grossissement trop faible pour cette pupille).`;
+  setMsg(msg);
+}
+$('cer-go').addEventListener('click', () => {
+  const f1 = num('cer-f1'), f2 = num('cer-f2');
+  $('cer-eye').value = (f2 * (f1 + f2) / f1).toFixed(1); syncOuts(); draw();
+});
+
+/* =====================================================================
+   3. Mise au point (lunette non afocale)
+   ===================================================================== */
+function drawMap() {
+  const f1 = num('map-f1'), f2 = num('map-f2'), dl = num('map-d'), a = num('map-a') * deg;
+  const e = f1 + f2 + dl, s = -Math.tan(a), D = 8;
+  const L = [{ x: 0, f: f1, R: D / 2, i: '₁', name: 'L₁', role: 'Objectif', O: 'O₁' },
+             { x: e, f: f2, R: 4.5, i: '₂', name: 'L₂', role: 'Oculaire', O: 'O₂' }];
+  L[1].R = Math.max(4, Math.abs(traceRay(L, -D / 2, s).st[1].y) + .5, Math.abs(traceRay(L, D / 2, s).st[1].y) + .5);
+  fit(-8, f1 + f2 + 6 + Math.max(30, 2.6 * f2 + 12), H / 2, Math.max(D / 2, L[1].R) + 1);
+  if ($('map-sg').checked) drawGrid();
+  drawAxis(); evLabel();
+  focalPlane(f1);
+  const I = imgAfter(L, s, 1), B1 = imgAfter(L, s, 0);
+  const imgsB = [B1, I], imgsA = [imgAfter(L, 0, 0), imgAfter(L, 0, 1)];
+  if ($('map-sa').checked) [-1, 0, 1].forEach(t => { const r = traceRay(L, t * D / 2 * .9, 0); rayPath(L, r, { col: C.ra, w: 1.3 }); rayVirtual(L, r, imgsA, C.ra); });
+  [-1, -.5, 0, .5, 1].forEach(t => { const r = traceRay(L, t * D / 2 * .9, s); rayPath(L, r, { w: Math.abs(t) < 1e-9 ? 2.1 : 1.6 }); rayVirtual(L, r, imgsB, C.rb); });
+  vArrow(B1.x, B1.y, C.img, false, '', 2.4); halo('A₁B₁', sx(B1.x) + 10, sy(B1.y) + 14, C.img, 'left', '700 14px system-ui, sans-serif');
+  // rayon de construction B1 O2 (non dévié)
+  seg(B1.x, B1.y, V.xmax + 5, B1.y + (0 - B1.y) / (e - B1.x) * (V.xmax + 5 - B1.x), C.cons, 1.4, [8, 5]);
+  let kind, dist = NaN;
+  if (I.inf) kind = 'inf';
+  else if (I.x > e) kind = 'reelle'; else kind = 'virtuelle';
+  if (!I.inf) dist = I.x - e;
+  const onScreen = !I.inf && I.x > V.xmin && I.x < V.xmax;
+  if (kind === 'reelle' && onScreen) {
+    // écran
+    const hh = Math.max(3, Math.abs(I.y) + 2);
+    ctx.save(); ctx.fillStyle = C.muted; ctx.globalAlpha = .25; ctx.fillRect(sx(I.x), sy(hh), 8, 2 * hh * V.ky); ctx.restore();
+    halo('Écran', sx(I.x) + 4, sy(hh) - 12, C.muted, 'center', '600 13px system-ui, sans-serif');
+    vArrow(I.x, I.y, C.img, false, "A'B'", 3);
+  } else if (kind === 'virtuelle' && onScreen) {
+    vArrow(I.x, I.y, C.img, true, "A'B'", 2.6);
+  }
+  L.forEach(drawLens);
+  drawFoci(L);
+  drag.ocu = { X: sx(e), Y0: sy(L[1].R), Y1: sy(-L[1].R) };
+  const ang = I.inf ? Math.atan(Math.abs(I.m)) : Math.atan(Math.abs(I.y / dist));
+  setRes('res-map', [
+    ['O₁O₂ = f\'₁ + f\'₂ + Δ', fr(e, 1) + ' cm'],
+    ['Tirage Δ = F\'₁F₂', frs(dl, 1) + ' cm'],
+    ["Image finale A'B'", kind === 'inf' ? "à l'infini" : (kind === 'reelle' ? '<span class="tag ok">réelle</span>' : '<span class="tag ko">virtuelle</span>'), true],
+    ["Position O₂A'", I.inf ? '∞' : fr(dist, 1) + ' cm'],
+    ["Taille A'B'", I.inf ? '—' : fr(Math.abs(I.y), 2) + ' cm'],
+    ["Vue depuis O₂ sous l'angle", fr(ang / deg, 1) + '°']
+  ]);
+  let msg;
+  if (kind === 'inf') msg = "<strong>Réglage afocal</strong> (Δ = 0) : F'<sub>1</sub> = F<sub>2</sub>, l'image A<sub>1</sub>B<sub>1</sub> est dans le plan focal objet de l'oculaire, l'image finale est <strong>à l'infini</strong>. Un œil normal l'observe <strong>sans accommoder</strong>, donc sans fatigue.";
+  else if (kind === 'virtuelle') msg = `<strong>Oculaire rapproché</strong> (Δ < 0) : A<sub>1</sub>B<sub>1</sub> est entre F<sub>2</sub> et l'oculaire, qui fonctionne comme une <strong>loupe</strong>. L'image finale A'B' est <strong>virtuelle</strong>, à ${fr(Math.abs(dist), 0)} cm devant l'oculaire${onScreen ? '' : ' (hors du schéma, voir les pointillés)'}. Un œil <strong>myope</strong>, dont le punctum remotum est à cette distance, la voit nettement sans accommoder : c'est pour cela qu'un myope enfonce l'oculaire en faisant la mise au point.`;
+  else msg = `<strong>Oculaire reculé</strong> (Δ > 0) : A<sub>1</sub>B<sub>1</sub> est avant le foyer objet F<sub>2</sub>, l'oculaire en donne une image <strong>réelle</strong>, à ${fr(dist, 0)} cm derrière lui${onScreen ? '' : ' (hors du schéma)'} : on peut la <strong>projeter sur un écran</strong>. C'est la méthode sûre pour observer le Soleil (ses taches) : on ne regarde <strong>jamais</strong> le Soleil dans une lunette !`;
+  setMsg(msg);
+}
+const mapPreset = k => {
+  const f2 = num('map-f2');
+  let v = 0;
+  if (k === 1) v = -(f2 * f2) / (100 + f2);       // image virtuelle à 1 m de l'oculaire
+  if (k === 2) v = Math.min(6, f2 * f2 / Math.max(10, 3.2 * f2 - f2)); // image réelle à environ 3,2 f'2
+  $('map-d').value = v.toFixed(1); syncOuts(); draw();
+};
+$('map-p0').addEventListener('click', () => mapPreset(0));
+$('map-p1').addEventListener('click', () => mapPreset(1));
+$('map-p2').addEventListener('click', () => mapPreset(2));
+
+/* =====================================================================
+   5. Lunette terrestre (véhicule)
+   ===================================================================== */
+function drawTer() {
+  const f1 = num('ter-f1'), f3 = num('ter-f3'), g = num('ter-g'), f2 = num('ter-f2'), a = num('ter-a') * deg;
+  const s = -Math.tan(a), D = 6;
+  const p = f3 * (1 + 1 / g), q = g * p;          // A1 → O3 = p, O3 → A2 = q, |γ| = q/p
+  const x3 = f1 + p, xa2 = x3 + q, x2 = xa2 + f2;
+  const L = [{ x: 0, f: f1, R: D / 2, i: '₁', name: 'L₁', role: 'Objectif', O: 'O₁' },
+             { x: x3, f: f3, R: 9, i: '₃', name: 'L₃', role: 'Véhicule', O: 'O₃' },
+             { x: x2, f: f2, R: 9, i: '₂', name: 'L₂', role: 'Oculaire', O: 'O₂' }];
+  const hs = [-1, -.5, 0, .5, 1].map(t => t * D / 2 * .92);
+  L[1].R = Math.max(1.8, ...hs.map(h => Math.abs(traceRay(L, h, s).st[1].y))) + .5;
+  L[2].R = Math.max(1.8, ...hs.map(h => Math.abs(traceRay(L, h, s).st[2].y))) + .5;
+  fit(-Math.max(8, .14 * x2), x2 + Math.max(14, .3 * x2), H / 2 + 10, Math.max(D / 2, L[1].R, L[2].R) + 1.4);
+  if ($('ter-sg').checked) drawGrid();
+  drawAxis(); evLabel();
+  const imgs = [0, 1, 2].map(i => imgAfter(L, s, i));
+  const imgsA = [0, 1, 2].map(i => imgAfter(L, 0, i));
+  if ($('ter-sa').checked) [-1, 0, 1].forEach(t => { const r = traceRay(L, t * D / 2 * .9, 0); rayPath(L, r, { col: C.ra, w: 1.3 }); });
+  hs.forEach(h => { const r = traceRay(L, h, s); rayPath(L, r, { w: Math.abs(h) < 1e-9 ? 2.1 : 1.6 }); rayVirtual(L, r, imgs, C.rb); });
+  const B1 = imgs[0], B2 = imgs[1];
+  vArrow(B1.x, B1.y, C.img, false, '', 2.4); halo('A₁B₁', sx(B1.x) - 8, sy(B1.y) + 16, C.img, 'right', '700 14px system-ui, sans-serif');
+  vArrow(B2.x, B2.y, C.img, false, '', 2.4); halo('A₂B₂', sx(B2.x) + 8, sy(B2.y) - 14, C.img, 'left', '700 14px system-ui, sans-serif');
+  if ($('ter-sc').checked) {
+    // B1 → O3 → B2 (non dévié) puis B2 → O2
+    seg(B1.x, B1.y, B2.x, B2.y, C.cons, 1.5, [8, 5]);
+    const sl = B2.y / (B2.x - x2), xe = V.xmax + 5;
+    seg(B2.x, B2.y, xe, sl * (xe - x2), C.cons, 1.5, [8, 5]);
+  }
+  L.forEach(drawLens);
+  drawFoci(L);
+  const mOut = imgs[2].inf ? imgs[2].m : null;
+  if ($('ter-sang').checked) drawAngles(L, s, mOut, x2, { r2: 70 });
+  {
+    const yb = -Math.max(L[1].R, L[2].R, D / 2) - 1.4;
+    seg(0, yb, x2, yb, C.muted, 1.2); arrowHead(sx(1), sy(yb), sx(0), sy(yb), C.muted, 7); arrowHead(sx(x2 - 1), sy(yb), sx(x2), sy(yb), C.muted, 7);
+    halo('Longueur O₁O₂ = ' + fr(x2, 1) + ' cm', sx(x2 / 2), sy(yb) + 13, C.muted, 'center', '600 12px system-ui, sans-serif');
+  }
+  const aO = Math.atan(Math.abs(mOut));
+  setRes('res-ter', [
+    ['O₁O₃ = f\'₁ + F\'₁O₃', fr(x3, 1) + ' cm'],
+    ['Grandissement du véhicule γ', '−' + fr(g, 1)],
+    ['Longueur O₁O₂', fr(x2, 1) + ' cm'],
+    ["Sans véhicule (Kepler)", fr(f1 + f2, 1) + ' cm'],
+    ["G = |γ| × f'₁/f'₂", fr(g * f1 / f2, 2), true],
+    ["G mesuré = α'/α", fr(aO / a, 2)],
+    ['Image finale', '<span class="tag ok">droite</span>']
+  ]);
+  setMsg(`Pour observer sur Terre, une image renversée est gênante. On ajoute entre l'objectif et l'oculaire une lentille convergente, le <strong>véhicule</strong> L<sub>3</sub>, qui donne de A<sub>1</sub>B<sub>1</sub> une image A<sub>2</sub>B<sub>2</sub> <strong>renversée une seconde fois</strong> (grandissement γ = −${fr(g, 1)}), donc <strong>droite</strong>. L'oculaire est placé pour que A<sub>2</sub> soit en F<sub>2</sub> : la lunette reste afocale. Le grossissement devient G = |γ| × f'<sub>1</sub>/f'<sub>2</sub>.` +
+    (Math.abs(g - 1) < 0.05 ? ` Avec |γ| = 1, le véhicule est à 2f'<sub>3</sub> de A<sub>1</sub> et de A<sub>2</sub> : la lunette s'allonge de 4f'<sub>3</sub> = ${fr(4 * f3, 0)} cm. Les jumelles utilisent plutôt des <strong>prismes</strong> pour redresser l'image sans allonger l'instrument.` : ''));
+}
+
+/* =====================================================================
+   6. Dans l'oculaire : comparaison œil nu / lunette
+   ===================================================================== */
+const TARGETS = {
+  lune: { nom: 'la Lune', alpha: 0.518, sky: true },          // en degrés
+  jupiter: { nom: 'Jupiter', alpha: 46 / 3600, sky: true },
+  saturne: { nom: 'Saturne (anneaux)', alpha: 42 / 3600, sky: true },
+  voilier: { nom: 'le voilier (mât de 12 m à 3 km)', alpha: Math.atan(12 / 3000) / deg, sky: false }
+};
+function drawMoon(r) {
+  const g = ctx.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r);
+  g.addColorStop(0, '#f4f1e6'); g.addColorStop(1, '#bdb7a6');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  if (r < 3) return;
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip();
+  const maria = [[-.25, -.35, .28, .2], [.1, -.2, .22, .18], [.45, -.35, .12, .1], [-.35, .1, .3, .25], [.15, .25, .18, .12], [-.05, .5, .12, .1]];
+  ctx.fillStyle = 'rgba(110,105,95,.5)';
+  maria.forEach(([x, y, a, b]) => { ctx.beginPath(); ctx.ellipse(x * r, y * r, a * r, b * r, .4, 0, 7); ctx.fill(); });
+  // cratère Tycho (en bas) avec rayons, Copernic
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-.08 * r, .62 * r, .045 * r, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = Math.max(.5, r * .008);
+  for (let i = 0; i < 10; i++) { const t = i * .63; ctx.beginPath(); ctx.moveTo(-.08 * r, .62 * r); ctx.lineTo(-.08 * r + Math.cos(t) * .6 * r, .62 * r + Math.sin(t) * .6 * r); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(80,75,70,.35)';
+  for (let i = 0; i < 26; i++) { const t = i * 2.4, d = (i * 37 % 90) / 100; ctx.beginPath(); ctx.arc(Math.cos(t) * d * r, Math.sin(t) * d * r, (.015 + (i % 4) * .01) * r, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawJupiter(r) {
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, r, r * .935, 0, 0, 7); ctx.fillStyle = '#e8d6b6'; ctx.fill(); ctx.clip();
+  const bands = [[-.55, .12, '#c79e74'], [-.2, .16, '#b9835a'], [.18, .14, '#b9835a'], [.5, .08, '#c9a27a']];
+  bands.forEach(([y, h, c]) => { ctx.fillStyle = c; ctx.fillRect(-r, y * r, 2 * r, h * r); });
+  ctx.fillStyle = '#b5523b'; ctx.beginPath(); ctx.ellipse(.35 * r, .3 * r, .14 * r, .07 * r, 0, 0, 7); ctx.fill(); // tache rouge
+  ctx.restore();
+}
+function drawSaturn(r) { // r = demi-grand axe des anneaux
+  const rp = r * 18 / 42;
+  ctx.save();
+  ctx.strokeStyle = '#d9c9a0'; ctx.lineWidth = Math.max(1, r * .13);
+  ctx.beginPath(); ctx.ellipse(0, 0, r * .85, r * .3, -.12, Math.PI, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#e6cf98'; ctx.beginPath(); ctx.arc(0, 0, rp, 0, 7); ctx.fill();
+  if (rp > 4) { ctx.fillStyle = 'rgba(170,130,80,.45)'; ctx.fillRect(-rp, -rp * .35, 2 * rp, rp * .18); }
+  ctx.beginPath(); ctx.ellipse(0, 0, r * .85, r * .3, -.12, 0, Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function drawBoat(h) { // h = hauteur du mât en px
+  ctx.save();
+  ctx.fillStyle = '#7a3b22'; ctx.beginPath(); ctx.moveTo(-.45 * h, 0); ctx.lineTo(.5 * h, 0); ctx.lineTo(.36 * h, .16 * h); ctx.lineTo(-.33 * h, .16 * h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#333'; ctx.lineWidth = Math.max(1, h * .02); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(.02 * h, -.95 * h); ctx.lineTo(.42 * h, -.08 * h); ctx.lineTo(.02 * h, -.08 * h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e9e1cf'; ctx.beginPath(); ctx.moveTo(-.02 * h, -.75 * h); ctx.lineTo(-.3 * h, -.08 * h); ctx.lineTo(-.02 * h, -.08 * h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d0342c'; ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(.14 * h, -.95 * h); ctx.lineTo(0, -.9 * h); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+/* dessine la cible : pxd = pixels par degré apparent */
+function drawTarget(id, pxd, rot) {
+  const T = TARGETS[id];
+  ctx.save(); if (rot) ctx.rotate(Math.PI);
+  if (id === 'lune') drawMoon(T.alpha / 2 * pxd);
+  else if (id === 'jupiter') {
+    const r = T.alpha / 2 * pxd, dj = T.alpha * pxd;
+    const sats = [['Io', 2.9, .05], ['Europe', -4.6, -.08], ['Ganymède', 7.4, .12], ['Callisto', -12.8, -.1]];
+    sats.forEach(([n, x, y]) => {
+      const X = x * dj, Y = y * dj;
+      ctx.fillStyle = '#f2eee2'; ctx.beginPath(); ctx.arc(X, Y, Math.max(1.1, r * .07), 0, 7); ctx.fill();
+      if (dj > 10) { ctx.save(); ctx.translate(X, Y); if (rot) ctx.rotate(Math.PI); ctx.fillStyle = 'rgba(230,235,255,.8)'; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n, 0, -Math.max(6, r * .07) - 6); ctx.restore(); }
+    });
+    drawJupiter(Math.max(r, 1.2));
+  } else if (id === 'saturne') {
+    const r = T.alpha / 2 * pxd;
+    const tx = 4.6 * 2 * r, ty = -.6 * r;
+    ctx.fillStyle = '#f0d9a8'; ctx.beginPath(); ctx.arc(tx, ty, Math.max(1, r * .05), 0, 7); ctx.fill();
+    if (r > 8) { ctx.save(); ctx.translate(tx, ty); if (rot) ctx.rotate(Math.PI); ctx.fillStyle = 'rgba(230,235,255,.8)'; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Titan', 0, -8); ctx.restore(); }
+    drawSaturn(Math.max(r, 1.5));
+  } else {
+    drawBoat(Math.max(2, T.alpha * pxd));
+  }
+  ctx.restore();
+}
+function fieldCircle(cx, cy, R, id, pxd, rot, title) {
+  const T = TARGETS[id];
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+  if (T.sky) {
+    const g = ctx.createRadialGradient(cx, cy, R * .1, cx, cy, R); g.addColorStop(0, C.sky2); g.addColorStop(1, C.sky);
+    ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    // quelques étoiles de fond (fixes dans le ciel, tournent avec l'image)
+    ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(Math.PI);
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (let i = 0; i < 40; i++) { const t = i * 2.39996, d = Math.sqrt((i + .5) / 40) * R * 1.1; ctx.fillRect(Math.cos(t) * d, Math.sin(t) * d, 1.4, 1.4); }
+    ctx.restore();
+  } else {
+    // ciel, mer, côte : l'horizon passe au pied du voilier
+    ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(Math.PI);
+    const hz = 0; // horizon au centre
+    ctx.fillStyle = '#bfe0f5'; ctx.fillRect(-R, -R, 2 * R, R + hz);
+    ctx.fillStyle = '#2f6f9f'; ctx.fillRect(-R, hz, 2 * R, R);
+    // côte lointaine (collines) : hauteur angulaire 0,4°
+    const hc = 0.4 * pxd;
+    ctx.fillStyle = '#6f8f5f'; ctx.beginPath(); ctx.moveTo(-R, hz);
+    for (let x = -R; x <= R; x += 6) ctx.lineTo(x, hz - hc * (0.5 + 0.5 * Math.sin(x / (pxd * .9) + 1)) * (x > 0 ? 1 : .55));
+    ctx.lineTo(R, hz); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.translate(cx, cy);
+  drawTarget(id, pxd, rot);
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.restore();
+  txt(title, cx, cy - R - 18, C.text, 'center', '700 16px system-ui, sans-serif');
+}
+function drawVue() {
+  const id = $('vue-cible').value, type = $('vue-type').value;
+  const f1 = +$('vue-f1').value, f2 = +$('vue-f2').value, D = num('vue-D'), ch = num('vue-ch');
+  const G = f1 / f2, T = TARGETS[id];
+  const R = 205, pxd = 2 * R / ch, cy = 300;
+  ctx.fillStyle = C.canvas; ctx.fillRect(0, 0, W, H);
+  // le champ réel de la lunette : chez Galilée il est bien plus petit (pas de cercle oculaire accessible)
+  const chApp = type === 'gal' ? Math.min(ch, 22) : ch;
+  fieldCircle(255, cy, R, id, pxd, false, "À l'œil nu");
+  const Rt = type === 'gal' ? R * chApp / ch : R;
+  fieldCircle(745, cy, Rt, id, pxd * G, type === 'kep', `Dans la lunette (G = ${fr(G, 0)})`);
+  // repère du champ réel de la lunette, dessiné dans le champ œil nu
+  const rf = (chApp / G) / 2 * pxd;
+  ctx.save(); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.arc(255, cy, Math.max(rf, 2), 0, 7); ctx.stroke(); ctx.restore();
+  txt(`cercle jaune : champ réel de la lunette (${fr(chApp / G, 2)}°)`, 255, cy + R + 22, C.muted, 'center', '600 13px system-ui, sans-serif');
+  txt(type === 'kep' ? 'Image renversée (tournée de 180°)' : 'Image droite', 745, cy + R + 22, type === 'kep' ? C.ko : C.ok, 'center', '700 13px system-ui, sans-serif');
+  const a = T.alpha, a2 = G * a, d = D / G;
+  const Gmax = 2 * D;
+  setRes('res-vue', [
+    ["G = f'₁/f'₂", fr(G, 1), true],
+    ['Diamètre apparent α (œil nu)', a >= 0.1 ? fr(a, 2) + '°' : fr(a * 60, 2) + "'" ],
+    ["α' = G × α", a2 >= 1 ? fr(a2, 1) + '°' : fr(a2 * 60, 1) + "'"],
+    ['Champ réel ≈ champ apparent / G', fr(chApp / G, 2) + '°'],
+    ['Cercle oculaire d = D/G', fr(d, 1) + ' mm'],
+    ['G maximal utile ≈ 2 × D (mm)', fr(Gmax, 0)]
+  ]);
+  let msg = `À l'œil nu, ${T.nom} est vu${id === 'lune' ? 'e' : ''} sous un diamètre apparent α = ${a >= 0.1 ? fr(a, 2) + '°' : fr(a * 3600, 0) + '″'}. Dans la lunette, l'angle est multiplié par G = ${fr(G, 0)} : α' = ${a2 >= 1 ? fr(a2, 1) + '°' : fr(a2 * 60, 1) + "′"}. `;
+  if (a2 > ch) msg += "L'objet est plus grand que le champ : on n'en voit qu'une partie. Prends un oculaire de plus grande distance focale. ";
+  if (type === 'kep') msg += "La lunette astronomique (Kepler) donne une image <strong>renversée</strong> : ce n'est pas gênant pour observer le ciel. ";
+  else if (type === 'gal') msg += "La lunette de Galilée donne une image <strong>droite</strong>, mais son champ est très étroit. ";
+  else msg += "Le véhicule redresse l'image : elle est <strong>droite</strong>, indispensable pour observer sur Terre. ";
+  if (d < 0.7) msg += `Le cercle oculaire ne mesure que ${fr(d, 1)} mm : l'image devient sombre et floue (diffraction), G dépasse le grossissement utile.`;
+  else if (d > 7) msg += `Le cercle oculaire (${fr(d, 1)} mm) est plus large que la pupille (environ 6 mm la nuit) : une partie de la lumière est perdue.`;
+  setMsg(msg);
+}
+
+/* =====================================================================
+   Dessin principal
+   ===================================================================== */
+const drag = { star: null, ocu: null, on: null };
+function draw() {
+  ctx = prep(cv, W, H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.canvas; ctx.fillRect(0, 0, W, H);
+  drag.star = null; drag.ocu = null;
+  if (mode === 'afo' || mode === 'gal') drawKG(mode);
+  else if (mode === 'cer') drawCer();
+  else if (mode === 'map') drawMap();
+  else if (mode === 'ter') drawTer();
+  else drawVue();
+}
+/* glisser l'étoile (α) ou l'oculaire (Δ) */
+function ptr(e) { const r = cv.getBoundingClientRect(); return { X: (e.clientX - r.left) * W / r.width, Y: (e.clientY - r.top) * W / r.width }; }
+cv.addEventListener('pointerdown', e => {
+  const p = ptr(e);
+  if (drag.star && Math.hypot(p.X - drag.star.X, p.Y - drag.star.Y) < 26) drag.on = 'star';
+  else if (drag.ocu && Math.abs(p.X - drag.ocu.X) < 16 && p.Y > drag.ocu.Y0 - 30 && p.Y < drag.ocu.Y1 + 20) drag.on = 'ocu';
+  if (drag.on) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptr(e);
+  if (!drag.on) {
+    const over = (drag.star && Math.hypot(p.X - drag.star.X, p.Y - drag.star.Y) < 26) || (drag.ocu && Math.abs(p.X - drag.ocu.X) < 16 && p.Y > drag.ocu.Y0 - 30 && p.Y < drag.ocu.Y1 + 20);
+    cv.style.cursor = over ? (drag.ocu && !drag.star ? 'ew-resize' : 'grab') : 'default';
+    return;
+  }
+  if (drag.on === 'star') {
+    const xs = V.xmin + 1.6, y = wy(p.Y);
+    const el = $(mode + '-a'); if (!el) return;
+    let a = Math.atan(Math.max(0, y) / Math.abs(xs)) / deg;
+    a = Math.max(+el.min, Math.min(+el.max, Math.round(a * 10) / 10));
+    el.value = a;
+  } else if (drag.on === 'ocu') {
+    const f1 = num('map-f1'), f2 = num('map-f2'), el = $('map-d');
+    let d = wx(p.X) - f1 - f2;
+    d = Math.max(+el.min, Math.min(+el.max, Math.round(d * 10) / 10));
+    el.value = d;
+  }
+  syncOuts(); draw();
+});
+const endDrag = () => { drag.on = null; };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+/* =====================================================================
+   Exercice 1 : construction interactive
+   ===================================================================== */
+const cvx = $('cvx');
+const WX = 1000, HX = 430;
+const X = { kind: 'kep', f1: 30, f2: 8, a: 4 * deg, B1: { x: 15, y: 2 }, hy: 0, show: false, on: null, frame: null };
+function newX() {
+  X.kind = $('cx-gal').checked ? 'gal' : 'kep';
+  X.f1 = 2 * (12 + Math.floor(Math.random() * 7));           // 24 à 36 cm
+  X.f2 = (X.kind === 'gal' ? -1 : 1) * (6 + Math.floor(Math.random() * 5)); // 6 à 10 cm
+  X.a = (3 + Math.floor(Math.random() * 7) * 0.5) * deg;     // 3° à 6°
+  X.e = X.f1 + X.f2;
+  X.B1 = { x: Math.round(X.f1 * 0.45), y: 2 };
+  X.hy = 0; X.show = false;
+  const fb = $('cx-fb'); fb.className = 'fb'; fb.innerHTML = '';
+  $('cx-txt').innerHTML = `Une lunette ${X.kind === 'gal' ? 'de <strong>Galilée</strong>' : '<strong>astronomique</strong>'} afocale a un objectif de distance focale f'<sub>1</sub> = ${X.f1} cm et un oculaire de distance focale f'<sub>2</sub> = ${fr(X.f2, 0)} cm. L'étoile B<sub>∞</sub> est vue à l'œil nu sous l'angle α = ${fr(X.a / deg, 1)}°. Quadrillage : 1 cm.`;
+  drawX();
+}
+function viewX() {
+  const xmin = -9, xmax = Math.max(X.f1, X.e) + 20;
+  return { xmin, k: WX / (xmax - xmin), cy: HX / 2 };
+}
+function drawX() {
+  const c = prep(cvx, WX, HX);
+  const VX = viewX();
+  const save = { ...V };
+  V.xmin = VX.xmin; V.k = VX.k; V.ky = VX.k; V.ev = 1; V.cy = VX.cy; V.xmax = VX.xmin + WX / VX.k;
+  const prevCtx = ctx; ctx = c;
+  // le dessin utilise W, H du schéma principal ; on travaille ici en 1000 × 430
+  ctx.fillStyle = C.canvas; ctx.fillRect(0, 0, WX, HX);
+  ctx.save(); ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = Math.ceil(V.xmin); x <= V.xmax; x++) { const Xp = Math.round(sx(x)) + .5; ctx.moveTo(Xp, 0); ctx.lineTo(Xp, HX); }
+  for (let y = -15; y <= 15; y++) { const Yp = Math.round(sy(y)) + .5; ctx.moveTo(0, Yp); ctx.lineTo(WX, Yp); }
+  ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = C.axis; ctx.lineWidth = 1.2; ctx.setLineDash([14, 5, 3, 5]); ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(WX, sy(0)); ctx.stroke(); ctx.restore();
+  const D = 8, e = X.e, s = -Math.tan(X.a);
+  const L = [{ x: 0, f: X.f1, R: D / 2, i: '₁', name: 'L₁', role: 'Objectif', O: 'O₁' },
+             { x: e, f: X.f2, R: 5, i: '₂', name: 'L₂', role: 'Oculaire', O: 'O₂' }];
+  const hs = [-D / 2 * .85, 0, D / 2 * .85];
+  // rayons incidents
+  hs.forEach(h => { seg(V.xmin, h + s * V.xmin, 0, h, C.rb, 1.8); rayArrow(V.xmin, h + s * V.xmin, 0, h, C.rb); });
+  // rayons de l'élève : de l'objectif vers B1 (élève), puis émergents selon la poignée
+  const B = X.B1, xh = e + 12, mS = X.hy / 12;
+  hs.forEach(h => {
+    const yo = h + (B.y - h) * e / B.x;                  // à l'oculaire, sur la droite (h → B1)
+    seg(0, h, e, yo, C.rb, 1.6);
+    if (B.x > e) seg(e, yo, B.x, B.y, C.rb, 1.2, [5, 5]);
+    seg(e, yo, V.xmax + 2, yo + mS * (V.xmax + 2 - e), C.rb, 1.6);
+  });
+  seg(e, 0, xh, X.hy, C.rb, 1, [3, 4]);
+  // correction
+  const Bc = { x: X.f1, y: -X.f1 * Math.tan(X.a) }, mC = Bc.y / (Bc.x - e);
+  if (X.show) {
+    seg(V.xmin, s * V.xmin, Bc.x, Bc.y, C.ok, 2, [9, 5]);
+    hs.forEach(h => { const yo = h + (Bc.y - h) * e / Bc.x; seg(0, h, e, yo, C.ok, 1.6, [9, 5]); seg(e, yo, V.xmax + 2, yo + mC * (V.xmax + 2 - e), C.ok, 1.6, [9, 5]); });
+    seg(Math.min(Bc.x, e), mC * (Math.min(Bc.x, e) - e), V.xmax + 2, mC * (V.xmax + 2 - e), C.cons, 1.8, [4, 4]);
+    if (X.kind === 'gal') seg(e, 0, Bc.x, Bc.y, C.cons, 1.4, [2, 4]);
+    dot(Bc.x, Bc.y, C.ok, 6);
+    halo('B₁ (correction)', sx(Bc.x) + 10, sy(Bc.y) + 16, C.ok, 'left', '700 13px system-ui, sans-serif');
+  }
+  L.forEach(drawLens);
+  // foyers
+  const pts = [];
+  const add = (x, lab) => { const p = pts.find(q => Math.abs(q.x - x) < 0.05); if (p) p.lab.push(lab); else pts.push({ x, lab: [lab] }); };
+  L.forEach(l => { add(l.x - l.f, 'F' + l.i); add(l.x + l.f, "F'" + l.i); });
+  pts.forEach(p => { if (p.x < V.xmin || p.x > V.xmax) return; const Xp = sx(p.x);
+    ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Xp, sy(0) - 6); ctx.lineTo(Xp, sy(0) + 6); ctx.stroke(); ctx.restore();
+    halo(p.lab.join(' = '), Xp, sy(0) + 19, C.text, 'center', '600 13px system-ui, sans-serif'); });
+  star(sx(V.xmin + 1.4), sy(s * (V.xmin + 1.4)), C.rb, 10);
+  halo('B∞', sx(V.xmin + 1.4) + 14, sy(s * (V.xmin + 1.4)) - 14, C.rb, 'left', '700 14px system-ui, sans-serif');
+  // poignées
+  ctx.save(); ctx.fillStyle = C.img; ctx.strokeStyle = C.canvas; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx(B.x), sy(B.y), 8, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  halo('B₁', sx(B.x) - 12, sy(B.y) - 14, C.img, 'right', '700 15px system-ui, sans-serif');
+  ctx.save(); ctx.translate(sx(xh), sy(X.hy)); ctx.rotate(Math.PI / 4); ctx.fillStyle = C.rb; ctx.strokeStyle = C.canvas; ctx.lineWidth = 2;
+  ctx.fillRect(-8, -8, 16, 16); ctx.strokeRect(-8, -8, 16, 16); ctx.restore();
+  X.frame = { xh };
+  ctx = prevCtx; Object.assign(V, save);
+}
+function ptrX(e) {
+  const r = cvx.getBoundingClientRect(), VX = viewX();
+  const Xp = (e.clientX - r.left) * WX / r.width, Yp = (e.clientY - r.top) * WX / r.width;
+  return { Xp, Yp, x: Xp / VX.k + VX.xmin, y: (VX.cy - Yp) / VX.k, VX };
+}
+cvx.addEventListener('pointerdown', e => {
+  const p = ptrX(e), VX = p.VX;
+  const bx = (X.B1.x - VX.xmin) * VX.k, by = VX.cy - X.B1.y * VX.k;
+  const hx = (X.frame.xh - VX.xmin) * VX.k, hy = VX.cy - X.hy * VX.k;
+  if (Math.hypot(p.Xp - bx, p.Yp - by) < 24) X.on = 'b';
+  else if (Math.hypot(p.Xp - hx, p.Yp - hy) < 24) X.on = 'h';
+  else return;
+  cvx.setPointerCapture(e.pointerId); e.preventDefault();
+});
+cvx.addEventListener('pointermove', e => {
+  const p = ptrX(e);
+  if (!X.on) {
+    const VX = p.VX;
+    const bx = (X.B1.x - VX.xmin) * VX.k, by = VX.cy - X.B1.y * VX.k, hx = (X.frame.xh - VX.xmin) * VX.k, hy = VX.cy - X.hy * VX.k;
+    cvx.style.cursor = (Math.hypot(p.Xp - bx, p.Yp - by) < 24 || Math.hypot(p.Xp - hx, p.Yp - hy) < 24) ? 'grab' : 'default';
+    return;
+  }
+  if (X.on === 'b') { X.B1 = { x: Math.max(2, Math.round(p.x * 10) / 10), y: Math.max(-12, Math.min(12, Math.round(p.y * 10) / 10)) }; }
+  else X.hy = Math.max(-14, Math.min(14, Math.round(p.y * 10) / 10));
+  drawX();
+});
+const endX = () => { X.on = null; };
+cvx.addEventListener('pointerup', endX); cvx.addEventListener('pointercancel', endX);
+function corrX() {
+  const A1B1 = X.f1 * Math.tan(X.a), ta = A1B1 / Math.abs(X.f2), a2 = Math.atan(ta);
+  return `<strong>Correction.</strong> Le rayon passant par O<sub>1</sub> n'est pas dévié et un faisceau parallèle converge dans le plan focal image de l'objectif : B<sub>1</sub> est à ${X.f1} cm de O<sub>1</sub> (en F'<sub>1</sub>), à A<sub>1</sub>B<sub>1</sub> = f'<sub>1</sub> × tan α = ${X.f1} × tan(${fr(X.a / deg, 1)}°) = ${fr(A1B1, 2)} cm <strong>sous</strong> l'axe. ` +
+    (X.kind === 'gal' ? `B<sub>1</sub> est au-delà de l'oculaire : c'est un objet virtuel pour lui. ` : '') +
+    `B<sub>1</sub> est dans le plan focal objet de l'oculaire : les rayons émergents sont parallèles au rayon non dévié (B<sub>1</sub>O<sub>2</sub>) : tan α' = A<sub>1</sub>B<sub>1</sub> / |f'<sub>2</sub>| = ${fr(ta, 3)}, soit α' = ${fr(a2 / deg, 1)}°. ` +
+    `Le faisceau émergent ${X.kind === 'gal' ? '<strong>descend</strong> comme le faisceau incident : image droite' : '<strong>monte</strong> alors que le faisceau incident descend : image renversée'}. G = f'<sub>1</sub>/|f'<sub>2</sub>| = ${fr(X.f1 / Math.abs(X.f2), 2)}.`;
+}
+$('cx-check').addEventListener('click', () => {
+  const Bc = { x: X.f1, y: -X.f1 * Math.tan(X.a) }, mC = Bc.y / (Bc.x - X.e), mS = X.hy / 12;
+  const errs = [];
+  if (Math.abs(X.B1.x - Bc.x) > 0.6) errs.push(`B<sub>1</sub> doit être dans le <strong>plan focal image</strong> de l'objectif (à la verticale de F'<sub>1</sub>).`);
+  if (Math.abs(X.B1.y - Bc.y) > Math.max(0.35, 0.12 * Math.abs(Bc.y))) errs.push(`B<sub>1</sub> doit être sur le rayon qui passe par O<sub>1</sub> <strong>sans être dévié</strong> (au-dessus ou au-dessous de l'axe ?).`);
+  if (Math.sign(mS) !== Math.sign(mC) || Math.abs(mS - mC) > 0.12 * Math.abs(mC) + 0.02) errs.push(`Les rayons émergents doivent être <strong>parallèles au rayon de construction (B<sub>1</sub>O<sub>2</sub>)</strong>, qui traverse l'oculaire sans être dévié.`);
+  const fb = $('cx-fb');
+  if (!errs.length) { fb.className = 'fb ok'; fb.innerHTML = '<strong>Bravo, la construction est juste !</strong> ' + corrX(); X.show = true; }
+  else { fb.className = 'fb ko'; fb.innerHTML = '<strong>Pas encore.</strong><ul>' + errs.map(t => `<li>${t}</li>`).join('') + '</ul>'; }
+  drawX();
+});
+$('cx-corr').addEventListener('click', () => { X.show = true; const fb = $('cx-fb'); fb.className = 'fb mid'; fb.innerHTML = corrX(); drawX(); });
+$('cx-new').addEventListener('click', newX);
+$('cx-gal').addEventListener('change', newX);
+
+/* =====================================================================
+   Exercice 2 : calculs (moteur commun, valeurs aléatoires)
+   ===================================================================== */
+const E = window.Exo;
+const { pick, res, fmt, etape, texte } = E;
+const n3 = (x, n = 3) => fmt(x, n);
+const sci = (x, n = 3) => E.sci(x, n);
+const TYPES = [
+  { id: 'gro', label: 'Grossissement', rappel: "G = α'/α ; pour une lunette afocale G = f'₁/f'₂. Petits angles : α ≈ tan α = taille / distance (en radian).", gen: () => {
+      const f1 = pick([600, 700, 800, 900, 1000]), f2 = pick([15, 20, 25, 40]);
+      const dL = 3.47e3, dist = 3.84e5, a = dL / dist, G = f1 / f2, a2 = G * a;
+      return {
+        enonce: `<p>Une lunette astronomique afocale a un objectif de distance focale f'<sub>1</sub> = ${f1} mm et un oculaire de distance focale f'<sub>2</sub> = ${f2},0 mm.</p>
+          <p>On observe la Lune, de diamètre 3,47 × 10<sup>3</sup> km, située à 3,84 × 10<sup>5</sup> km de la Terre.</p>`,
+        questions: [
+          { label: '1. Calcule le grossissement G de la lunette.', rep: G, cs: 3 },
+          { label: '2. Calcule le diamètre apparent α de la Lune à l\'œil nu (en radian).', unite: 'rad', rep: a, cs: 3 },
+          { label: "3. Calcule l'angle α' sous lequel on voit la Lune dans la lunette.", unite: 'rad', rep: a2, cs: 3 },
+          { label: "4. L'image observée est :", choix: ['droite', 'renversée'], rep: 1 }
+        ],
+        correction: etape({ q: '1.', lit: "G = f'₁ / f'₂", an: `G = ${f1} / ${f2},0`, res: 'G = ' + res(G, 3) }) +
+          etape({ q: '2.', note: 'Petits angles : tan α ≈ α (en radian).', lit: 'α = D<sub>Lune</sub> / d<sub>Terre-Lune</sub>', an: 'α = 3,47 × 10<sup>3</sup> / 3,84 × 10<sup>5</sup>', res: 'α = ' + res(a, 3, 'rad') }) +
+          etape({ q: '3.', lit: "G = α' / α donc α' = G × α", an: `α' = ${n3(G)} × ${sci(a)}`, res: "α' = " + res(a2, 3, 'rad') + ` (soit ${fr(a2 / deg, 1)}°)` }) +
+          texte('4.', "Une lunette astronomique (deux lentilles convergentes) donne une image <strong>renversée</strong> : l'image intermédiaire A₁B₁ est déjà renversée, et l'oculaire ne la redresse pas.")
+      };
+    } },
+  { id: 'ocu', label: "Choisir l'oculaire", rappel: "G = f'₁/f'₂ donc f'₂ = f'₁/G. Lunette afocale : O₁O₂ = f'₁ + f'₂.", gen: () => {
+      const f1 = pick([650, 750, 900, 1000, 1200]), G = pick([30, 40, 50, 60, 75]);
+      const f2 = f1 / G, Lg = (f1 + f2) / 10;
+      return {
+        enonce: `<p>Un élève dispose d'un objectif de distance focale f'<sub>1</sub> = ${f1} mm. Il veut construire une lunette afocale de grossissement G = ${G},0.</p>`,
+        questions: [
+          { label: "1. Calcule la distance focale f'₂ de l'oculaire à utiliser.", unite: 'mm', rep: f2, cs: 3 },
+          { label: '2. Calcule la longueur O₁O₂ de la lunette.', unite: 'cm', rep: Lg, cs: 3 },
+          { label: "3. Pour obtenir un grossissement plus grand avec le même objectif, il faut un oculaire de distance focale :", choix: ['plus petite', 'plus grande'], rep: 0 }
+        ],
+        correction: etape({ q: '1.', lit: "G = f'₁ / f'₂ donc f'₂ = f'₁ / G", an: `f'₂ = ${f1} / ${G},0`, res: "f'₂ = " + res(f2, 3, 'mm') }) +
+          etape({ q: '2.', note: "Lunette afocale : F'₁ = F₂.", lit: "O₁O₂ = f'₁ + f'₂", an: `O₁O₂ = ${f1} + ${n3(f2)} = ${n3(f1 + f2)} mm`, res: 'O₁O₂ = ' + res(Lg, 3, 'cm') }) +
+          texte('3.', "G = f'₁/f'₂ : à f'₁ fixé, G est d'autant plus grand que f'₂ est <strong>petite</strong>.")
+      };
+    } },
+  { id: 'int', label: 'Image intermédiaire', rappel: "A₁B₁ est dans le plan focal image de l'objectif : tan α = A₁B₁ / f'₁, soit A₁B₁ ≈ f'₁ × α (α en radian).", gen: () => {
+      const f1 = pick([0.800, 0.900, 1.00, 1.20, 1.50]);
+      const a = 1.43e5 / 6.29e8;
+      const A1B1 = f1 * a * 1000; // mm
+      return {
+        enonce: `<p>Le jour de l'opposition, Jupiter (diamètre 1,43 × 10<sup>5</sup> km) est à 6,29 × 10<sup>8</sup> km de la Terre. On l'observe avec une lunette dont l'objectif a une distance focale f'<sub>1</sub> = ${fr(f1, f1 >= 1 ? 2 : 3)} m.</p>`,
+        questions: [
+          { label: '1. Calcule le diamètre apparent α de Jupiter.', unite: 'rad', rep: a, cs: 3 },
+          { label: "2. Calcule la taille de l'image intermédiaire A₁B₁ de Jupiter.", unite: 'mm', rep: A1B1, cs: 3 },
+          { label: '3. Où se forme cette image intermédiaire ?', choix: ["dans le plan focal image de l'objectif", "dans le plan focal image de l'oculaire", "sur l'objectif", "à l'infini"], rep: 0 }
+        ],
+        correction: etape({ q: '1.', lit: 'α ≈ D<sub>J</sub> / d', an: 'α = 1,43 × 10<sup>5</sup> / 6,29 × 10<sup>8</sup>', res: 'α = ' + res(a, 3, 'rad') }) +
+          etape({ q: '2.', note: "Le rayon passant par O₁ n'est pas dévié : tan α = A₁B₁ / f'₁.", lit: "A₁B₁ = f'₁ × tan α ≈ f'₁ × α", an: `A₁B₁ = ${fr(f1, f1 >= 1 ? 2 : 3)} × ${sci(a)} = ${sci(A1B1 / 1000)} m`, res: 'A₁B₁ = ' + res(A1B1, 3, 'mm') }) +
+          texte('3.', "Un objet à l'infini a son image dans le <strong>plan focal image de l'objectif</strong> (A₁ en F'₁).")
+      };
+    } },
+  { id: 'cer', label: 'Cercle oculaire', rappel: "Cercle oculaire = image de l'objectif par l'oculaire. Conjugaison : 1/O₂C − 1/O₂O₁ = 1/f'₂. Diamètre : d = D/G.", gen: () => {
+      const D = pick([60, 70, 80, 90, 102, 120]), f1 = pick([500, 700, 900, 1000]), f2 = pick([10, 15, 20, 25]);
+      const G = f1 / f2, d = D / G, u = -(f1 + f2), v = 1 / (1 / f2 + 1 / u);
+      return {
+        enonce: `<p>Une lunette afocale a un objectif de diamètre D = ${D},0 mm et de distance focale f'<sub>1</sub> = ${f1} mm, et un oculaire de distance focale f'<sub>2</sub> = ${f2},0 mm.</p>`,
+        questions: [
+          { label: '1. Calcule le grossissement G.', rep: G, cs: 3 },
+          { label: "2. Calcule la position O₂C du cercle oculaire (image de l'objectif par l'oculaire).", unite: 'mm', rep: v, cs: 3 },
+          { label: '3. Calcule le diamètre d du cercle oculaire.', unite: 'mm', rep: d, cs: 3 },
+          { label: "4. Où l'observateur doit-il placer son œil ?", choix: ['contre l\'oculaire', 'au cercle oculaire', 'au foyer F\'₁'], rep: 1 }
+        ],
+        correction: etape({ q: '1.', lit: "G = f'₁ / f'₂", an: `G = ${f1} / ${f2},0`, res: 'G = ' + res(G, 3) }) +
+          etape({ q: '2.', note: `L'objectif est à O₂O₁ = −(f'₁ + f'₂) = −${f1 + f2} mm de l'oculaire.`, lit: "1/O₂C = 1/f'₂ + 1/O₂O₁", an: `1/O₂C = 1/${f2},0 + 1/(−${f1 + f2})`, res: 'O₂C = ' + res(v, 3, 'mm') + ` (derrière l'oculaire, un peu après F'₂ ; on peut aussi écrire O₂C = f'₂(f'₁+f'₂)/f'₁)` }) +
+          etape({ q: '3.', note: "Grandissement de l'oculaire : γ = O₂C / O₂O₁ = −f'₂/f'₁ = −1/G.", lit: 'd = D / G', an: `d = ${D},0 / ${n3(G)}`, res: 'd = ' + res(d, 3, 'mm') }) +
+          texte('4.', "Toute la lumière qui sort de la lunette passe par le <strong>cercle oculaire</strong> : en y plaçant la pupille, l'œil reçoit le maximum de lumière et voit tout le champ.")
+      };
+    } },
+  { id: 'gal', label: 'Lunette de Galilée', rappel: "Oculaire divergent (f'₂ < 0). Afocale : F'₁ = F₂, donc O₁O₂ = f'₁ + f'₂. G = f'₁ / |f'₂|.", gen: () => {
+      const f1 = pick([300, 400, 500, 600]), f2 = -pick([25, 30, 40, 50, 60]);
+      const e = f1 + f2, G = f1 / -f2;
+      return {
+        enonce: `<p>La lunette de Galilée (1609) associe un objectif convergent de distance focale f'<sub>1</sub> = ${f1} mm et un oculaire <strong>divergent</strong> de distance focale f'<sub>2</sub> = −${-f2},0 mm. Elle est afocale.</p>`,
+        questions: [
+          { label: '1. Calcule la longueur O₁O₂ de la lunette.', unite: 'mm', rep: e, cs: 3 },
+          { label: '2. Calcule son grossissement G.', rep: G, cs: 3 },
+          { label: "3. L'image observée est :", choix: ['droite', 'renversée'], rep: 0 },
+          { label: "4. Comparée à une lunette de Kepler de même grossissement (oculaire de +" + (-f2) + " mm), elle est :", choix: ['plus courte', 'plus longue', 'de même longueur'], rep: 0 }
+        ],
+        correction: etape({ q: '1.', note: "F'₁ = F₂ et, pour une lentille divergente, F₂ est après l'oculaire.", lit: "O₁O₂ = f'₁ + f'₂", an: `O₁O₂ = ${f1} + (−${-f2},0)`, res: 'O₁O₂ = ' + res(e, 3, 'mm') }) +
+          etape({ q: '2.', lit: "G = f'₁ / |f'₂|", an: `G = ${f1} / ${-f2},0`, res: 'G = ' + res(G, 3) }) +
+          texte('3.', "Le faisceau sortant est incliné dans le même sens que le faisceau entrant : l'image est <strong>droite</strong> (voir l'onglet 4).") +
+          texte('4.', `Kepler : O₁O₂ = ${f1} + ${-f2} = ${f1 - f2} mm. La lunette de Galilée est <strong>plus courte</strong> de 2|f'₂| = ${-2 * f2} mm.`)
+      };
+    } },
+  { id: 'ter', label: 'Lunette terrestre', rappel: "Véhicule de grandissement γ = −1 : il est à 2f'₃ de A₁ et son image A₂ est à 2f'₃ après lui. Longueur f'₁ + 4f'₃ + f'₂. G = |γ| f'₁/f'₂.", gen: () => {
+      const f1 = pick([20.0, 25.0, 30.0, 40.0]), f3 = pick([3.0, 4.0, 5.0, 6.0]), f2 = pick([4.0, 5.0, 8.0]);
+      const Lg = f1 + 4 * f3 + f2, G = f1 / f2;
+      return {
+        enonce: `<p>Une longue-vue est formée d'un objectif (f'<sub>1</sub> = ${fr(f1, 1)} cm), d'un véhicule convergent (f'<sub>3</sub> = ${fr(f3, 2)} cm) de grandissement γ = −1,00 et d'un oculaire (f'<sub>2</sub> = ${fr(f2, 2)} cm). Elle est afocale.</p>`,
+        questions: [
+          { label: "1. À quelle distance de l'image intermédiaire A₁B₁ faut-il placer le véhicule ?", unite: 'cm', rep: 2 * f3, cs: 3 },
+          { label: '2. Calcule la longueur O₁O₂ de la longue-vue.', unite: 'cm', rep: Lg, cs: 3 },
+          { label: '3. Calcule le grossissement G.', rep: G, cs: 3 },
+          { label: "4. Quel est le rôle du véhicule ?", choix: ["redresser l'image", 'augmenter le grossissement', 'collecter plus de lumière'], rep: 0 }
+        ],
+        correction: etape({ q: '1.', note: 'Pour γ = −1, objet et image sont symétriques : à 2f\'₃ de part et d\'autre du véhicule (relation de conjugaison).', lit: "A₁O₃ = 2 f'₃", an: `A₁O₃ = 2 × ${fr(f3, 2)}`, res: 'A₁O₃ = ' + res(2 * f3, 3, 'cm') }) +
+          etape({ q: '2.', lit: "O₁O₂ = f'₁ + 2f'₃ + 2f'₃ + f'₂", an: `O₁O₂ = ${fr(f1, 1)} + 4 × ${fr(f3, 2)} + ${fr(f2, 2)}`, res: 'O₁O₂ = ' + res(Lg, 3, 'cm') }) +
+          etape({ q: '3.', lit: "G = |γ| × f'₁ / f'₂", an: `G = 1,00 × ${fr(f1, 1)} / ${fr(f2, 2)}`, res: 'G = ' + res(G, 3) }) +
+          texte('4.', "Le véhicule renverse une seconde fois l'image intermédiaire : l'image finale est <strong>droite</strong>, ce qui est indispensable pour observer un paysage.")
+      };
+    } },
+  { id: 'proj', label: 'Projeter le Soleil', rappel: "En reculant l'oculaire, A₁B₁ est avant F₂ : l'oculaire en donne une image réelle. 1/O₂A' − 1/O₂A₁ = 1/f'₂ et A'B' = A₁B₁ × O₂A'/O₂A₁.", gen: () => {
+      const f1 = pick([700, 800, 900, 1000]), f2 = 20.0, dl = pick([2.0, 2.5, 3.0, 4.0, 5.0]);
+      const a = 1.39e6 / 1.50e8, A1B1 = f1 * a, u = -(f2 + dl), v = 1 / (1 / f2 + 1 / u), AB = A1B1 * v / -u;
+      return {
+        enonce: `<p>Pour observer les taches solaires <strong>sans danger</strong>, on projette l'image du Soleil sur un écran. Le Soleil (diamètre 1,39 × 10<sup>6</sup> km) est à 1,50 × 10<sup>8</sup> km. Objectif : f'<sub>1</sub> = ${f1} mm ; oculaire : f'<sub>2</sub> = 20,0 mm. On recule l'oculaire de Δ = ${fr(dl, 1)} mm par rapport au réglage afocal : O<sub>2</sub>A<sub>1</sub> = −${fr(f2 + dl, 1)} mm.</p>`,
+        questions: [
+          { label: "1. Calcule le diamètre de l'image intermédiaire A₁B₁.", unite: 'mm', rep: A1B1, cs: 3 },
+          { label: "2. Calcule la distance O₂A' entre l'oculaire et l'écran.", unite: 'mm', rep: v, cs: 3 },
+          { label: "3. Calcule le diamètre A'B' de l'image du Soleil sur l'écran.", unite: 'mm', rep: AB, cs: 3 }
+        ],
+        correction: etape({ q: '1.', lit: "A₁B₁ = f'₁ × α = f'₁ × D<sub>S</sub>/d", an: `A₁B₁ = ${f1} × 1,39 × 10<sup>6</sup> / 1,50 × 10<sup>8</sup>`, res: 'A₁B₁ = ' + res(A1B1, 3, 'mm') }) +
+          etape({ q: '2.', lit: "1/O₂A' = 1/f'₂ + 1/O₂A₁", an: `1/O₂A' = 1/20,0 + 1/(−${fr(f2 + dl, 1)})`, res: "O₂A' = " + res(v, 3, 'mm') }) +
+          etape({ q: '3.', lit: "A'B' = A₁B₁ × |O₂A' / O₂A₁|", an: `A'B' = ${n3(A1B1)} × ${n3(v)} / ${fr(f2 + dl, 1)}`, res: "A'B' = " + res(AB, 3, 'mm') }) +
+          texte('Sécurité', "On ne regarde <strong>jamais</strong> le Soleil à travers une lunette, même un instant : la lumière concentrée brûle la rétine de façon irréversible.")
+      };
+    } },
+  { id: 'cours', label: 'Questions de cours', gen: () => {
+      const bank = [
+        { q: "Une lunette est afocale si :", c: ["le foyer image de l'objectif est confondu avec le foyer objet de l'oculaire", "les deux lentilles ont la même distance focale", "l'image finale est sur la rétine", "l'objectif est au foyer de l'oculaire"], r: 0 },
+        { q: "L'objectif d'une lunette astronomique a :", c: ["une grande distance focale", "une petite distance focale", "une distance focale négative"], r: 0 },
+        { q: "L'image d'un objet à l'infini donnée par une lunette afocale est :", c: ["à l'infini", "au foyer de l'oculaire", "sur l'objectif"], r: 0 },
+        { q: "Le grossissement G d'une lunette est défini par :", c: ["G = α'/α", "G = α/α'", "G = A'B'/AB", "G = f'₂/f'₁"], r: 0 },
+        { q: "Dans le calcul de G = f'₁/f'₂, on utilise l'approximation :", c: ["tan α ≈ α pour les petits angles (en radian)", "sin α ≈ 1", "f'₁ ≈ f'₂"], r: 0 },
+        { q: "L'image intermédiaire A₁B₁ donnée par l'objectif d'une lunette de Kepler est :", c: ["réelle et renversée", "virtuelle et droite", "réelle et droite"], r: 0 },
+        { q: "Pourquoi une lunette afocale permet-elle une observation sans fatigue ?", c: ["l'image est à l'infini, l'œil n'accommode pas", "l'image est très lumineuse", "l'image est droite"], r: 0 },
+        { q: "Le cercle oculaire est :", c: ["l'image de l'objectif par l'oculaire", "l'image de l'oculaire par l'objectif", "le contour de l'oculaire"], r: 0 },
+        { q: "Pour une même lunette, si on remplace l'oculaire de 20 mm par un oculaire de 10 mm, le grossissement :", c: ["double", "est divisé par 2", "ne change pas"], r: 0 },
+        { q: "Un plus grand diamètre d'objectif permet surtout :", c: ["de collecter plus de lumière", "d'augmenter le grossissement", "de redresser l'image"], r: 0 },
+        { q: "Dans une lunette de Galilée, l'oculaire est :", c: ["une lentille divergente", "une lentille convergente", "un miroir"], r: 0 }
+      ];
+      const qs = E.shuffle(bank).slice(0, 4).map((b, i) => {
+        const order = E.shuffle(b.c.map((t, j) => j));
+        return { label: `${i + 1}. ${b.q}`, choix: order.map(j => b.c[j]), rep: order.indexOf(b.r), good: b.c[b.r] };
+      });
+      return {
+        enonce: '<p>Choisis la bonne réponse pour chaque question.</p>',
+        questions: qs,
+        correction: qs.map((q, i) => texte(`${i + 1}.`, 'Réponse : ' + q.good + '.')).join('')
+      };
+    } }
+];
+E.monter('exo', TYPES);
+
+/* ---------- démarrage ---------- */
+syncOuts();
+draw();
+newX();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { draw(); drawX(); }, 80); });
+})();
+</script>
+</body>
+</html>

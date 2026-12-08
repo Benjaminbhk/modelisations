@@ -1,8 +1,8 @@
 # Site élèves · Benjamin Barre
 
-Petites animations web interactives de physique-chimie (Seconde et Quatrième) et de SNT (Seconde), réalisées par **Benjamin Barre**.
+Petites animations web interactives de physique-chimie (Seconde, Terminale et Quatrième) et de SNT (Seconde), réalisées par **Benjamin Barre**.
 
-Site : https://benjaminbhk.github.io/site-eleves-benjamin-barre/ (choix du niveau ou de la matière), puis `/seconde/`, `/quatrieme/` et `/snt/`.
+Site : https://benjaminbhk.github.io/site-eleves-benjamin-barre/ (choix du niveau ou de la matière), puis `/seconde/`, `/terminale/`, `/quatrieme/` et `/snt/`.
 
 Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : les anciennes adresses `benjaminbhk.github.io/animations-physique-chimie/…` ne fonctionnent plus, il faut remplacer `animations-physique-chimie` par `site-eleves-benjamin-barre`.
 
@@ -33,6 +33,7 @@ Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : l
 | Dosage par étalonnage | https://benjaminbhk.github.io/site-eleves-benjamin-barre/dosage-etalonnage/ |
 | Identifier une espèce chimique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/identification-especes/ |
 | Synthèse d'une espèce chimique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/synthese-espece-chimique/ |
+| La lunette astronomique (Terminale) | https://benjaminbhk.github.io/modelisations/lunette-astronomique/ |
 | Les combustions (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/combustions/ |
 | La vitesse de la lumière (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vitesse-lumiere/ |
 | Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/circuits-serie-derivation/ |
