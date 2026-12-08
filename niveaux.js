@@ -10,6 +10,19 @@ window.NIVEAUX = [
     themes: null // = window.THEMES (catalogue.js)
   },
   {
+    // Terminale (spécialité physique-chimie). Simulations : entrées de catalogue.js avec niveau: "terminale".
+    id: "terminale",
+    titre: "Terminale",
+    sousTitre: "Spécialité physique-chimie",
+    couleur: "#b03a5b",
+    themes: [
+      { id: "matiere-t",   titre: "Constitution et transformations de la matière", couleur: "#7a3fd0" },
+      { id: "mouvement-t", titre: "Mouvement et interactions",                      couleur: "#1f7fbf" },
+      { id: "energie-t",   titre: "L'énergie : conversions et transferts",          couleur: "#c0392b" },
+      { id: "ondes-t",     titre: "Ondes et signaux",                               couleur: "#d9822b" }
+    ]
+  },
+  {
     id: "quatrieme",
     titre: "Quatrième",
     sousTitre: "Cycle 4",
