@@ -115,10 +115,19 @@ window.CATALOGUE = [
   {
     dossier: "transformations-nucleaires",
     titre: "Transformations nucléaires",
-    resume: "Construire des noyaux et leurs isotopes, voir la fission de l'uranium et la fusion de l'hydrogène nucléon par nucléon, vérifier la conservation de A et de Z, puis s'entraîner sur des exercices corrigés.",
+    resume: "Construire des noyaux et leurs isotopes, voir la fission de l'uranium et la fusion de l'hydrogène nucléon par nucléon, vérifier la conservation de A et de Z, piloter une réaction en chaîne avec les barres de contrôle, puis s'entraîner sur des exercices corrigés.",
     theme: "matiere",
     chapitre: "Transformations nucléaires",
-    mots: ["fission", "fusion", "isotopes", "nombre de masse", "numéro atomique", "équation nucléaire", "exercices"],
+    mots: ["fission", "fusion", "réaction en chaîne", "barres de contrôle", "isotopes", "nombre de masse", "numéro atomique", "équation nucléaire", "exercices"],
+    statut: "en-ligne"
+  },
+  {
+    dossier: "radioactivite",
+    titre: "Radioactivité : désintégrations et diagramme (N, Z)",
+    resume: "Voir un noyau se désintégrer par α, β⁻ ou β⁺ avec l'équation et la conservation de A et Z, puis explorer le diagramme (N, Z) des 3 500 noyaux connus : zoomer, cliquer sur un noyau pour voir où il va, et construire une chaîne de désintégration jusqu'au plomb.",
+    theme: "matiere",
+    chapitre: "Transformations nucléaires",
+    mots: ["radioactivité", "désintégration α", "désintégration β", "lois de Soddy", "diagramme (N, Z)", "vallée de stabilité", "chaîne de désintégration", "exercices"],
     statut: "en-ligne"
   },
   {

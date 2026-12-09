@@ -20,6 +20,7 @@ Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : l
 | Lentille convergente, œil et appareil photo | https://benjaminbhk.github.io/site-eleves-benjamin-barre/lentille-convergente/ |
 | Interaction gravitationnelle | https://benjaminbhk.github.io/site-eleves-benjamin-barre/interaction-gravitationnelle/ |
 | Transformations nucléaires | https://benjaminbhk.github.io/site-eleves-benjamin-barre/transformations-nucleaires/ |
+| Radioactivité : désintégrations et diagramme (N, Z) | https://benjaminbhk.github.io/modelisations/radioactivite/ |
 | Le principe d'inertie | https://benjaminbhk.github.io/site-eleves-benjamin-barre/principe-inertie/ |
 | Circuits électriques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/circuits-electriques/ |
 | Modéliser une action par une force | https://benjaminbhk.github.io/site-eleves-benjamin-barre/forces/ |
