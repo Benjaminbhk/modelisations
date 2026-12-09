@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Découvrir le HTML puis le CSS · SNT</title>
+<meta name="description" content="SNT Seconde, thème 2 Le Web, activité 2 partie 1 : parcours guidé pour découvrir le HTML puis le CSS, étape par étape, avec un éditeur et un aperçu en direct. Chaque étape est validée avant de passer à la suivante.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#3f6fd0; --accent-soft:#e6edfb; --accent-ink:#ffffff;
+  --key:#b8590c; --key-soft:#fdf1e4; --tip:#2f8f6b; --tip-soft:#e3f4ec;
+  --ok:#1f8a52; --ok-soft:#e2f4ea; --ko:#c8323a; --ko-soft:#fbe8e7;
+  --code-bg:#f7f8fc; --tag:#a43c8f; --attr:#b8590c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#86a8f0; --accent-soft:#1a2540; --accent-ink:#0b1220;
+    --key:#f0a04b; --key-soft:#33240f; --tip:#4cc597; --tip-soft:#12301f;
+    --ok:#4cc58a; --ok-soft:#12301f; --ko:#ff7b72; --ko-soft:#3a1b1c;
+    --code-bg:#11151e; --tag:#e48bd2; --attr:#f0a04b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#86a8f0; --accent-soft:#1a2540; --accent-ink:#0b1220;
+  --key:#f0a04b; --key-soft:#33240f; --tip:#4cc597; --tip-soft:#12301f;
+  --ok:#4cc58a; --ok-soft:#12301f; --ko:#ff7b72; --ko-soft:#3a1b1c;
+  --code-bg:#11151e; --tag:#e48bd2; --attr:#f0a04b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 8px}
+.crumb{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:600;font-size:.95rem}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:.4rem 0 1rem;max-width:78ch}
+button{font:inherit;font-weight:600;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.scene h2{margin:0 0 .5rem;font-size:1.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.scene h3{margin:.9rem 0 .3rem;font-size:1.05rem}
+.scene p{margin:.4rem 0}
+.scene ul,.scene ol{margin:.3rem 0;padding-left:1.3rem}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.85rem;font-weight:800;flex:none;padding:0 .3em}
+.partie{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:.15rem .6rem}
+.key{background:var(--key-soft);border-left:4px solid var(--key);border-radius:8px;padding:.5rem .75rem;margin:.6rem 0}
+.tip{background:var(--tip-soft);border-left:4px solid var(--tip);border-radius:8px;padding:.5rem .75rem;margin:.6rem 0}
+.key>strong:first-child{color:var(--key)} .tip>strong:first-child{color:var(--tip)}
+blockquote{margin:.5rem 0;padding:.4rem .8rem;border-left:4px solid var(--border);color:var(--muted);font-style:italic}
+code,pre,textarea.ed{font-family:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,Menlo,monospace}
+code{background:var(--code-bg);border:1px solid var(--border);border-radius:5px;padding:0 .25em;font-size:.92em}
+pre.code{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem;overflow:auto;font-size:.9rem;line-height:1.45;margin:.5rem 0}
+pre.code .t{color:var(--tag);font-weight:600} pre.code .a{color:var(--attr)} pre.code .c{color:var(--muted);font-style:italic}
+pre.code .bad{background:var(--ko-soft);color:var(--ko);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.4rem 0}
+th,td{border:1px solid var(--border);padding:.3rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+td code{white-space:nowrap}
+
+/* ---------- barre des étapes ---------- */
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
+.rail .sep{flex-basis:100%;height:0}
+.rail .lbl{font-size:.8rem;font-weight:800;color:var(--muted);margin-right:4px;letter-spacing:.04em;text-transform:uppercase;min-width:3.2em}
+.pas{min-width:42px;min-height:42px;padding:0 .5rem;border-radius:10px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.pas.fait{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pas.cour{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pas.vu{outline:3px solid var(--accent);outline-offset:1px}
+.pas:disabled{opacity:.5}
+.prog{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:6px 0 16px}
+.prog>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.progtxt{font-size:.9rem;color:var(--muted);margin:0}
+
+/* ---------- l'atelier : éditeurs + aperçu ---------- */
+.atelier{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.8rem 0}
+.eds{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ed-box{display:flex;flex-direction:column;min-width:0}
+.ed-tit{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;font-weight:800;color:var(--muted);margin:0 0 4px}
+.ed-tit .lang{font-family:ui-monospace,Consolas,monospace;color:var(--accent)}
+textarea.ed{width:100%;min-height:210px;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:.6rem .7rem;
+  background:var(--code-bg);color:var(--text);font-size:.92rem;line-height:1.5;tab-size:2;white-space:pre;overflow:auto}
+textarea.ed.css{min-height:180px}
+.apercu{display:flex;flex-direction:column;min-width:0}
+.apercu iframe{flex:1;min-height:300px;width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.8rem 0 .2rem}
+.consigne{background:var(--accent-soft);border-radius:10px;padding:.6rem .8rem;margin:.7rem 0}
+.consigne>b:first-child{color:var(--accent)}
+ul.checks{list-style:none;padding:0;margin:.6rem 0}
+ul.checks li{padding:.35rem .6rem;border-radius:8px;margin:.25rem 0;border:1px solid var(--border)}
+ul.checks li.ok{background:var(--ok-soft);border-color:var(--ok)}
+ul.checks li.ko{background:var(--ko-soft);border-color:var(--ko)}
+ul.checks li .aide{display:block;font-size:.9rem;color:var(--text);margin-top:.15rem}
+.msg{font-weight:700;margin:.4rem 0}
+.hint{font-size:.9rem;color:var(--muted);margin:.2rem 0}
+.champ+.hint{color:var(--ko)}
+.msg.ok{color:var(--ok)} .msg.ko{color:var(--ko)}
+details.exemple{margin:.5rem 0;border:1px dashed var(--border);border-radius:10px;padding:.3rem .7rem}
+details.exemple summary{cursor:pointer;font-weight:700;color:var(--accent)}
+
+/* ---------- questions (QCM) ---------- */
+.qcm{border:1px solid var(--border);border-radius:10px;padding:.5rem .75rem;margin:.5rem 0}
+.qcm.ok{border-color:var(--ok);background:var(--ok-soft)} .qcm.ko{border-color:var(--ko);background:var(--ko-soft)}
+.qcm .q{font-weight:700;margin:0 0 .3rem}
+.qcm label{display:flex;gap:.5rem;align-items:flex-start;padding:.2rem 0;cursor:pointer}
+.qcm label input{margin-top:.3rem}
+.qcm .pourquoi{font-size:.92rem;margin:.3rem 0 0}
+.champ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.4rem 0;font-family:ui-monospace,Consolas,monospace}
+.champ input{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--code-bg);color:var(--text);min-width:12em}
+.champ input.ok{border-color:var(--ok);background:var(--ok-soft)} .champ input.ko{border-color:var(--ko);background:var(--ko-soft)}
+.bravo{text-align:center;padding:1rem}
+.bravo .gros{font-size:2.2rem;margin:0}
+@media (max-width:820px){ .atelier{grid-template-columns:1fr} .apercu iframe{min-height:260px} }
+footer{max-width:1120px;margin:30px auto 0;padding:14px 16px 30px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+footer strong{color:var(--text)}
+.exercices .exo-hint{display:none !important}
+.exercices pre.code{margin:.3rem 0}
+</style>
+<link rel="stylesheet" href="../../commun/exercices.css">
+<script src="../../commun/integre.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="crumb" href="../">← Simulations de SNT</a>
+  <header class="top">
+    <h1>Découvrir le HTML puis le CSS</h1>
+  </header>
+  <p class="lead">Thème 2 · Le Web · Activité 2, partie 1. Tu écris du vrai code et tu vois le résultat tout de suite dans l'aperçu. Chaque étape se termine par « Vérifier » : quand tout est juste, l'étape suivante s'ouvre. Ta progression reste enregistrée sur cet appareil. À la fin, tu auras tout ce qu'il faut pour réaliser ton CV (partie 2).</p>
+
+  <nav class="scene" aria-label="Étapes du parcours">
+    <div class="rail" id="rail"></div>
+    <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+    <p class="progtxt" id="progtxt"></p>
+  </nav>
+
+  <main id="etape" class="scene" aria-live="polite"></main>
+
+  <section class="scene" id="memo" aria-labelledby="t-memo">
+    <h2 id="t-memo">Mémo : les balises et les propriétés à connaître</h2>
+    <p>Garde ce tableau sous la main pour ton CV. Il reprend tout ce que le parcours fait pratiquer.</p>
+    <table>
+      <thead><tr><th>Balise HTML</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><code>&lt;h1&gt;</code> … <code>&lt;h6&gt;</code></td><td>niveaux de titres : <code>h1</code> titre principal, <code>h2</code> sous-titre, etc.</td></tr>
+        <tr><td><code>&lt;p&gt;</code></td><td>paragraphe</td></tr>
+        <tr><td><code>&lt;b&gt;</code>, <code>&lt;strong&gt;</code></td><td>texte en gras (<code>strong</code> : texte important)</td></tr>
+        <tr><td><code>&lt;i&gt;</code>, <code>&lt;em&gt;</code></td><td>texte en italique (<code>em</code> : mise en valeur)</td></tr>
+        <tr><td><code>&lt;ul&gt;</code> et <code>&lt;li&gt;</code></td><td>liste à puces, et chaque élément de la liste</td></tr>
+        <tr><td><code>&lt;a href="dest"&gt;</code></td><td>lien hypertexte vers l'adresse <code>dest</code> : <code>&lt;a href="https://fr.wikipedia.org"&gt;Wikipédia&lt;/a&gt;</code></td></tr>
+        <tr><td><code>&lt;img src="…" alt="…"&gt;</code></td><td>image (balise orpheline) : <code>src</code> = chemin du fichier, <code>alt</code> = description</td></tr>
+        <tr><td><code>&lt;footer&gt;</code></td><td>pied de page</td></tr>
+        <tr><td><code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td><td>dans le <code>head</code> : relie la page à sa feuille de style</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Propriété CSS</th><th>Ce qu'elle change</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td><code>color</code></td><td>couleur du texte</td><td><code>color: blue;</code></td></tr>
+        <tr><td><code>background-color</code></td><td>couleur du fond</td><td><code>background-color: lightyellow;</code></td></tr>
+        <tr><td><code>font-family</code></td><td>police (type de caractères)</td><td><code>font-family: Georgia, serif;</code></td></tr>
+        <tr><td><code>font-size</code></td><td>taille du texte</td><td><code>font-size: 120%;</code></td></tr>
+        <tr><td><code>text-align</code></td><td>alignement du texte</td><td><code>text-align: center;</code></td></tr>
+        <tr><td><code>padding</code>, <code>margin</code></td><td>marge intérieure, marge extérieure</td><td><code>padding-left: 15px;</code></td></tr>
+      </tbody>
+    </table>
+    <p>Pour aller plus loin, toutes les balises HTML et les propriétés CSS avec des exemples : <a href="https://developer.mozilla.org/fr/docs/Web/HTML/Element" target="_blank" rel="noopener">MDN (en français)</a> ou <a href="https://www.w3schools.com/tags/default.asp" target="_blank" rel="noopener">W3Schools (en anglais)</a>.</p>
+  </section>
+
+  <section class="scene exercices" id="entrainement" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des petites questions tirées au hasard. Clique sur « Nouvel exercice » autant de fois que tu veux.</p>
+    <div id="exo-html"></div>
+  </section>
+</div>
+<footer>
+  <span>Réalisé par <strong>Benjamin Barre</strong></span>
+  <span>SNT · Seconde · Thème 2 Le Web · Activité 2</span>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const CLE = 'snt-html-css-v1';
+const BASE = new URL('./', location.href).href;   // les images de l'aperçu (images/…) sont cherchées à côté de cette page
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $ = s => document.querySelector(s);
+
+/* ---------- coloration légère du code affiché dans le cours ---------- */
+function colore(src){
+  return esc(src)
+    .replace(/&lt;!--[\s\S]*?--&gt;/g, m => `<span class="c">${m}</span>`)
+    .replace(/(&lt;\/?)([a-zA-Z][a-zA-Z0-9]*|!doctype)([^&]*?)(\/?&gt;)/gi, (m,o,t,at,f) =>
+      `<span class="t">${o}${t}</span>${at.replace(/([a-z-]+)(=)(&quot;[^&]*?&quot;)/gi,'<span class="a">$1</span>$2$3')}<span class="t">${f}</span>`);
+}
+const bloc = src => `<pre class="code">${colore(src)}</pre>`;
+const blocCss = src => `<pre class="code">${esc(src).replace(/\/\*[\s\S]*?\*\//g, m=>`<span class="c">${m}</span>`).replace(/^([^{}\n]+)\{/gm,'<span class="t">$1</span>{').replace(/([a-z-]+):/g,'<span class="a">$1</span>:')}</pre>`;
+
+/* ---------- contrôle des balises : toutes fermées, bien imbriquées ---------- */
+const ORPHELINES = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+function balises(src){
+  const s = src.replace(/<!--[\s\S]*?-->/g, m => ' '.repeat(m.length));
+  const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g, pile = [], err = [];
+  let m;
+  while((m = re.exec(s))){
+    const ferme = m[1] === '/', t = m[2].toLowerCase();
+    if(ORPHELINES.has(t)){ if(ferme) err.push(`<code>&lt;/${t}&gt;</code> n'existe pas : <code>&lt;${t}&gt;</code> est une balise orpheline, elle ne se ferme pas.`); continue; }
+    if(!ferme){ if(!m[3]) pile.push(t); continue; }
+    if(pile.length && pile[pile.length-1] === t){ pile.pop(); continue; }
+    const i = pile.lastIndexOf(t);
+    if(i < 0){ err.push(`<code>&lt;/${t}&gt;</code> ferme une balise qui n'a jamais été ouverte.`); continue; }
+    const dedans = pile[pile.length-1];
+    err.push(`Imbrication : <code>&lt;${dedans}&gt;</code> a été ouverte après <code>&lt;${t}&gt;</code>, il faut donc écrire <code>&lt;/${dedans}&gt;</code> avant <code>&lt;/${t}&gt;</code>.`);
+    pile.length = i;
+  }
+  pile.forEach(t => err.push(`<code>&lt;${t}&gt;</code> est ouverte mais jamais fermée : il manque <code>&lt;/${t}&gt;</code>.`));
+  return err;
+}
+const CHK_BALISES = { txt:'Toutes les balises ouvertes sont fermées, dans le bon ordre', test: c => { const e = balises(c.html); return e.length ? e.slice(0,3).join('<br>') : true; } };
+
+/* ---------- outils pour les vérifications (dans le document de l'aperçu) ---------- */
+const txt = el => (el && el.textContent || '').trim();
+const st = (c, el, p) => el ? c.win.getComputedStyle(el).getPropertyValue(p) : '';
+const fond = (c) => { const b = c.doc.body; const v = st(c, b, 'background-color'); return (v === 'rgba(0, 0, 0, 0)' || v === 'transparent') ? st(c, c.doc.documentElement, 'background-color') : v; };
+
+/* =====================================================================
+   Les étapes
+   type "code" : éditeur(s) + aperçu + vérifications ; "quiz" : questions ; les deux peuvent se combiner.
+   ===================================================================== */
+const CSS_PDF = `html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: lightblue;
+  font-family: Verdana, sans-serif;
+  font-size: 100%;
+}
+
+h1 {
+  font-size: 200%;
+  color: navy;
+  text-align: center;
+}
+
+h2 {
+  font-size: 150%;
+  color: red;
+  padding-left: 15px;
+}
+
+p {
+  color: black;
+}`;
+const HTML_CSS = `<h1>Ceci est un titre</h1>
+<h2>Ceci est un sous-titre</h2>
+<p>Ceci est un <b>paragraphe</b>. Avez-vous bien compris ?</p>`;
+
+const ETAPES = [
+/* ------------------------------ PARTIE A : HTML ------------------------------ */
+{ id:'def', partie:'HTML', titre:"Le HTML, qu'est-ce que c'est ?",
+  cours:`<p>Voici la définition que donne Wikipédia :</p>
+  <blockquote>L'Hypertext Markup Language, généralement abrégé HTML, est le format de données conçu pour représenter les pages web. C'est un langage de balisage permettant d'écrire de l'hypertexte, d'où son nom. HTML permet également de structurer sémantiquement et de mettre en forme le contenu des pages, d'inclure des ressources multimédias dont des images, des formulaires de saisie, et des programmes informatiques. […]</blockquote>
+  <p>Retiens deux idées : le HTML est <b>conçu pour représenter les pages web</b>, et c'est <b>un langage de balisage</b>.</p>
+  <p>Grâce au HTML, ton navigateur affiche du texte, des images, des <b>hyperliens</b> (liens vers d'autres pages web), des formulaires et même des vidéos (depuis HTML5, la version actuelle).</p>
+  <div class="key"><strong>Attention.</strong> Le HTML <b>n'est pas un langage de programmation</b> (contrairement à Python) : pas de conditions, pas de boucles. C'est un langage de <b>description</b> : il dit ce que contient la page (un titre, un paragraphe, une image…).</div>
+  <div class="tip"><strong>Et la mise en forme ?</strong> Couleurs, polices, alignements : c'est le rôle d'un autre langage, le <b>CSS</b>, que tu découvriras dans la partie B.</div>`,
+  quiz:[
+    { q:'HTML veut dire…', ch:['HyperText Markup Language','High Tech Modern Language','HyperText Machine Learning'], r:0,
+      pq:"<i>Markup</i> veut dire <i>balisage</i> : le HTML est un langage de balisage." },
+    { q:'Le HTML est…', ch:['un langage de programmation, comme Python','un langage de balisage qui décrit le contenu d\'une page web','un logiciel pour aller sur Internet'], r:1,
+      pq:"Il décrit le contenu d'une page ; le logiciel qui l'affiche, c'est le navigateur." },
+    { q:'Peut-on écrire une boucle ou une condition (« si… alors… ») en HTML ?', ch:['Oui','Non'], r:1,
+      pq:"Non : le HTML ne fait que décrire. Pour programmer une page web, on utilise JavaScript." },
+    { q:'Qui transforme le code HTML en page affichée à l\'écran ?', ch:['le serveur DNS','le routeur','le navigateur web'], r:2,
+      pq:"Le navigateur (Firefox, Chrome, Safari…) lit le code HTML et affiche la page." },
+    { q:'Pour changer la couleur d\'un titre, on utilise plutôt…', ch:['le HTML','le CSS'], r:1,
+      pq:"Le HTML décrit le contenu, le CSS gère la mise en forme." }
+  ] },
+
+{ id:'premier', partie:'HTML', titre:'Mon premier code HTML',
+  cours:`<p>En HTML, tout est une histoire de <b>balises</b> que l'on ouvre et que l'on ferme. Une <b>balise ouvrante</b> s'écrit <code>&lt;balise&gt;</code>, une <b>balise fermante</b> s'écrit <code>&lt;/balise&gt;</code> (avec une barre oblique). Le texte placé entre les deux est concerné par la balise.</p>
+  ${bloc('<h1> Hello World ! Ceci est un titre </h1>\n<p> Ceci est un <strong>paragraphe</strong>. Avez-vous bien compris ? </p>')}
+  <p>Ici, <code>&lt;h1&gt;</code> annonce un titre, <code>&lt;p&gt;</code> un paragraphe et <code>&lt;strong&gt;</code> un mot important (affiché en gras).</p>`,
+  consigne:`Recopie ce code dans l'éditeur <b>HTML</b> (tape-le, ne le colle pas : c'est en l'écrivant qu'on retient). Observe l'aperçu, puis clique sur « Vérifier ».`,
+  html:'',
+  checks:[
+    { txt:'Un titre <code>h1</code> avec du texte', test:c=> !!txt(c.doc.querySelector('h1')) || "Il manque le titre : <code>&lt;h1&gt;</code> … <code>&lt;/h1&gt;</code>." },
+    { txt:'Un paragraphe <code>p</code>', test:c=> !!txt(c.doc.querySelector('p')) || "Il manque le paragraphe : <code>&lt;p&gt;</code> … <code>&lt;/p&gt;</code>." },
+    { txt:'Le mot « paragraphe » dans une balise <code>strong</code>, à l\'intérieur du paragraphe', test:c=> { const s=c.doc.querySelector('p strong'); return (s && /paragraphe/i.test(txt(s))) || "Mets le mot paragraphe entre <code>&lt;strong&gt;</code> et <code>&lt;/strong&gt;</code>, à l'intérieur du <code>&lt;p&gt;</code>."; } },
+    CHK_BALISES
+  ],
+  exemple:'<h1> Hello World ! Ceci est un titre </h1>\n<p> Ceci est un <strong>paragraphe</strong>. Avez-vous bien compris ? </p>' },
+
+{ id:'regles', partie:'HTML', titre:'Ouvrir, fermer, imbriquer',
+  cours:`<p><b>Règle 1 : toute balise ouverte doit être refermée.</b> La balise ouvrante et la balise fermante peuvent être sur la même ligne ou pas, cela n'a aucune importance. La seule question à se poser : ai-je bien refermé toutes les balises que j'ai ouvertes ?</p>
+  <p><b>Règle 2 : les balises s'emboîtent, elles ne se croisent pas.</b> Une structure du type</p>
+  <pre class="code"><span class="bad">&lt;balise1&gt; &lt;balise2&gt; &lt;/balise1&gt; &lt;/balise2&gt;</span></pre>
+  <p>est <b>interdite</b> : la balise2 a été ouverte après la balise1, elle doit donc être refermée <b>avant</b> la balise1. L'enchaînement correct est :</p>
+  ${bloc('<balise1> <balise2> </balise2> </balise1>')}
+  <p>Chaque balise a une signification qu'il faut respecter : on parle de la <b>sémantique</b> des balises.</p>
+  <div class="tip"><strong>Une exception :</strong> certaines balises sont à la fois ouvrantes et fermantes, on les appelle <b>balises orphelines</b>. Par exemple l'image : <code>&lt;img src="photo.png" alt="Ma photo"&gt;</code>. Pas de <code>&lt;/img&gt;</code> !</div>`,
+  consigne:`Le code ci-contre contient <b>trois erreurs</b> de balises. Corrige-les. L'aperçu a l'air presque juste ? Le navigateur devine et répare souvent nos erreurs… mais pas toujours de la même façon : un code correct est indispensable.`,
+  html:`<h1>Les règles des balises</h1>
+<p>Toute balise ouverte doit être <b>refermée</b>.
+<p>Les balises <b>s'emboîtent <i>sans se croiser</b></i> !</p>
+<h2>Une balise orpheline : l'image</h2>
+<img src="images/ordinateur.svg" alt="Un ordinateur"></img>`,
+  checks:[
+    CHK_BALISES,
+    { txt:'Les deux paragraphes sont toujours là', test:c=> c.doc.querySelectorAll('p').length >= 2 || "Garde les deux paragraphes <code>&lt;p&gt;</code>." },
+    { txt:'Le mot en italique est à l\'intérieur du gras', test:c=> !!c.doc.querySelector('p b i') || "Dans le 2e paragraphe, <code>&lt;i&gt;</code> doit être fermée avant <code>&lt;/b&gt;</code>." }
+  ],
+  exemple:`<h1>Les règles des balises</h1>
+<p>Toute balise ouverte doit être <b>refermée</b>.</p>
+<p>Les balises <b>s'emboîtent <i>sans se croiser</i></b> !</p>
+<h2>Une balise orpheline : l'image</h2>
+<img src="images/ordinateur.svg" alt="Un ordinateur">` },
+
+{ id:'titres', partie:'HTML', titre:'Titres, paragraphes, gras et italique',
+  cours:`<p>Les titres vont de <code>&lt;h1&gt;</code> (titre principal, le plus important) à <code>&lt;h6&gt;</code> (le moins important). <code>&lt;h2&gt;</code> sert pour les sous-titres, <code>&lt;h3&gt;</code> pour les sous-sous-titres…</p>
+  ${bloc('<h1>Ceci est un titre</h1>\n<h2>Ceci est un sous-titre</h2>\n<p>Ceci est un <b>paragraphe</b>. Avez-vous bien compris ?</p>')}
+  <p><code>&lt;b&gt;</code> met en <b>gras</b> et <code>&lt;i&gt;</code> en <i>italique</i>.</p>`,
+  consigne:`Écris ce code, puis <b>ajoute un deuxième paragraphe</b> qui contient au moins un mot en <i>italique</i> avec <code>&lt;i&gt;</code>. Réponds ensuite aux questions sous l'aperçu.`,
+  html:'',
+  checks:[
+    { txt:'Un titre <code>h1</code>', test:c=> !!txt(c.doc.querySelector('h1')) || "Il manque <code>&lt;h1&gt;</code>." },
+    { txt:'Un sous-titre <code>h2</code>', test:c=> !!txt(c.doc.querySelector('h2')) || "Il manque <code>&lt;h2&gt;</code>." },
+    { txt:'Un paragraphe avec un mot en gras <code>b</code>', test:c=> !!c.doc.querySelector('p b') || "Mets un mot entre <code>&lt;b&gt;</code> et <code>&lt;/b&gt;</code> dans un paragraphe." },
+    { txt:'Deux paragraphes, dont un avec un mot en italique <code>i</code>', test:c=> (c.doc.querySelectorAll('p').length>=2 && !!c.doc.querySelector('p i')) || "Ajoute un 2e <code>&lt;p&gt;</code> avec un mot entre <code>&lt;i&gt;</code> et <code>&lt;/i&gt;</code>." },
+    CHK_BALISES
+  ],
+  quiz:[
+    { q:'<code>&lt;h1&gt;…&lt;/h1&gt;</code> sert à…', ch:['écrire le titre principal de la page','écrire en gros caractères n\'importe quel texte','afficher une image'], r:0,
+      pq:"C'est une question de sens (sémantique) : h1 = titre le plus important. La taille, c'est le CSS qui la règle." },
+    { q:'<code>&lt;h2&gt;…&lt;/h2&gt;</code> sert à…', ch:['écrire un paragraphe','écrire un sous-titre','écrire en italique'], r:1 },
+    { q:'<code>&lt;p&gt;…&lt;/p&gt;</code> sert à…', ch:['créer un lien','écrire un paragraphe','écrire le titre de l\'onglet'], r:1 },
+    { q:'<code>&lt;b&gt;…&lt;/b&gt;</code> sert à…', ch:['mettre du texte en gras','faire un saut de ligne','mettre en bleu'], r:0 }
+  ],
+  exemple:'<h1>Ceci est un titre</h1>\n<h2>Ceci est un sous-titre</h2>\n<p>Ceci est un <b>paragraphe</b>. Avez-vous bien compris ?</p>\n<p>Le HTML, c\'est <i>vraiment</i> simple.</p>' },
+
+{ id:'listes', partie:'HTML', titre:'Listes et liens hypertextes',
+  cours:`<p>Une <b>liste à puces</b> s'écrit avec <code>&lt;ul&gt;</code> (la liste) et <code>&lt;li&gt;</code> (chaque élément) :</p>
+  ${bloc('<ul>\n  <li>Football</li>\n  <li>Piano</li>\n  <li>Jeux vidéo</li>\n</ul>')}
+  <p>Un <b>lien hypertexte</b> s'écrit avec <code>&lt;a&gt;</code>. L'adresse de destination se met dans un <b>attribut</b>, <code>href</code>, à l'intérieur de la balise ouvrante :</p>
+  ${bloc('<a href="https://fr.wikipedia.org">Wikipédia</a>')}
+  <div class="tip"><strong>Un attribut</strong> donne une précision sur la balise. Il s'écrit dans la balise ouvrante : <code>nom="valeur"</code>, avec des guillemets.</div>`,
+  consigne:`Sous le titre, écris une liste d'<b>au moins trois</b> centres d'intérêt, puis un paragraphe avec un <b>lien</b> vers un site que tu aimes (adresse complète en <code>https://</code>). Dans l'aperçu, le lien ne s'ouvre pas : c'est normal, il est seulement montré.`,
+  html:"<h2>Mes centres d'intérêt</h2>\n",
+  checks:[
+    { txt:'Une liste <code>ul</code> d\'au moins 3 éléments <code>li</code>', test:c=> [...c.doc.querySelectorAll('ul')].some(u=>u.querySelectorAll('li').length>=3) || "Écris <code>&lt;ul&gt;</code>, puis au moins trois <code>&lt;li&gt;…&lt;/li&gt;</code>, puis <code>&lt;/ul&gt;</code>." },
+    { txt:'Un lien <code>a</code> avec un attribut <code>href</code> en <code>https://</code>', test:c=> { const a=c.doc.querySelector('a[href]'); if(!a) return "Il manque <code>&lt;a href=\"https://…\"&gt;…&lt;/a&gt;</code>."; return /^https?:\/\/[^\s.]+\.[^\s]+/i.test(a.getAttribute('href').trim()) || "L'adresse du lien doit être complète, par exemple <code>https://fr.wikipedia.org</code>."; } },
+    { txt:'Le lien a un texte cliquable', test:c=> { const a=c.doc.querySelector('a[href]'); return (a && !!txt(a)) || "Écris un texte entre <code>&lt;a href=\"…\"&gt;</code> et <code>&lt;/a&gt;</code> : c'est ce qu'on clique."; } },
+    CHK_BALISES
+  ],
+  exemple:"<h2>Mes centres d'intérêt</h2>\n<ul>\n  <li>Football</li>\n  <li>Piano</li>\n  <li>Jeux vidéo</li>\n</ul>\n<p>Mon site préféré : <a href=\"https://fr.wikipedia.org\">Wikipédia</a></p>" },
+
+{ id:'images', partie:'HTML', titre:'Les images (une balise orpheline)',
+  cours:`<p>Une image s'insère avec la balise orpheline <code>&lt;img&gt;</code> et deux attributs :</p>
+  <ul><li><code>src</code> (<i>source</i>) : le <b>chemin</b> du fichier image ;</li><li><code>alt</code> : une courte <b>description</b>, lue par les logiciels des personnes aveugles et affichée si l'image ne se charge pas.</li></ul>
+  ${bloc('<img src="images/avatar.svg" alt="Mon avatar">')}
+  <p>Comme dans l'activité 1, le chemin <code>images/avatar.svg</code> est un <b>chemin relatif</b> : depuis la page, on entre dans le dossier <code>images</code> et on y prend <code>avatar.svg</code>. À côté de cette page, le dossier <code>images</code> contient deux fichiers : <code>avatar.svg</code> et <code>ordinateur.svg</code>.</p>
+  <div class="key"><strong>Pour ton CV :</strong> pas d'image prise par lien sur un autre site (<code>src="https://…"</code>). Tu enregistres l'image, tu la ranges dans ton dossier <code>images</code> et tu l'appelles par un chemin relatif.</div>`,
+  consigne:`Ajoute <b>les deux images</b> du dossier <code>images</code>, chacune avec un <code>alt</code> qui la décrit, et avec un chemin relatif.`,
+  html:'<h2>Ma photo</h2>\n',
+  checks:[
+    { txt:'Deux images <code>img</code>', test:c=> c.doc.querySelectorAll('img').length>=2 || "Il faut deux balises <code>&lt;img src=\"…\" alt=\"…\"&gt;</code>." },
+    { txt:'Les chemins sont relatifs (pas de <code>https://</code>)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>!/^[a-z]+:|^\/\//i.test((i.getAttribute('src')||'').trim()))) || "Écris <code>src=\"images/…\"</code>, sans adresse Internet."; } },
+    { txt:'Les deux images s\'affichent (chemins justes)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; const mauvais=l.filter(i=>!(i.complete && i.naturalWidth>0)); return (l.length>=2 && !mauvais.length) || (mauvais.length ? `Ce chemin ne mène à aucune image : <code>${esc(mauvais[0].getAttribute('src')||'(vide)')}</code>. Vérifie le dossier <code>images/</code>, le nom du fichier et son extension <code>.svg</code>.` : "Ajoute les deux images."); } },
+    { txt:'Chaque image a une description <code>alt</code>', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>(i.getAttribute('alt')||'').trim().length>=3)) || "Ajoute <code>alt=\"…\"</code> avec quelques mots qui décrivent chaque image."; } },
+    { txt:'Pas de <code>&lt;/img&gt;</code> : c\'est une balise orpheline', test:c=> !/<\/img\s*>/i.test(c.html) || "Retire <code>&lt;/img&gt;</code>." }
+  ],
+  exemple:'<h2>Ma photo</h2>\n<img src="images/avatar.svg" alt="Mon avatar">\n<img src="images/ordinateur.svg" alt="Un écran d\'ordinateur avec du code HTML">' },
+
+{ id:'squelette', partie:'HTML', titre:"Le squelette d'une page complète",
+  cours:`<p>Jusqu'ici, tu as écrit des morceaux de page. Une vraie page HTML commence toujours par ce squelette :</p>
+  ${bloc(`<!doctype html>              <!-- le format du document : HTML -->
+<html lang="fr">             <!-- début de la page, et sa langue -->
+<head>                       <!-- l'en-tête : des infos sur la page, invisibles -->
+  <meta charset="utf-8">     <!-- le codage des caractères (é, à, ç…) -->
+  <title>Voici mon site</title>              <!-- le nom dans l'onglet -->
+  <link rel="stylesheet" href="style.css">   <!-- le lien vers le CSS -->
+</head>
+<body>                       <!-- le corps : tout ce qui s'affiche -->
+  <h1>Bienvenue</h1>
+  ...
+</body>
+</html>`)}
+  <p>Le texte entre <code>&lt;!--</code> et <code>--&gt;</code> est un <b>commentaire</b> : le navigateur l'ignore, il sert à expliquer le code.</p>
+  <div class="tip"><strong>head ou body ?</strong> Le <code>head</code> contient des informations sur la page (titre de l'onglet, codage, feuille de style). Le <code>body</code> contient tout ce que l'on voit.</div>`,
+  consigne:`Écris une page complète avec ce squelette. Le titre de l'onglet doit être <b>Mon CV</b>, et le <code>body</code> doit contenir un titre <code>h1</code> avec ton prénom et un paragraphe. Tu peux laisser de côté la ligne <code>&lt;link&gt;</code> pour l'instant.`,
+  html:'',
+  checks:[
+    { txt:'La première ligne est <code>&lt;!doctype html&gt;</code>', test:c=> /^\s*<!doctype\s+html\s*>/i.test(c.html) || "Commence par <code>&lt;!doctype html&gt;</code>, tout en haut." },
+    { txt:'La balise <code>html</code> avec la langue <code>lang="fr"</code>', test:c=> /<html\b[^>]*\blang\s*=\s*["']?fr/i.test(c.html) || "Écris <code>&lt;html lang=\"fr\"&gt;</code> … <code>&lt;/html&gt;</code>." },
+    { txt:'Un <code>head</code> avec <code>&lt;meta charset="utf-8"&gt;</code>', test:c=> (/<head\b/i.test(c.html) && /<meta\b[^>]*charset\s*=\s*["']?utf-8/i.test(c.html)) || "Dans <code>&lt;head&gt;</code>, ajoute <code>&lt;meta charset=\"utf-8\"&gt;</code>." },
+    { txt:'Le titre de l\'onglet est « Mon CV »', test:c=> /^mon cv$/i.test((c.doc.title||'').trim()) || "Dans le <code>head</code> : <code>&lt;title&gt;Mon CV&lt;/title&gt;</code>." },
+    { txt:'Un <code>body</code> avec un <code>h1</code> et un paragraphe', test:c=> (/<body\b/i.test(c.html) && !!c.doc.querySelector('body h1') && !!c.doc.querySelector('body p')) || "Après <code>&lt;/head&gt;</code> : <code>&lt;body&gt;</code>, ton <code>h1</code>, un <code>p</code>, puis <code>&lt;/body&gt;</code>." },
+    { txt:'Le <code>head</code> est avant le <code>body</code>', test:c=> { const h=c.html.search(/<head\b/i), b=c.html.search(/<body\b/i); return (h>=0 && b>h) || "Le <code>head</code> vient d'abord, le <code>body</code> ensuite."; } },
+    CHK_BALISES
+  ],
+  exemple:`<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Mon CV</title>
+</head>
+<body>
+  <h1>Camille</h1>
+  <p>Élève de seconde.</p>
+</body>
+</html>` },
+
+/* ------------------------------ PARTIE B : CSS ------------------------------ */
+{ id:'css', partie:'CSS', titre:'Le CSS : la mise en forme',
+  cours:`<p>Le HTML n'a pas été conçu pour gérer la mise en page. C'est possible, mais c'est une mauvaise pratique (un peu comme utiliser des espaces plutôt qu'une tabulation). Pour tout ce qui concerne la mise en page et l'aspect décoratif, on parle du <b>style</b> de la page, on utilise le <b>CSS</b> (<i>Cascading Style Sheets</i>, feuilles de style en cascade).</p>
+  <p>Une feuille de style est une suite de <b>règles</b>. Chaque règle a la même forme :</p>
+  ${blocCss('h1 {\n  color: navy;\n  text-align: center;\n}')}
+  <ul>
+    <li><code>h1</code> est le <b>sélecteur</b> : les éléments visés (ici, tous les titres <code>h1</code>) ;</li>
+    <li>entre les accolades <code>{ }</code>, des <b>déclarations</b> <code>propriété: valeur;</code> ;</li>
+    <li><code>color</code> est la <b>propriété</b> (ce qu'on change), <code>navy</code> la <b>valeur</b> (comment).</li>
+  </ul>
+  <p>Chaque déclaration se termine par un point-virgule. Un oubli, et la suite de la règle peut être ignorée.</p>`,
+  consigne:`Le code HTML et le CSS du cours sont déjà écrits. Observe l'aperçu. Puis <b>essaie</b> : change une couleur, une taille, supprime une ligne… et regarde ce qui se passe. Réponds enfin aux questions.`,
+  html:HTML_CSS, css:CSS_PDF,
+  quiz:[
+    { q:'Dans <code>h1 { color: navy; }</code>, <code>h1</code> est…', ch:['le sélecteur','la propriété','la valeur'], r:0 },
+    { q:'Dans <code>h1 { color: navy; }</code>, <code>color</code> est…', ch:['le sélecteur','la propriété','la valeur'], r:1 },
+    { q:'Dans <code>h1 { color: navy; }</code>, <code>navy</code> est…', ch:['le sélecteur','la propriété','la valeur'], r:2 },
+    { q:'Comment fonctionne le CSS ?', ch:['On écrit le style directement dans le texte des paragraphes','Pour chaque sélecteur (les balises visées), on donne des propriétés et leurs valeurs entre accolades','Le CSS remplace le code HTML de la page'], r:1,
+      pq:"Le HTML garde le contenu ; le CSS dit comment afficher chaque type d'élément." },
+    { q:'Quelle règle met le fond de la page en bleu clair ?', ch:['<code>h2 { color: red; }</code>','<code>body { background-color: lightblue; }</code>','<code>p { color: black; }</code>'], r:1,
+      pq:"<code>body</code> = tout le corps de la page, <code>background-color</code> = couleur de fond." }
+  ] },
+
+{ id:'bleu', partie:'CSS', titre:'À toi de modifier le style',
+  cours:`<p>Pour changer l'apparence d'un élément, on modifie la <b>valeur</b> d'une propriété dans la règle de son sélecteur. Les couleurs peuvent s'écrire avec leur nom anglais (<code>blue</code>, <code>green</code>, <code>darkred</code>, <code>orange</code>…) ou avec un code comme <code>#3f6fd0</code>.</p>`,
+  consigne:`1. Modifie la feuille de style pour que le paragraphe (<code>&lt;p&gt;…&lt;/p&gt;</code>) s'écrive en <b>bleu</b> (<code>blue</code>).<br>2. Change la couleur du titre <code>h1</code> (autre chose que <code>navy</code>).`,
+  html:HTML_CSS, css:CSS_PDF,
+  checks:[
+    { txt:'Le paragraphe est en bleu (<code>blue</code>)', test:c=> st(c, c.doc.querySelector('p'), 'color')==='rgb(0, 0, 255)' || "Dans la règle <code>p { … }</code>, remplace <code>black</code> par <code>blue</code>." },
+    { txt:'Le titre <code>h1</code> a changé de couleur', test:c=> { const v=st(c, c.doc.querySelector('h1'), 'color'); return (v && v!=='rgb(0, 0, 128)' && v!=='rgb(0, 0, 0)') || "Dans la règle <code>h1 { … }</code>, change la valeur de <code>color</code>."; } },
+    { txt:'Le HTML n\'a pas été modifié pour cela', test:c=> !/\b(style|color)\s*=/i.test(c.html) || "Le style se règle dans le CSS, pas avec un attribut <code>style=</code> ou <code>color=</code> dans le HTML." }
+  ],
+  exempleCss:CSS_PDF.replace('color: black','color: blue').replace('color: navy','color: darkgreen') },
+
+{ id:'police', partie:'CSS', titre:'Le fond et la police de la page',
+  cours:`<p>Les règles écrites pour <code>body</code> s'appliquent à toute la page : les éléments placés dedans en <b>héritent</b> (c'est la « cascade »).</p>
+  <ul>
+    <li><code>background-color</code> : la couleur du fond ;</li>
+    <li><code>font-family</code> : la police. On en donne plusieurs, séparées par des virgules : si la première manque sur l'ordinateur, le navigateur prend la suivante. Exemples : <code>Georgia, serif</code> · <code>"Trebuchet MS", sans-serif</code> · <code>"Courier New", monospace</code> ;</li>
+    <li><code>font-size</code> : la taille du texte, par exemple <code>110%</code> ou <code>18px</code>.</li>
+  </ul>`,
+  consigne:`Dans la règle <code>body</code> : change la <b>couleur du fond</b>, le <b>type de police</b> (autre que Verdana) et la <b>taille de la police</b>. Ce sont trois des modifications demandées pour ton CV.`,
+  html:HTML_CSS, css:CSS_PDF.replace('color: black','color: blue'),
+  checks:[
+    { txt:'La couleur du fond a changé', test:c=> { const v=fond(c); return (v && v!=='rgb(173, 216, 230)' && v!=='rgba(0, 0, 0, 0)') || "Dans <code>body { … }</code>, change la valeur de <code>background-color</code> (autre que <code>lightblue</code>)."; } },
+    { txt:'La police n\'est plus Verdana', test:c=> { const v=st(c, c.doc.body, 'font-family'); return (v && !/verdana/i.test(v)) || "Dans <code>body { … }</code>, remplace <code>Verdana, sans-serif</code> par une autre police, par exemple <code>Georgia, serif</code>."; } },
+    { txt:'La taille du texte a changé', test:c=> { const v=parseFloat(st(c, c.doc.body, 'font-size')); return (v && Math.abs(v-16)>0.4) || "Dans <code>body { … }</code>, change <code>font-size: 100%;</code>, par exemple en <code>115%</code>."; } }
+  ],
+  exempleCss:CSS_PDF.replace('color: black','color: blue').replace('background-color: lightblue','background-color: lightyellow').replace('Verdana, sans-serif','Georgia, serif').replace('font-size: 100%','font-size: 115%') },
+
+{ id:'pied', partie:'CSS', titre:'Le pied de page et l\'alignement',
+  cours:`<p>En bas d'un site, on trouve souvent un <b>pied de page</b> : la balise <code>&lt;footer&gt;</code>. On y met par exemple le nom de l'auteur et l'année.</p>
+  <p>La propriété <code>text-align</code> règle l'alignement du texte : <code>left</code> (à gauche), <code>center</code> (centré), <code>right</code> (à droite) ou <code>justify</code> (justifié).</p>
+  ${blocCss('footer {\n  text-align: center;\n  font-size: 80%;\n}')}`,
+  consigne:`1. Dans le HTML, ajoute <b>en bas</b> un pied de page <code>&lt;footer&gt;…&lt;/footer&gt;</code> avec ton prénom et l'année.<br>2. Dans le CSS, ajoute une règle <code>footer</code> qui le <b>centre</b> (ou l'aligne à droite).`,
+  html:HTML_CSS, css:CSS_PDF.replace('color: black','color: blue'),
+  checks:[
+    { txt:'Un pied de page <code>footer</code> avec du texte', test:c=> !!txt(c.doc.querySelector('footer')) || "Ajoute en bas du HTML : <code>&lt;footer&gt;</code>Camille, 2026<code>&lt;/footer&gt;</code>." },
+    { txt:'Le pied de page est la dernière chose de la page', test:c=> { const f=c.doc.querySelector('footer'); return (f && !f.nextElementSibling) || "Place le <code>footer</code> tout en bas, après le reste."; } },
+    { txt:'Il est centré ou aligné à droite', test:c=> { const v=st(c, c.doc.querySelector('footer'), 'text-align'); return /center|right|end/.test(v) || "Dans le CSS, ajoute : <code>footer { text-align: center; }</code>."; } },
+    CHK_BALISES
+  ],
+  exemple:HTML_CSS+'\n<footer>Camille, 2026</footer>', exempleCss:CSS_PDF.replace('color: black','color: blue')+'\n\nfooter {\n  text-align: center;\n  font-size: 80%;\n}' },
+
+{ id:'lien', partie:'CSS', titre:'Relier la page à son style et à ses images',
+  cours:`<p>Sur un vrai site, le HTML et le CSS sont dans <b>deux fichiers séparés</b>. La page appelle sa feuille de style dans le <code>head</code>, avec la balise orpheline <code>&lt;link&gt;</code> :</p>
+  ${bloc('<link rel="stylesheet" href="style.css">')}
+  <p><code>href</code> contient le <b>chemin relatif</b> du fichier CSS, depuis la page, exactement comme pour une image. Voici comment ton CV sera rangé :</p>
+  <pre class="code">mon-cv/
+├── cv.html
+├── style.css
+└── images/
+    └── photo.jpg</pre>`,
+  consigne:`Complète les deux lignes de <code>cv.html</code> avec les bons chemins relatifs, puis clique sur « Vérifier ».`,
+  champs:[
+    { avant:'&lt;link rel="stylesheet" href="', apres:'"&gt;', ok:v=>/^(\.\/)?style\.css$/.test(v), aide:"cv.html et style.css sont dans le même dossier : le chemin, c'est simplement le nom du fichier." },
+    { avant:'&lt;img src="', apres:'" alt="Ma photo"&gt;', ok:v=>/^(\.\/)?images\/photo\.jpg$/.test(v), aide:"Depuis cv.html, on entre dans le dossier images, puis on prend photo.jpg (séparateur : /)." }
+  ],
+  quiz:[
+    { q:'Ton CV s\'affiche sans aucune couleur ni police : que vérifier d\'abord ?', ch:['Que la balise <code>&lt;link&gt;</code> est dans le <code>head</code> avec le bon chemin vers le CSS','Que les images sont en <code>.jpg</code>','Que la page a un <code>h1</code>'], r:0,
+      pq:"Si le chemin du CSS est faux, la page s'affiche « brute », sans style. Le vérificateur de la partie 2 te le signalera." }
+  ] }
+];
+
+/* ---------- sauvegarde (sur cet appareil) ---------- */
+let S = { fait:[], codes:{} };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch(e){}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e){} };
+const premiereNonFaite = () => { const i = ETAPES.findIndex(e => !S.fait.includes(e.id)); return i < 0 ? ETAPES.length : i; };
+let vue = Math.min(premiereNonFaite(), ETAPES.length);   // ETAPES.length = écran « Bravo »
+let essais = 0;
+
+/* ---------- barre des étapes ---------- */
+function rail(){
+  const libre = premiereNonFaite();
+  const pas = (e, i) => {
+    const fait = S.fait.includes(e.id), cls = ['pas', fait?'fait':'', i===libre?'cour':'', i===vue?'vu':''].join(' ');
+    return `<button type="button" class="${cls}" data-pas="${i}" ${i>libre?'disabled':''} aria-label="Étape ${i+1} : ${esc(e.titre)}${fait?' (validée)':i>libre?' (verrouillée)':''}" title="${esc(e.titre)}">${fait?'✓':i>libre?'🔒':i+1}</button>`;
+  };
+  const grp = p => ETAPES.map((e,i)=>[e,i]).filter(([e])=>e.partie===p).map(([e,i])=>pas(e,i)).join('');
+  $('#rail').innerHTML = `<span class="lbl">HTML</span>${grp('HTML')}<span class="sep"></span><span class="lbl">CSS</span>${grp('CSS')}`;
+  const n = S.fait.length;
+  $('#progbar').style.width = (100*n/ETAPES.length)+'%';
+  $('#progtxt').textContent = n === ETAPES.length ? `Parcours terminé : ${n} étapes sur ${n} validées. Bravo !` : `${n} étape${n>1?'s':''} validée${n>1?'s':''} sur ${ETAPES.length}.`;
+}
+
+/* ---------- aperçu ---------- */
+function documentApercu(html, css){
+  const tete = `<base href="${esc(BASE)}">` + (css != null ? `<style>${css.replace(/<\/style/gi,'<\\/style')}</style>` : '');
+  if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, m => m + tete);
+  if (/<html\b[^>]*>/i.test(html)) return html.replace(/<html\b[^>]*>/i, m => m + '<head>' + tete + '</head>');
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${tete}</head><body>${html}</body></html>`;
+}
+let chargement = Promise.resolve();
+function majApercu(){
+  const f = $('#apercu'); if(!f) return chargement;
+  const e = ETAPES[vue], html = $('#ed-html') ? $('#ed-html').value : '', css = $('#ed-css') ? $('#ed-css').value : null;
+  S.codes[e.id] = { html, css }; sauver();
+  chargement = new Promise(ok => { f.onload = () => {
+      // dans l'aperçu, un lien ne doit pas ouvrir de page (il est seulement montré)
+      try { f.contentDocument.addEventListener('click', ev => { if(ev.target.closest('a')) ev.preventDefault(); }); } catch(x){}
+      ok();
+    }; });
+  f.srcdoc = documentApercu(html, css);
+  return chargement;
+}
+let minuteur;
+const majPlusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(majApercu, 250); };
+
+/* ---------- affichage d'une étape ---------- */
+function quizHTML(e){
+  return (e.quiz||[]).map((q,i)=>`<div class="qcm" data-q="${i}"><p class="q">${i+1}. ${q.q}</p>${q.ch.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}"> <span>${c}</span></label>`).join('')}<p class="pourquoi" hidden></p></div>`).join('');
+}
+function afficher(){
+  rail();
+  const box = $('#etape');
+  if (vue >= ETAPES.length){
+    box.innerHTML = `<div class="bravo"><p class="gros">🎉</p><h2 style="justify-content:center">Parcours terminé !</h2>
+      <p>Tu sais écrire une page HTML complète, l'organiser avec des titres, des paragraphes, des listes, des liens et des images, et la mettre en forme avec le CSS.</p>
+      <p><b>Partie 2 :</b> retourne à l'activité 2 pour réaliser ton CV et le déposer. Le mémo et les exercices ci-dessous restent disponibles.</p>
+      <div class="nav" style="justify-content:center"><button type="button" class="ghost" data-pas="0">Revoir les étapes</button><button type="button" class="ghost" id="raz">Recommencer le parcours</button></div></div>`;
+    $('#raz').onclick = () => { if(confirm('Effacer ta progression et ton code sur cet appareil ?')){ S = {fait:[],codes:{}}; sauver(); vue = 0; afficher(); } };
+    return;
+  }
+  const e = ETAPES[vue], i = vue, fait = S.fait.includes(e.id);
+  const code = S.codes[e.id] || {};
+  const aCode = e.html !== undefined, aCss = e.css !== undefined;
+  essais = 0;
+  box.innerHTML = `<h2><span class="partie">Partie ${e.partie==='HTML'?'A · HTML':'B · CSS'}</span><span class="num">${i+1}</span> ${e.titre}</h2>
+    ${e.cours}
+    ${e.consigne?`<div class="consigne"><b>À toi.</b> ${e.consigne}</div>`:''}
+    ${aCode?`<div class="atelier"><div class="eds">
+        <div class="ed-box"><label class="ed-tit" for="ed-html"><span>Éditeur <span class="lang">HTML</span></span><button type="button" class="ghost" id="reset" style="min-height:32px;padding:.15rem .6rem;font-size:.82rem">↺ Code de départ</button></label>
+        <textarea class="ed" id="ed-html" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Écris ton code HTML ici…">${esc(code.html ?? e.html)}</textarea></div>
+        ${aCss?`<div class="ed-box"><label class="ed-tit" for="ed-css"><span>Éditeur <span class="lang">CSS</span></span></label>
+        <textarea class="ed css" id="ed-css" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(code.css ?? e.css)}</textarea></div>`:''}
+      </div><div class="apercu"><p class="ed-tit"><span>Aperçu (ce qu'affiche le navigateur)</span></p>
+        <iframe id="apercu" title="Aperçu de ton code" sandbox="allow-same-origin"></iframe></div></div>`:''}
+    ${e.champs?`<div>${e.champs.map((c,k)=>`<div class="champ"><span>${c.avant}</span><input type="text" id="ch${k}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Chemin ${k+1}"><span>${c.apres}</span></div><p class="hint" id="ach${k}" hidden></p>`).join('')}</div>`:''}
+    ${e.quiz?`<h3>Questions</h3>${quizHTML(e)}`:''}
+    <ul class="checks" id="checks"></ul>
+    <p class="msg" id="msg" role="status"></p>
+    <div id="ex"></div>
+    <div class="nav">
+      ${i>0?`<button type="button" class="ghost" data-pas="${i-1}">← Étape précédente</button>`:''}
+      <button type="button" id="verif">Vérifier</button>
+      <button type="button" id="suiv" ${fait?'':'disabled'}>${i===ETAPES.length-1?'Terminer le parcours':'Étape suivante →'}</button>
+    </div>`;
+  if (aCode){
+    ['#ed-html','#ed-css'].forEach(s => { const t = $(s); if(!t) return;
+      t.addEventListener('input', majPlusTard);
+      t.addEventListener('keydown', ev => { if(ev.key==='Tab' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey){ ev.preventDefault(); const a=t.selectionStart, b=t.selectionEnd; t.setRangeText('  ', a, b, 'end'); majPlusTard(); } });
+    });
+    $('#reset').onclick = ev => { ev.preventDefault(); if(!confirm('Revenir au code de départ de cette étape ? Ton code sera effacé.')) return; $('#ed-html').value = e.html; if($('#ed-css')) $('#ed-css').value = e.css; majApercu(); };
+    majApercu();
+  }
+  $('#verif').onclick = verifier;
+  $('#suiv').onclick = () => { vue = i+1; afficher(); $('#etape').scrollIntoView({behavior:'smooth', block:'start'}); };
+}
+
+/* ---------- vérification ---------- */
+async function verifier(){
+  const e = ETAPES[vue];
+  let tout = true;
+  const lignes = [];
+  if (e.html !== undefined){
+    await majApercu();
+    const f = $('#apercu');
+    let doc, win;
+    try { doc = f.contentDocument; win = f.contentWindow; } catch(x){}
+    if (doc){
+      // laisse le temps aux images de se charger
+      await Promise.all([...doc.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 1500); })));
+      const c = { html: $('#ed-html').value, css: $('#ed-css') ? $('#ed-css').value : '', doc, win };
+      if (!c.html.trim()){ tout = false; lignes.push(`<li class="ko">✗ L'éditeur HTML est vide : écris ton code.</li>`); }
+      else (e.checks||[]).forEach(k => { let r; try { r = k.test(c); } catch(x){ r = false; }
+        if (r === true) lignes.push(`<li class="ok">✓ ${k.txt}</li>`);
+        else { tout = false; lignes.push(`<li class="ko">✗ ${k.txt}${typeof r==='string'?`<span class="aide">${r}</span>`:''}</li>`); } });
+    }
+  }
+  (e.champs||[]).forEach((ch,k) => {
+    const inp = $('#ch'+k), v = inp.value.trim(), ok = ch.ok(v), a = $('#ach'+k);
+    inp.className = ok ? 'ok' : 'ko'; a.hidden = ok; a.innerHTML = ok ? '' : (v ? ch.aide : 'Écris le chemin.');
+    if(!ok) tout = false;
+  });
+  (e.quiz||[]).forEach((q,k) => {
+    const d = document.querySelector(`.qcm[data-q="${k}"]`), c = d.querySelector('input:checked'), p = d.querySelector('.pourquoi');
+    const ok = !!c && +c.value === q.r;
+    d.className = 'qcm ' + (ok ? 'ok' : 'ko');
+    const t = !c ? 'Choisis une réponse.' : ok ? (q.pq || '') : 'Ce n\'est pas ça : relis le cours au-dessus et essaie une autre réponse.';
+    p.innerHTML = t; p.hidden = !t;
+    if(!ok) tout = false;
+  });
+  $('#checks').innerHTML = lignes.join('');
+  const m = $('#msg');
+  if (tout){
+    m.className = 'msg ok'; m.textContent = vue === ETAPES.length-1 ? 'Tout est juste ! Le parcours est terminé.' : 'Tout est juste ! Étape validée : tu peux passer à la suivante.';
+    if (!S.fait.includes(e.id)) { S.fait.push(e.id); sauver(); }
+    $('#suiv').disabled = false; rail();
+  } else {
+    essais++;
+    m.className = 'msg ko'; m.textContent = 'Pas encore : corrige ce qui est en rouge, puis vérifie à nouveau.';
+    if (essais >= 3 && (e.exemple || e.exempleCss) && !$('#ex').innerHTML)
+      $('#ex').innerHTML = `<details class="exemple"><summary>Bloqué ? Voir un exemple de solution</summary>${e.exemple?`<p>HTML :</p>${bloc(e.exemple)}`:''}${e.exempleCss?`<p>CSS :</p>${blocCss(e.exempleCss)}`:''}<p class="hint">Compare avec ton code pour trouver la différence, plutôt que de tout recopier.</p></details>`;
+  }
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-pas]'); if (!b || b.disabled) return;
+  vue = +b.dataset.pas; afficher();
+});
+afficher();
+})();
+</script>
+
+<script src="../../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const { pick, shuffle, texte } = Exo;
+const e = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const qcm = (label, bon, faux) => { const ch = shuffle([bon, ...faux]); return { label, choix: ch, rep: ch.indexOf(bon), bon }; };
+
+/* 1. À quoi sert cette balise ? */
+const BALISES = [
+  ['<h1>', 'le titre principal de la page'], ['<h2>', 'un sous-titre'], ['<p>', 'un paragraphe'],
+  ['<b>', 'du texte en gras'], ['<i>', 'du texte en italique'], ['<ul>', 'une liste à puces'],
+  ['<li>', 'un élément d\'une liste'], ['<a href="…">', 'un lien hypertexte'], ['<img src="…" alt="…">', 'une image'],
+  ['<footer>', 'le pied de page'], ['<title>', 'le titre affiché dans l\'onglet'], ['<link rel="stylesheet" href="…">', 'le lien vers la feuille de style CSS'],
+  ['<body>', 'le corps de la page (tout ce qui s\'affiche)'], ['<head>', 'l\'en-tête de la page (informations non affichées)']
+];
+/* 2. Ce code est-il correct ? [code, correct, explication] */
+const CODES = [
+  ['<p>Bonjour <b>tout le monde</b></p>', true, 'Le <code>b</code> est ouvert puis fermé à l\'intérieur du <code>p</code>.'],
+  ['<p>Bonjour <b>tout le monde</p></b>', false, '<code>b</code> a été ouvert après <code>p</code> : il faut fermer <code>&lt;/b&gt;</code> avant <code>&lt;/p&gt;</code>.'],
+  ['<h1>Mon CV</h1>', true, 'Balise ouverte puis fermée.'],
+  ['<h1>Mon CV<h1>', false, 'La deuxième balise doit être fermante : <code>&lt;/h1&gt;</code>, avec une barre oblique.'],
+  ['<img src="images/photo.jpg" alt="Ma photo">', true, '<code>img</code> est une balise orpheline : elle ne se ferme pas.'],
+  ['<img src="images/photo.jpg" alt="Ma photo"></img>', false, '<code>img</code> est une balise orpheline : <code>&lt;/img&gt;</code> n\'existe pas.'],
+  ['<ul><li>Piano</li><li>Judo</li></ul>', true, 'Chaque <code>li</code> est fermé dans la liste <code>ul</code>.'],
+  ['<ul><li>Piano</li><li>Judo</ul></li>', false, 'Le dernier <code>li</code> doit être fermé avant <code>&lt;/ul&gt;</code>.'],
+  ['<a href="https://fr.wikipedia.org">Wikipédia</a>', true, 'L\'adresse est dans l\'attribut <code>href</code>, entre guillemets.'],
+  ['<a>https://fr.wikipedia.org</a>', false, 'Sans attribut <code>href</code>, ce n\'est pas un lien : il faut <code>&lt;a href="https://…"&gt;texte&lt;/a&gt;</code>.'],
+  ['<p>Je suis <i>très <b>motivé</b></i>.</p>', true, '<code>b</code> est fermé avant <code>i</code>, qui est fermé avant <code>p</code>.'],
+  ['<p>Je suis <i>très <b>motivé</i></b>.</p>', false, '<code>b</code> a été ouvert en dernier : il faut le fermer en premier.']
+];
+/* 3. Règles CSS */
+const SEL = ['body','h1','h2','p','footer','li','a'];
+const DECL = [['color','blue','la couleur du texte'],['color','darkred','la couleur du texte'],['background-color','lightyellow','la couleur du fond'],['font-family','Georgia, serif','la police'],['font-size','120%','la taille du texte'],['text-align','center','l\'alignement du texte']];
+
+Exo.monter('exo-html', [
+  { id:'bal', label:'À quoi sert la balise ?', gen(){
+    const qs = shuffle(BALISES).slice(0,4).map(([b, r]) => qcm(`<code>${e(b)}</code> sert à écrire…`, r, shuffle(BALISES.filter(x=>x[1]!==r)).slice(0,2).map(x=>x[1])));
+    return { enonce:'<p>Pour chaque balise, choisis son rôle.</p>', questions: qs,
+      correction: qs.map((q,i)=>texte(`${i+1}.`, `${q.label} <strong>${q.bon}</strong>`)).join('') };
+  } },
+  { id:'imb', label:'Ce code est-il correct ?', gen(){
+    const qs = shuffle(CODES).slice(0,3);
+    return { enonce:'<p>Pour chaque ligne de code, dis si elle est correcte.</p>',
+      questions: qs.map(([c, ok],i) => ({ label:`${i+1}. <pre class="code">${e(c)}</pre>`, choix:['Correct','Incorrect'], rep: ok?0:1 })),
+      correction: qs.map(([c, ok, pq],i)=>texte(`${i+1}. ${ok?'Correct':'Incorrect'}`, pq)).join('') };
+  } },
+  { id:'css', label:'Lire une règle CSS', gen(){
+    const s = pick(SEL), [p, v, sens] = pick(DECL), quoi = pick(['sel','prop','val']);
+    const cible = quoi==='sel'?s:quoi==='prop'?p:v, nom = quoi==='sel'?'le sélecteur':quoi==='prop'?'la propriété':'la valeur';
+    const q1 = qcm(`Dans cette règle, <code>${e(cible)}</code> est…`, nom, ['le sélecteur','la propriété','la valeur'].filter(x=>x!==nom));
+    const q2 = qcm('Cette règle change…', sens, shuffle(['la couleur du texte','la couleur du fond','la police','la taille du texte','l\'alignement du texte'].filter(x=>x!==sens)).slice(0,2));
+    return { enonce:`<pre class="code">${e(s)} {\n  ${e(p)}: ${e(v)};\n}</pre>`, questions:[q1, q2],
+      correction: texte('Correction', `<code>${e(s)}</code> est le sélecteur (les éléments visés), <code>${e(p)}</code> la propriété, <code>${e(v)}</code> la valeur. Cette règle change <strong>${sens}</strong> des éléments <code>${e(s)}</code>.`) };
+  } }
+]);
+})();
+</script>
+</body>
+</html>
