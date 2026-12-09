@@ -69,7 +69,7 @@ td code{white-space:nowrap}
 /* ---------- barre des étapes ---------- */
 .rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
 .rail .sep{flex-basis:100%;height:0}
-.rail .lbl{font-size:.8rem;font-weight:800;color:var(--muted);margin-right:4px;letter-spacing:.04em;text-transform:uppercase;min-width:3.2em}
+.rail .lbl{font-size:.8rem;font-weight:800;color:var(--muted);margin-right:4px;letter-spacing:.04em;text-transform:uppercase;min-width:7.5em}
 .pas{min-width:42px;min-height:42px;padding:0 .5rem;border-radius:10px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .pas.fait{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .pas.cour{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -115,6 +115,8 @@ details.exemple summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .champ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.4rem 0;font-family:ui-monospace,Consolas,monospace}
 .champ input{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--code-bg);color:var(--text);min-width:12em}
 .champ input.ok{border-color:var(--ok);background:var(--ok-soft)} .champ input.ko{border-color:var(--ko);background:var(--ko-soft)}
+ol.pas-a-pas>li{margin:.5rem 0}
+.qcm.cache{display:none}
 .bravo{text-align:center;padding:1rem}
 .bravo .gros{font-size:2.2rem;margin:0}
 @media (max-width:820px){ .atelier{grid-template-columns:1fr} .apercu iframe{min-height:260px} }
@@ -133,7 +135,7 @@ footer strong{color:var(--text)}
   <header class="top">
     <h1>Découvrir le HTML puis le CSS</h1>
   </header>
-  <p class="lead">Thème 2 · Le Web · Activité 2, partie 1. Tu écris du vrai code et tu vois le résultat tout de suite dans l'aperçu. Chaque étape se termine par « Vérifier » : quand tout est juste, l'étape suivante s'ouvre. Ta progression reste enregistrée sur cet appareil. À la fin, tu auras tout ce qu'il faut pour réaliser ton CV (partie 2).</p>
+  <p class="lead">Thème 2 · Le Web · Activité 2, partie 1. Tu écris du vrai code et tu vois le résultat tout de suite dans l'aperçu. Le parcours a trois parties : A · HTML, B · CSS, puis C · Synthèse. Les questions s'ouvrent une à une, et chaque étape se termine par « Vérifier » : quand tout est juste, l'étape suivante s'ouvre. Ta progression reste enregistrée sur cet appareil. À la fin, tu auras tout ce qu'il faut pour réaliser ton CV (partie 2).</p>
 
   <nav class="scene" aria-label="Étapes du parcours">
     <div class="rail" id="rail"></div>
@@ -363,23 +365,6 @@ const ETAPES = [
   ],
   exemple:"<h2>Mes centres d'intérêt</h2>\n<ul>\n  <li>Football</li>\n  <li>Piano</li>\n  <li>Jeux vidéo</li>\n</ul>\n<p>Mon site préféré : <a href=\"https://fr.wikipedia.org\">Wikipédia</a></p>" },
 
-{ id:'images', partie:'HTML', titre:'Les images (une balise orpheline)',
-  cours:`<p>Une image s'insère avec la balise orpheline <code>&lt;img&gt;</code> et deux attributs :</p>
-  <ul><li><code>src</code> (<i>source</i>) : le <b>chemin</b> du fichier image ;</li><li><code>alt</code> : une courte <b>description</b>, lue par les logiciels des personnes aveugles et affichée si l'image ne se charge pas.</li></ul>
-  ${bloc('<img src="images/avatar.svg" alt="Mon avatar">')}
-  <p>Comme dans l'activité 1, le chemin <code>images/avatar.svg</code> est un <b>chemin relatif</b> : depuis la page, on entre dans le dossier <code>images</code> et on y prend <code>avatar.svg</code>. À côté de cette page, le dossier <code>images</code> contient deux fichiers : <code>avatar.svg</code> et <code>ordinateur.svg</code>.</p>
-  <div class="key"><strong>Pour ton CV :</strong> pas d'image prise par lien sur un autre site (<code>src="https://…"</code>). Tu enregistres l'image, tu la ranges dans ton dossier <code>images</code> et tu l'appelles par un chemin relatif.</div>`,
-  consigne:`Ajoute <b>les deux images</b> du dossier <code>images</code>, chacune avec un <code>alt</code> qui la décrit, et avec un chemin relatif.`,
-  html:'<h2>Ma photo</h2>\n',
-  checks:[
-    { txt:'Deux images <code>img</code>', test:c=> c.doc.querySelectorAll('img').length>=2 || "Il faut deux balises <code>&lt;img src=\"…\" alt=\"…\"&gt;</code>." },
-    { txt:'Les chemins sont relatifs (pas de <code>https://</code>)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>!/^[a-z]+:|^\/\//i.test((i.getAttribute('src')||'').trim()))) || "Écris <code>src=\"images/…\"</code>, sans adresse Internet."; } },
-    { txt:'Les deux images s\'affichent (chemins justes)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; const mauvais=l.filter(i=>!(i.complete && i.naturalWidth>0)); return (l.length>=2 && !mauvais.length) || (mauvais.length ? `Ce chemin ne mène à aucune image : <code>${esc(mauvais[0].getAttribute('src')||'(vide)')}</code>. Vérifie le dossier <code>images/</code>, le nom du fichier et son extension <code>.svg</code>.` : "Ajoute les deux images."); } },
-    { txt:'Chaque image a une description <code>alt</code>', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>(i.getAttribute('alt')||'').trim().length>=3)) || "Ajoute <code>alt=\"…\"</code> avec quelques mots qui décrivent chaque image."; } },
-    { txt:'Pas de <code>&lt;/img&gt;</code> : c\'est une balise orpheline', test:c=> !/<\/img\s*>/i.test(c.html) || "Retire <code>&lt;/img&gt;</code>." }
-  ],
-  exemple:'<h2>Ma photo</h2>\n<img src="images/avatar.svg" alt="Mon avatar">\n<img src="images/ordinateur.svg" alt="Un écran d\'ordinateur avec du code HTML">' },
-
 { id:'squelette', partie:'HTML', titre:"Le squelette d'une page complète",
   cours:`<p>Jusqu'ici, tu as écrit des morceaux de page. Une vraie page HTML commence toujours par ce squelette :</p>
   ${bloc(`<!doctype html>              <!-- le format du document : HTML -->
@@ -483,7 +468,38 @@ const ETAPES = [
   ],
   exemple:HTML_CSS+'\n<footer>Camille, 2026</footer>', exempleCss:CSS_PDF.replace('color: black','color: blue')+'\n\nfooter {\n  text-align: center;\n  font-size: 80%;\n}' },
 
-{ id:'lien', partie:'CSS', titre:'Relier la page à son style et à ses images',
+{ id:'images', partie:'SYN', titre:'Insérer une image, pas à pas',
+  cours:`<p>Une image s'insère avec la balise orpheline <code>&lt;img&gt;</code>. Voici la méthode complète, celle que tu suivras pour la photo de ton CV.</p>
+  <ol class="pas-a-pas">
+    <li><b>Ranger le fichier.</b> L'image est un fichier à part, enregistré dans le dossier <code>images</code>, à côté de la page. Ici, ce dossier contient déjà <code>avatar.svg</code> et <code>ordinateur.svg</code>.
+      <pre class="code">mon-site/
+├── index.html
+└── images/
+    ├── avatar.svg
+    └── ordinateur.svg</pre></li>
+    <li><b>Écrire la balise avec son chemin.</b> L'attribut <code>src</code> (<i>source</i>) donne le <b>chemin relatif</b> du fichier, depuis la page : on entre dans <code>images</code>, puis on prend le fichier.
+      ${bloc('<img src="images/avatar.svg">')}</li>
+    <li><b>Décrire l'image.</b> L'attribut <code>alt</code> donne une courte description, lue par les logiciels des personnes aveugles et affichée si l'image ne se charge pas.
+      ${bloc('<img src="images/avatar.svg" alt="Mon avatar">')}</li>
+    <li><b>Ne pas la fermer.</b> <code>&lt;img&gt;</code> est une balise orpheline : jamais de <code>&lt;/img&gt;</code>.</li>
+    <li><b>Régler sa taille avec le CSS</b>, pas dans le HTML :
+      ${blocCss('img {\n  width: 120px;\n  border-radius: 50%;   /* coins arrondis : 50% donne un rond */\n}')}</li>
+  </ol>
+  <div class="key"><strong>Pour ton CV :</strong> pas d'image prise par lien sur un autre site (<code>src="https://…"</code>). Tu enregistres l'image, tu la ranges dans ton dossier <code>images</code> et tu l'appelles par un chemin relatif.</div>`,
+  consigne:`Suis les étapes : ajoute <b>les deux images</b> du dossier <code>images</code> (chemin relatif + <code>alt</code>), puis, dans le CSS, écris une règle <code>img</code> qui leur donne une <b>largeur</b> (<code>width</code>) de 150px au plus.`,
+  html:'<h2>Ma photo</h2>\n', css:'body {\n  font-family: Verdana, sans-serif;\n}\n',
+  checks:[
+    { txt:'Étape 2 : deux balises <code>img</code> avec un attribut <code>src</code>', test:c=> [...c.doc.querySelectorAll('img')].filter(i=>i.getAttribute('src')).length>=2 || "Il faut deux balises <code>&lt;img src=\"…\" alt=\"…\"&gt;</code>." },
+    { txt:'Étape 2 : des chemins relatifs (pas de <code>https://</code>)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>!/^[a-z]+:|^\/\//i.test((i.getAttribute('src')||'').trim()))) || "Écris <code>src=\"images/…\"</code>, sans adresse Internet."; } },
+    { txt:'Étape 2 : les deux images s\'affichent (chemins justes)', test:c=> { const l=[...c.doc.querySelectorAll('img')]; const mauvais=l.filter(i=>!(i.complete && i.naturalWidth>0)); return (l.length>=2 && !mauvais.length) || (mauvais.length ? `Ce chemin ne mène à aucune image : <code>${esc(mauvais[0].getAttribute('src')||'(vide)')}</code>. Vérifie le dossier <code>images/</code>, le nom du fichier et son extension <code>.svg</code>.` : "Ajoute les deux images."); } },
+    { txt:'Étape 3 : chaque image a une description <code>alt</code>', test:c=> { const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && l.every(i=>(i.getAttribute('alt')||'').trim().length>=3)) || "Ajoute <code>alt=\"…\"</code> avec quelques mots qui décrivent chaque image."; } },
+    { txt:'Étape 4 : pas de <code>&lt;/img&gt;</code>', test:c=> !/<\/img\s*>/i.test(c.html) || "Retire <code>&lt;/img&gt;</code> : c'est une balise orpheline." },
+    { txt:'Étape 5 : une règle CSS <code>img</code> règle la largeur (150px au plus)', test:c=> { if(/\b(width|height)\s*=/i.test(c.html)) return "Règle la taille dans le CSS, pas avec <code>width=</code> dans le HTML."; const l=[...c.doc.querySelectorAll('img')]; return (l.length>0 && /(^|[},\s])img\s*[{,]/i.test(c.css) && l.every(i=>i.getBoundingClientRect().width>0 && i.getBoundingClientRect().width<=150.5)) || "Dans le CSS, ajoute : <code>img { width: 120px; }</code>."; } }
+  ],
+  exemple:'<h2>Ma photo</h2>\n<img src="images/avatar.svg" alt="Mon avatar">\n<img src="images/ordinateur.svg" alt="Un écran d\'ordinateur avec du code HTML">',
+  exempleCss:'body {\n  font-family: Verdana, sans-serif;\n}\n\nimg {\n  width: 120px;\n  border-radius: 50%;\n}' },
+
+{ id:'lien', partie:'SYN', titre:'Relier la page à son style et à ses images',
   cours:`<p>Sur un vrai site, le HTML et le CSS sont dans <b>deux fichiers séparés</b>. La page appelle sa feuille de style dans le <code>head</code>, avec la balise orpheline <code>&lt;link&gt;</code> :</p>
   ${bloc('<link rel="stylesheet" href="style.css">')}
   <p><code>href</code> contient le <b>chemin relatif</b> du fichier CSS, depuis la page, exactement comme pour une image. Voici comment ton CV sera rangé :</p>
@@ -500,6 +516,23 @@ const ETAPES = [
   quiz:[
     { q:'Ton CV s\'affiche sans aucune couleur ni police : que vérifier d\'abord ?', ch:['Que la balise <code>&lt;link&gt;</code> est dans le <code>head</code> avec le bon chemin vers le CSS','Que les images sont en <code>.jpg</code>','Que la page a un <code>h1</code>'], r:0,
       pq:"Si le chemin du CSS est faux, la page s'affiche « brute », sans style. Le vérificateur de la partie 2 te le signalera." }
+  ] },
+
+{ id:'resume', partie:'SYN', titre:'Résumé : tout ce qu\'il faut pour ton CV',
+  cours:`<p>Dernière étape : des questions de résumé sur tout le parcours. Elles s'ouvrent une à une : réponds juste pour passer à la suivante. Le mémo en bas de la page peut t'aider.</p>`,
+  quiz:[
+    { q:'Remets dans l\'ordre l\'insertion d\'une photo dans ton CV. Quelle est la <b>première</b> chose à faire ?', ch:['Écrire <code>&lt;img src="…"&gt;</code>','Enregistrer la photo dans le dossier <code>images</code>','Régler sa largeur dans le CSS'], r:1,
+      pq:"D'abord le fichier, rangé au bon endroit ; ensuite la balise qui l'appelle ; enfin le style." },
+    { q:'Ta page <code>cv.html</code> est à la racine, ta photo est <code>images/moi.png</code>. Quelle balise est juste ?', ch:['<code>&lt;img src="moi.png" alt="Ma photo"&gt;</code>','<code>&lt;img src="images/moi.png" alt="Ma photo"&gt;</code>','<code>&lt;img src="images/moi.png" alt="Ma photo"&gt;&lt;/img&gt;</code>'], r:1,
+      pq:"Chemin relatif depuis la page (dossier images/ puis le fichier), un alt, et pas de &lt;/img&gt;." },
+    { q:'Où écrit-on <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> ?', ch:['Dans le <code>head</code>','Dans le <code>body</code>, tout en bas','Dans le fichier CSS'], r:0 },
+    { q:'Quelle ligne est correcte ?', ch:['<code>&lt;p&gt;Je suis &lt;b&gt;motivé&lt;/p&gt;&lt;/b&gt;</code>','<code>&lt;p&gt;Je suis &lt;b&gt;motivé&lt;/b&gt;&lt;/p&gt;</code>'], r:1,
+      pq:"La dernière balise ouverte se ferme la première." },
+    { q:'Pour ajouter un lien vers ton club de sport, tu écris…', ch:['<code>&lt;a href="https://monclub.fr"&gt;Mon club&lt;/a&gt;</code>','<code>&lt;link href="https://monclub.fr"&gt;Mon club&lt;/link&gt;</code>','<code>&lt;a&gt;https://monclub.fr&lt;/a&gt;</code>'], r:0 },
+    { q:'Pour mettre le fond de toute la page en gris clair, tu écris dans le CSS…', ch:['<code>p { color: lightgray; }</code>','<code>body { background-color: lightgray; }</code>','<code>&lt;body color="lightgray"&gt;</code>'], r:1 },
+    { q:'Pour centrer le pied de page de ton CV…', ch:['<code>footer { text-align: center; }</code>','<code>footer { font-size: center; }</code>','<code>&lt;footer center&gt;</code>'], r:0 },
+    { q:'Le HTML et le CSS, en une phrase :', ch:['Le HTML décrit le contenu de la page, le CSS gère sa mise en forme','Le HTML gère les couleurs, le CSS écrit le texte','Ce sont deux langages de programmation, comme Python'], r:0,
+      pq:"Tu as tout ce qu'il faut pour la partie 2 : ton CV !" }
   ] }
 ];
 
@@ -519,7 +552,7 @@ function rail(){
     return `<button type="button" class="${cls}" data-pas="${i}" ${i>libre?'disabled':''} aria-label="Étape ${i+1} : ${esc(e.titre)}${fait?' (validée)':i>libre?' (verrouillée)':''}" title="${esc(e.titre)}">${fait?'✓':i>libre?'🔒':i+1}</button>`;
   };
   const grp = p => ETAPES.map((e,i)=>[e,i]).filter(([e])=>e.partie===p).map(([e,i])=>pas(e,i)).join('');
-  $('#rail').innerHTML = `<span class="lbl">HTML</span>${grp('HTML')}<span class="sep"></span><span class="lbl">CSS</span>${grp('CSS')}`;
+  $('#rail').innerHTML = `<span class="lbl">A · HTML</span>${grp('HTML')}<span class="sep"></span><span class="lbl">B · CSS</span>${grp('CSS')}<span class="sep"></span><span class="lbl">C · Synthèse</span>${grp('SYN')}`;
   const n = S.fait.length;
   $('#progbar').style.width = (100*n/ETAPES.length)+'%';
   $('#progtxt').textContent = n === ETAPES.length ? `Parcours terminé : ${n} étapes sur ${n} validées. Bravo !` : `${n} étape${n>1?'s':''} validée${n>1?'s':''} sur ${ETAPES.length}.`;
@@ -550,7 +583,7 @@ const majPlusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(majApe
 
 /* ---------- affichage d'une étape ---------- */
 function quizHTML(e){
-  return (e.quiz||[]).map((q,i)=>`<div class="qcm" data-q="${i}"><p class="q">${i+1}. ${q.q}</p>${q.ch.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}"> <span>${c}</span></label>`).join('')}<p class="pourquoi" hidden></p></div>`).join('');
+  return (e.quiz||[]).map((q,i)=>`<div class="qcm${i?' cache':''}" data-q="${i}"><p class="q">${i+1}. ${q.q}</p>${q.ch.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}"> <span>${c}</span></label>`).join('')}<p class="pourquoi" hidden></p></div>`).join('');
 }
 function afficher(){
   rail();
@@ -567,7 +600,7 @@ function afficher(){
   const code = S.codes[e.id] || {};
   const aCode = e.html !== undefined, aCss = e.css !== undefined;
   essais = 0;
-  box.innerHTML = `<h2><span class="partie">Partie ${e.partie==='HTML'?'A · HTML':'B · CSS'}</span><span class="num">${i+1}</span> ${e.titre}</h2>
+  box.innerHTML = `<h2><span class="partie">${({HTML:'A · HTML',CSS:'B · CSS',SYN:'C · Synthèse'})[e.partie]}</span><span class="num">${i+1}</span> ${e.titre}</h2>
     ${e.cours}
     ${e.consigne?`<div class="consigne"><b>À toi.</b> ${e.consigne}</div>`:''}
     ${aCode?`<div class="atelier"><div class="eds">
@@ -596,7 +629,21 @@ function afficher(){
     majApercu();
   }
   $('#verif').onclick = verifier;
+  if (e.quiz) box.querySelectorAll('.qcm').forEach(d => d.addEventListener('change', () => repondre(e, +d.dataset.q)));
+  if (e.quiz && fait) e.quiz.forEach((q,k) => { const d = box.querySelector(`.qcm[data-q="${k}"]`); d.querySelector(`input[value="${q.r}"]`).checked = true; repondre(e, k, true); });
   $('#suiv').onclick = () => { vue = i+1; afficher(); $('#etape').scrollIntoView({behavior:'smooth', block:'start'}); };
+}
+
+/* ---------- questions : chacune est corrigée dès qu'on répond, la suivante s'ouvre quand elle est juste ---------- */
+function repondre(e, k, silencieux){
+  const q = e.quiz[k], d = document.querySelector(`.qcm[data-q="${k}"]`), c = d.querySelector('input:checked'), p = d.querySelector('.pourquoi');
+  const ok = !!c && +c.value === q.r;
+  d.className = 'qcm ' + (ok ? 'ok' : 'ko'); d.dataset.ok = ok ? '1' : '';
+  const t = !c ? 'Choisis une réponse.' : ok ? (q.pq || '') : 'Ce n\'est pas ça : relis le cours au-dessus et essaie une autre réponse.';
+  p.innerHTML = t; p.hidden = !t;
+  const suiv = document.querySelector(`.qcm[data-q="${k+1}"]`);
+  if (ok && suiv && suiv.classList.contains('cache')) { suiv.classList.remove('cache'); if(!silencieux) suiv.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  return ok;
 }
 
 /* ---------- vérification ---------- */
@@ -625,13 +672,11 @@ async function verifier(){
     if(!ok) tout = false;
   });
   (e.quiz||[]).forEach((q,k) => {
-    const d = document.querySelector(`.qcm[data-q="${k}"]`), c = d.querySelector('input:checked'), p = d.querySelector('.pourquoi');
-    const ok = !!c && +c.value === q.r;
-    d.className = 'qcm ' + (ok ? 'ok' : 'ko');
-    const t = !c ? 'Choisis une réponse.' : ok ? (q.pq || '') : 'Ce n\'est pas ça : relis le cours au-dessus et essaie une autre réponse.';
-    p.innerHTML = t; p.hidden = !t;
-    if(!ok) tout = false;
+    const d = document.querySelector(`.qcm[data-q="${k}"]`);
+    if (d.classList.contains('cache')) { tout = false; return; }
+    if (!repondre(e, k, true)) tout = false;
   });
+  if (e.quiz && !tout && !lignes.some(l=>l.includes('class="ko"'))) lignes.push(`<li class="ko">✗ Réponds juste à chaque question : la suivante s'ouvre quand la précédente est juste.</li>`);
   $('#checks').innerHTML = lignes.join('');
   const m = $('#msg');
   if (tout){

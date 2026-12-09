@@ -27,7 +27,7 @@ window.CATALOGUE = (window.CATALOGUE || []).concat([
   {
     dossier: "snt/html-css",
     titre: "Découvrir le HTML puis le CSS",
-    resume: "Parcours guidé en 12 étapes validées une à une : balises, imbrication, titres, listes, liens, images, squelette d'une page, puis sélecteurs, propriétés et valeurs CSS. Éditeur et aperçu en direct.",
+    resume: "Parcours guidé en 13 étapes validées une à une : A · HTML (balises, imbrication, titres, listes, liens, squelette), B · CSS (sélecteurs, propriétés, valeurs), C · Synthèse (insérer une image pas à pas, relier le CSS, questions de résumé). Éditeur et aperçu en direct.",
     theme: "web",
     chapitre: "Thème 2 · Activité 2",
     mots: ["HTML", "CSS", "balise", "page web", "CV", "sélecteur", "propriété", "img", "lien", "footer"],
