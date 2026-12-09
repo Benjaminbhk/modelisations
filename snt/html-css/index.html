@@ -135,7 +135,7 @@ footer strong{color:var(--text)}
   <header class="top">
     <h1>Découvrir le HTML puis le CSS</h1>
   </header>
-  <p class="lead">Thème 2 · Le Web · Activité 2, partie 1. Tu écris du vrai code et tu vois le résultat tout de suite dans l'aperçu. Le parcours a trois parties : A · HTML, B · CSS, puis C · Synthèse. Les questions s'ouvrent une à une, et chaque étape se termine par « Vérifier » : quand tout est juste, l'étape suivante s'ouvre. Ta progression reste enregistrée sur cet appareil. À la fin, tu auras tout ce qu'il faut pour réaliser ton CV (partie 2).</p>
+  <p class="lead">Thème 2 · Le Web · Activité 2, partie 1. Tu écris du vrai code et tu vois le résultat tout de suite dans l'aperçu. Le parcours a trois parties : A · HTML, B · CSS, puis C · Synthèse. Les questions s'ouvrent une à une, et chaque étape se termine par « Vérifier » : quand tout est juste, l'étape suivante s'ouvre. Ta progression est enregistrée : la partie 2 (ton CV) s'ouvre quand tu as fini. À la fin, tu auras tout ce qu'il faut pour réaliser ton CV (partie 2).</p>
 
   <nav class="scene" aria-label="Étapes du parcours">
     <div class="rail" id="rail"></div>
@@ -540,6 +540,9 @@ const ETAPES = [
 let S = { fait:[], codes:{} };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch(e){}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e){} };
+// Ouvert dans le site élèves (dans un cadre) : chaque étape validée est signalée au site, qui l'enregistre
+// (suivi du prof, et la dernière étape ouvre la partie 2, le dépôt du CV). Seule, la page ne fait rien de plus.
+const signaler = id => { try { if (window.parent !== window) window.parent.postMessage({ source:'snt-app', app:'html-css', type:'etape', etape:id }, '*'); } catch(e){} };
 const premiereNonFaite = () => { const i = ETAPES.findIndex(e => !S.fait.includes(e.id)); return i < 0 ? ETAPES.length : i; };
 let vue = Math.min(premiereNonFaite(), ETAPES.length);   // ETAPES.length = écran « Bravo »
 let essais = 0;
@@ -682,6 +685,7 @@ async function verifier(){
   if (tout){
     m.className = 'msg ok'; m.textContent = vue === ETAPES.length-1 ? 'Tout est juste ! Le parcours est terminé.' : 'Tout est juste ! Étape validée : tu peux passer à la suivante.';
     if (!S.fait.includes(e.id)) { S.fait.push(e.id); sauver(); }
+    signaler(e.id);
     $('#suiv').disabled = false; rail();
   } else {
     essais++;
@@ -696,6 +700,8 @@ document.addEventListener('click', ev => {
   vue = +b.dataset.pas; afficher();
 });
 afficher();
+// Étapes déjà validées sur cet appareil (par exemple avant l'ouverture dans le site) : on les signale aussi.
+S.fait.forEach(signaler);
 })();
 </script>
 
