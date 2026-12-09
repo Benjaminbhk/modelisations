@@ -1,0 +1,4642 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radioactivité : désintégrations et diagramme (N, Z)</title>
+<meta name="description" content="Désintégrations α, β⁻ et β⁺ animées, puis le diagramme (N, Z) de tous les noyaux connus : zoomer, cliquer sur un noyau pour voir où il se déplace et construire une chaîne de désintégration. Exercices corrigés (physique-chimie, Seconde).">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#5b3fd0; --accent-soft:#ece8ff; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --grid:rgba(60,80,120,.10);
+  --proton:#d9473b; --neutron:#8d9bb0; --electron:#1f7fc4; --positron:#d9822b; --gamma:#8a4fd6;
+  --c-st:#1c2333; --c-a:#f2c12e; --c-m:#3b82d6; --c-p:#e0533d; --c-f:#2f9e57; --c-q:#e28ad0; --c-n:#7d5bd6; --c-c:#9aa3b6; --c-u:#d9dee8;
+  --line:#111111;
+  --ok:#2f8f6b; --ok-soft:#e3f5ec; --ko:#c8423a; --ko-soft:#fbe7e5; --step:#d9822b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#a593ff; --accent-soft:#272042; --accent-ink:#14111f;
+    --canvas:#141821; --grid:rgba(190,205,235,.08);
+    --proton:#ef6155; --neutron:#a3b0c4; --electron:#5fb0f0; --positron:#f0a04b; --gamma:#b78cff;
+    --c-st:#f1f3f8; --c-a:#e5b62a; --c-m:#4f95e6; --c-p:#ea6450; --c-f:#43b86a; --c-q:#e89ad8; --c-n:#9a7cf0; --c-c:#7c8598; --c-u:#323848;
+    --line:#ffffff;
+    --ok:#4cc597; --ok-soft:#173328; --ko:#ef6b62; --ko-soft:#3a1d1b; --step:#f0a04b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#a593ff; --accent-soft:#272042; --accent-ink:#14111f;
+  --canvas:#141821; --grid:rgba(190,205,235,.08);
+  --proton:#ef6155; --neutron:#a3b0c4; --electron:#5fb0f0; --positron:#f0a04b; --gamma:#b78cff;
+  --c-st:#f1f3f8; --c-a:#e5b62a; --c-m:#4f95e6; --c-p:#ea6450; --c-f:#43b86a; --c-q:#e89ad8; --c-n:#9a7cf0; --c-c:#7c8598; --c-u:#323848;
+  --line:#ffffff;
+  --ok:#4cc597; --ok-soft:#173328; --ko:#ef6b62; --ko-soft:#3a1d1b; --step:#f0a04b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1rem;max-width:80ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{background:var(--surface);color:var(--text);border-color:var(--border);font-size:1rem}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene[hidden]{display:none}
+.scene h2{margin:0;font-size:1.3rem}
+.sub{color:var(--muted);margin:.25rem 0 .8rem}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border)}
+#cv-des{aspect-ratio:900/480}
+#cv-mini{aspect-ratio:1/1;max-width:260px;margin:0 auto}
+#cv-nz{aspect-ratio:1000/720;touch-action:none;cursor:crosshair}
+#cv-nz.drag{cursor:grabbing}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h3{margin:0 0 .35rem;font-size:1rem}
+button{font:inherit;font-weight:600;padding:.45rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:40px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select,input[type=text]{font:inherit;padding:.35rem .55rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:var(--bg);color:var(--text);border-color:var(--border);font-size:1.15rem;padding:.35rem .3rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-weight:600;font-size:.92rem}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:.9rem}
+.chk input{margin-top:.25em}
+.small{font-size:.86rem;color:var(--muted)}
+.box{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:.6rem .75rem}
+.box p{margin:.15rem 0}
+.explain{border-left:4px solid var(--step);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;margin:12px 0 0}
+.explain p{margin:.25rem 0}
+/* notation A Z X */
+.nuc{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}
+.nuc .az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.6em;line-height:1.08;margin-right:.06em}
+.nuc .sy{font-weight:600}
+.eq{font-size:1.5rem;text-align:center;padding:.4rem .3rem;overflow-x:auto;line-height:1.6}
+.eq .op{margin:0 .35em;color:var(--muted)}
+.eq .part{border-bottom:3px solid var(--step);padding-bottom:1px}
+.cons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.cons div{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.5rem .75rem;font-variant-numeric:tabular-nums}
+.cons h3{margin:0 0 .15rem;font-size:.95rem}
+.cons p{margin:.1rem 0}
+.tick{color:var(--ok);font-weight:700}
+.memo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.memo > div{border:1px solid var(--border);border-radius:10px;padding:.6rem .75rem;background:var(--bg);font-size:.92rem}
+.memo h3{margin:0 0 .3rem;font-size:1.05rem;display:flex;align-items:center;gap:.4rem}
+.memo p{margin:.2rem 0}
+.sw{display:inline-block;width:.95em;height:.95em;border-radius:3px;vertical-align:-.12em;border:1px solid rgba(0,0,0,.15)}
+/* diagramme */
+.zoombar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;align-items:center}
+.zoombar button{min-width:42px;padding:.3rem .6rem}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:.86rem}
+.legend span{display:flex;align-items:center;gap:6px}
+.card .big{font-size:2.4rem;line-height:1.1;text-align:center;margin:.1rem 0 .3rem}
+.card .nom{text-align:center;font-weight:700;margin:0 0 .3rem}
+.card table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.card td{padding:1px 0;vertical-align:top}
+.card td:last-child{text-align:right;font-weight:600}
+.card .eqs{font-size:1.15rem;text-align:center;margin-top:.4rem;line-height:1.7}
+.chain{max-height:360px;overflow:auto;font-size:1.05rem}
+.chain ol{list-style:none;margin:0;padding:0}
+.chain li{display:flex;flex-direction:column;align-items:flex-start}
+.chain .st{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.chain .hl{font-size:.82rem;color:var(--muted)}
+.chain .ar{font-size:.9rem;color:var(--muted);padding:.1rem 0 .1rem .7rem;border-left:3px solid var(--border);margin-left:.6rem}
+.chain .ar b{font-size:1rem}
+.chain .fin{margin-top:.4rem;font-size:.92rem}
+.hint{font-size:.9rem;border-radius:8px;padding:.4rem .6rem;background:var(--accent-soft)}
+.hint:empty{display:none}
+.search{display:flex;gap:6px}
+.search input{flex:1;min-width:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{background:var(--bg);color:var(--text);border-color:var(--border);font-weight:500;font-size:.9rem;padding:.25rem .6rem;min-height:34px;border-radius:999px}
+/* ---------- exercices : fond bleu ciel (commun/exercices.css) ---------- */
+.exercices > h2{margin:0 0 .2rem;font-size:1.25rem}
+.exercices button{background:var(--ex-chip);border-color:var(--ex-chip);color:var(--ex-chip-ink)}
+.exercices button.ghost{background:transparent;color:var(--ex-chip)}
+.exercices .eq{font-size:1.45rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+.scene:fullscreen{overflow:auto;border-radius:0;padding:14px 20px;width:100vw;height:100vh}
+.scene:fullscreen #cv-nz{max-height:86vh}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .cons{grid-template-columns:1fr}
+  .scene{padding:12px}
+  .eq{font-size:1.15rem}
+  #cv-nz{aspect-ratio:1/1}
+}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+<script src="../commun/integre.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Radioactivité : désintégrations et diagramme (N, Z)</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Un noyau radioactif est instable : un jour, sans prévenir, il se <strong>désintègre</strong> en émettant une particule et devient le noyau d'un autre élément.
+    Regarde les trois désintégrations α, β⁻ et β⁺, puis explore le diagramme de <strong>tous les noyaux connus</strong> : clique sur un noyau pour voir où il se déplace, et reconstruis une chaîne de désintégration jusqu'à un noyau stable.
+    La fission, la fusion et la réaction en chaîne sont dans la simulation <a href="../transformations-nucleaires/">Transformations nucléaires</a>.</p>
+
+  <div class="tabs" role="tablist" aria-label="Parties de la simulation">
+    <button type="button" role="tab" id="tab-1" aria-controls="sc-des" aria-selected="true">1. Désintégrations α, β⁻, β⁺</button>
+    <button type="button" role="tab" id="tab-2" aria-controls="sc-nz" aria-selected="false">2. Le diagramme (N, Z) de tous les noyaux</button>
+  </div>
+
+  <!-- ============ 1. DÉSINTÉGRATIONS ============ -->
+  <section class="scene" id="sc-des" role="tabpanel" aria-labelledby="tab-1">
+    <div class="head">
+      <div>
+        <h2>Les trois désintégrations radioactives</h2>
+        <p class="sub">Choisis un type de désintégration et un noyau, puis lance l'animation. Protons <span class="sw" style="background:var(--proton);border-radius:50%"></span>, neutrons <span class="sw" style="background:var(--neutron);border-radius:50%"></span>.</p>
+      </div>
+      <button class="ghost fs" data-target="sc-des" type="button">Plein écran</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv-des" role="img" aria-label="Animation d'un noyau qui se désintègre"></canvas>
+        <div class="btns" style="margin-top:8px">
+          <button id="d-play" type="button">▶ Lancer</button>
+          <button id="d-reset" class="ghost" type="button">Revenir au début</button>
+          <div class="row" style="flex:1;min-width:200px"><label for="d-t">Avancement</label><input type="range" id="d-t" min="0" max="1000" value="0" style="flex:1"></div>
+        </div>
+        <div class="eq" id="d-eq" aria-live="polite"></div>
+        <div class="cons"><div id="d-cA"></div><div id="d-cZ"></div></div>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>Type de désintégration</h3>
+          <div class="seg" id="d-type" role="group" aria-label="Type de désintégration">
+            <button type="button" data-k="a" aria-pressed="true">α</button>
+            <button type="button" data-k="m" aria-pressed="false">β⁻</button>
+            <button type="button" data-k="p" aria-pressed="false">β⁺</button>
+          </div>
+        </div>
+        <div class="row"><label for="d-sel">Noyau</label><select id="d-sel" style="flex:1"></select></div>
+        <div class="box small" id="d-info"></div>
+        <label class="chk"><input type="checkbox" id="d-gamma"> <span>Montrer le rayonnement γ : le noyau fils, encore « excité », se calme en émettant de la lumière très énergétique.</span></label>
+        <div>
+          <h3>Sur le diagramme (N, Z)</h3>
+          <canvas id="cv-mini" role="img" aria-label="Déplacement du noyau sur le diagramme nombre de neutrons, nombre de protons"></canvas>
+          <p class="small" id="d-move" style="margin:.3rem 0 0;text-align:center"></p>
+        </div>
+      </div>
+    </div>
+    <div class="explain" id="d-explain"></div>
+    <div class="memo">
+      <div>
+        <h3><span class="sw" style="background:var(--c-a)"></span> Désintégration α</h3>
+        <p>Le noyau éjecte une <strong>particule α</strong> : un noyau d'hélium <span class="nuc"><span class="az"><span>4</span><span>2</span></span><span class="sy">He</span></span> (2 protons et 2 neutrons).</p>
+        <p><strong>A diminue de 4, Z diminue de 2.</strong></p>
+        <p>Concerne surtout les noyaux lourds (uranium, radium, radon…).</p>
+        <p class="small">Peu pénétrante : arrêtée par une feuille de papier. Dans une chambre à brouillard : traces courtes, droites et épaisses.</p>
+      </div>
+      <div>
+        <h3><span class="sw" style="background:var(--c-m)"></span> Désintégration β⁻</h3>
+        <p>Un neutron du noyau se transforme en proton et un <strong>électron</strong> <span class="nuc"><span class="az"><span>0</span><span>−1</span></span><span class="sy">e</span></span> est éjecté.</p>
+        <p><strong>A ne change pas, Z augmente de 1.</strong></p>
+        <p>Concerne les noyaux qui ont trop de neutrons (carbone 14, césium 137…).</p>
+        <p class="small">Arrêtée par quelques millimètres d'aluminium. Dans une chambre à brouillard : traces longues, fines et sinueuses.</p>
+      </div>
+      <div>
+        <h3><span class="sw" style="background:var(--c-p)"></span> Désintégration β⁺</h3>
+        <p>Un proton du noyau se transforme en neutron et un <strong>positon</strong> <span class="nuc"><span class="az"><span>0</span><span>1</span></span><span class="sy">e</span></span> (anti-électron) est éjecté.</p>
+        <p><strong>A ne change pas, Z diminue de 1.</strong></p>
+        <p>Concerne les noyaux qui ont trop de protons (fluor 18 utilisé en imagerie médicale TEP…).</p>
+        <p class="small">Le positon rencontre très vite un électron : les deux s'annihilent en rayonnement γ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. DIAGRAMME (N, Z) ============ -->
+  <section class="scene" id="sc-nz" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="head">
+      <div>
+        <h2>Le diagramme (N, Z) : tous les noyaux connus</h2>
+        <p class="sub">Chaque petit carré est un noyau : <strong>N</strong> neutrons en abscisse, <strong>Z</strong> protons en ordonnée. La couleur indique comment il se désintègre.
+          Les noyaux <strong>stables</strong> forment la « vallée de stabilité ». Clique sur un carré : la flèche montre où va le noyau. Clique ensuite sur le noyau fils pour construire la chaîne.</p>
+      </div>
+      <button class="ghost fs" data-target="sc-nz" type="button">Plein écran</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv-nz" tabindex="0" role="img" aria-label="Diagramme nombre de neutrons N, nombre de protons Z de tous les noyaux connus, coloré selon le type de désintégration"></canvas>
+        <div class="zoombar">
+          <button type="button" id="z-in" aria-label="Zoomer">＋</button>
+          <button type="button" id="z-out" class="ghost" aria-label="Dézoomer">−</button>
+          <button type="button" id="z-all" class="ghost">Tout voir</button>
+          <button type="button" id="z-sel" class="ghost">Centrer sur le noyau choisi</button>
+          <span class="small">Molette ou pincement : zoom · glisser : se déplacer</span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label for="nz-color">Couleur selon</label>
+          <select id="nz-color"><option value="mode">le type de désintégration</option><option value="hl">la demi-vie</option></select>
+          <label class="chk" style="margin-left:6px"><input type="checkbox" id="nz-nat"> <span>Entourer les noyaux présents dans la nature</span></label>
+        </div>
+        <div class="legend box" id="nz-legend" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <div>
+          <h3><label for="nz-q">Chercher un noyau</label></h3>
+          <div class="search"><input type="text" id="nz-q" placeholder="ex. U 238, carbone 14, Pb-206" autocomplete="off"><button type="button" id="nz-go">Aller</button></div>
+        </div>
+        <div>
+          <h3>Chaînes célèbres</h3>
+          <div class="presets" id="nz-presets"></div>
+        </div>
+        <div class="box card" id="nz-card"></div>
+        <div class="box">
+          <h3>Ma chaîne de désintégration</h3>
+          <div class="hint" id="nz-hint" aria-live="polite"></div>
+          <div class="chain" id="nz-chain"></div>
+          <div class="btns" style="margin-top:8px">
+            <button type="button" id="ch-next">Désintégration suivante</button>
+            <button type="button" id="ch-auto" class="ghost">▶ Jusqu'au bout</button>
+            <button type="button" id="ch-undo" class="ghost">Annuler</button>
+            <button type="button" id="ch-clear" class="ghost">Effacer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="explain">
+      <p><strong>Ce qu'il faut remarquer.</strong> Les noyaux stables (en noir) sont peu nombreux : environ 250 sur plus de 3 000 noyaux connus.
+        Pour les noyaux légers, ils sont sur la droite <strong>N = Z</strong> (autant de neutrons que de protons). Pour les noyaux lourds, il faut plus de neutrons que de protons : la vallée de stabilité s'écarte de la droite.</p>
+      <p>Au-dessus de la vallée (trop de protons) : désintégration <strong>β⁺</strong>, le noyau descend d'une case en diagonale vers la droite (Z − 1, N + 1).
+        En dessous (trop de neutrons) : désintégration <strong>β⁻</strong>, il monte d'une case vers la gauche (Z + 1, N − 1).
+        Les noyaux très lourds se désintègrent souvent par <strong>α</strong> : ils reculent de 2 cases en diagonale (Z − 2, N − 2).
+        À chaque désintégration, le noyau se rapproche de la vallée de stabilité.</p>
+      <p class="small">Données : NUBASE2020 (F. G. Kondev et al., <em>Chinese Physics C</em> 45, 030001, 2021), via la bibliothèque libre <em>mendeleev</em>. Seul le mode de désintégration principal donne la couleur du carré.</p>
+    </div>
+  </section>
+
+  <!-- ============ EXERCICES ============ -->
+  <section class="scene exercices" id="sc-exo" aria-labelledby="h-exo">
+    <h2 id="h-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="small" style="margin:0">Les noyaux changent à chaque nouvel énoncé. Utilise les lois de conservation de A et de Z, puis vérifie ta réponse ou affiche la correction.</p>
+    <div id="exo"></div>
+  </section>
+</div>
+<footer>
+  <span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie</span>
+  <span>Seconde · Transformations nucléaires</span>
+</footer>
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr = (x, d) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* =====================================================================
+   DONNÉES : noyaux connus (NUBASE2020)
+   Une ligne par noyau : Z N demi-vie(s | S = stable | ? = inconnue) [%abondance] modes
+   modes : a = α, m = β⁻, p = β⁺ ou capture électronique, M = double β⁻, P = double β⁺,
+           f = fission spontanée, q = émission de proton(s), n = émission de neutron(s), c = autre
+           suivi du pourcentage (t = traces, rien = inconnu)
+   ===================================================================== */
+const RAW = `1 0 S %99.9855
+1 1 S %0.0145
+1 2 3.888e+08 m100
+1 3 1.39e-22 n100
+1 4 8.6e-23 n100
+1 5 2.94e-22
+1 6 6.52e-22
+2 1 S %0.0002
+2 2 S %99.9998
+2 3 6.02e-22 n100
+2 4 0.8069 m100
+2 5 2.51e-21 n100
+2 6 0.1195 m100
+2 7 2.5e-21 n100
+2 8 2.6e-22 n100
+3 0 ?
+3 1 9.1e-23 q100
+3 2 3.7e-22 q100
+3 3 S %4.85
+3 4 S %95.15
+3 5 0.8387 m100
+3 6 0.1782 m100
+3 7 2e-21 n100
+3 8 0.00875 m100 nt
+3 9 ?
+3 10 3.3e-21 n100
+4 1 ?
+4 2 5e-21 q100
+4 3 4.598e+06 p100
+4 4 8.19e-17 a100
+4 5 S %100
+4 6 4.377e+13 m100
+4 7 13.76 m100
+4 8 0.02146 m100
+4 9 1e-21
+4 10 0.00453 m100 nt
+4 11 7.9e-22 n100
+4 12 6.5e-22 n100
+5 1 ?
+5 2 5.7e-22 q100
+5 3 0.7719 p100
+5 4 8e-19 q100
+5 5 S %19.65
+5 6 S %80.35
+5 7 0.0202 m100
+5 8 0.01716 m100
+5 9 0.01236 m100
+5 10 0.01018 m100 nt
+5 11 ?
+5 12 0.00508 m100 n0.4
+5 13 ? n100
+5 14 0.00292 m100 nt
+5 15 ? n100
+5 16 ? n100
+6 2 3.5e-21 q100
+6 3 0.1265 p100
+6 4 19.3 p100
+6 5 1220 p100
+6 6 S %98.94
+6 7 S %1.06
+6 8 1.799e+11 m100
+6 9 2.449 m100
+6 10 0.75 m100
+6 11 0.193 m100
+6 12 0.092 m100
+6 13 0.0462 m100 nt
+6 14 0.016 m100 nt
+6 15 ?
+6 16 0.0062 m100 nt
+6 17 ?
+7 3 1.43e-22
+7 4 5.85e-22 q100
+7 5 0.011 p100
+7 6 597.9 p100
+7 7 S %99.6205
+7 8 S %0.3795
+7 9 7.13 m100
+7 10 4.173 m100
+7 11 0.6192 m100
+7 12 0.336 m100
+7 13 0.136 m100
+7 14 0.085 m100
+7 15 0.023 m100 nt
+7 16 0.0139 m100 nt
+7 17 ?
+7 18 ?
+8 3 1.98e-22 q100
+8 4 8.9e-21 q100
+8 5 0.00858 p100
+8 6 70.62 p100
+8 7 122.3 p100
+8 8 S %99.757
+8 9 S %0.03835
+8 10 S %0.2045
+8 11 26.47 m100
+8 12 13.51 m100
+8 13 3.42 m100
+8 14 2.25 m100
+8 15 0.097 m100
+8 16 0.0774 m100
+8 17 5.18e-21 n100
+8 18 4.2e-12 n100
+8 19 ?
+8 20 ? m0
+9 4 ?
+9 5 5e-22
+9 6 1.1e-21 q100
+9 7 2.1e-20 q100
+9 8 64.37 p100
+9 9 6584 p100
+9 10 S %100
+9 11 11.01 m100
+9 12 4.158 m100
+9 13 4.23 m100
+9 14 2.23 m100
+9 15 0.384 m100
+9 16 0.08 m100
+9 17 0.0082 m100
+9 18 0.005 m100
+9 19 4.6e-20 n100
+9 20 0.0025 m100
+9 21 ?
+9 22 ?
+10 5 7.7e-22 q100
+10 6 ? q100
+10 7 0.1092 p100
+10 8 1.664 p100
+10 9 17.26 p100
+10 10 S %90.48
+10 11 S %0.27
+10 12 S %9.25
+10 13 37.15 m100
+10 14 202.8 m100
+10 15 0.602 m100
+10 16 0.197 m100
+10 17 0.0309 m100
+10 18 0.0188 m100 nt
+10 19 0.0147 m100 nt
+10 20 0.00722 m100 nt
+10 21 0.0034 m100
+10 22 0.0035 m100
+10 23 ?
+10 24 ?
+11 6 ? q100
+11 7 1.3e-21 q
+11 8 ? q100
+11 9 0.4479 p100
+11 10 22.45 p100
+11 11 8.211e+07 p100
+11 12 S %100
+11 13 5.384e+04 m100
+11 14 59.1 m100
+11 15 1.071 m100
+11 16 0.301 m100
+11 17 0.0331 m100
+11 18 0.0432 m100
+11 19 0.0459 m100 nt
+11 20 0.0168 m100 n0.05
+11 21 0.0129 m100 nt
+11 22 0.0082 m100 nt
+11 23 0.0055 m100 nt
+11 24 0.0015 m100
+11 25 ?
+11 26 ?
+11 27 ?
+11 28 ?
+12 7 5e-12 q100
+12 8 0.0904 p100
+12 9 0.12 p100
+12 10 3.874 p100
+12 11 11.3 p100
+12 12 S %78.965
+12 13 S %10.011
+12 14 S %11.025
+12 15 566.1 m100
+12 16 7.529e+04 m100
+12 17 1.3 m100
+12 18 0.317 m100
+12 19 0.27 m100
+12 20 0.0804 m100
+12 21 0.092 m100
+12 22 0.0449 m100 n0.1
+12 23 0.0113 m100
+12 24 0.0039 m100
+12 25 0.008
+12 26 ? m100
+12 27 ?
+12 28 ?
+12 29 ?
+13 8 ?
+13 9 0.0911 p100 qt
+13 10 0.446 p100
+13 11 2.053 p100
+13 12 7.167 p100
+13 13 2.263e+13 p100
+13 14 S %100
+13 15 134.7 m100
+13 16 393.6 m100
+13 17 3.62 m100
+13 18 0.644 m100
+13 19 0.0326 m100
+13 20 0.04146 m100
+13 21 0.05373 m100
+13 22 0.03816 m100
+13 23 0.09 m100
+13 24 0.0114 m100 nt
+13 25 0.009 m100
+13 26 0.0076 m100
+13 27 ?
+13 28 ?
+13 29 ?
+13 30 ?
+14 8 0.0287 p100 qt
+14 9 0.0423 p100 qt
+14 10 0.1432 p100
+14 11 0.2206 p100
+14 12 2.245 p100
+14 13 4.117 p100
+14 14 S %92.2545
+14 15 S %4.672
+14 16 S %3.0735
+14 17 9430 m100
+14 18 4.954e+09 m100
+14 19 6.18 m100
+14 20 2.77 m100
+14 21 0.78 m100
+14 22 0.503 m100
+14 23 0.141 m100
+14 24 0.063 m100
+14 25 0.0412 m100
+14 26 0.0312 m100
+14 27 0.02 m100
+14 28 0.0125 m100
+14 29 ?
+14 30 ?
+14 31 ?
+15 9 ?
+15 10 ?
+15 11 0.0436 p100 qt
+15 12 0.26 p100
+15 13 0.2703 p100
+15 14 4.102 p100
+15 15 150 p100
+15 16 S %100
+15 17 1.233e+06 m100
+15 18 2.19e+06 m100
+15 19 12.43 m100
+15 20 47.3 m100
+15 21 5.6 m100
+15 22 2.31 m100
+15 23 0.64 m100
+15 24 0.282 m100
+15 25 0.15 m100
+15 26 0.101 m100
+15 27 0.0485 m100
+15 28 0.0358 m100
+15 29 0.0185 m100
+15 30 ?
+15 31 ?
+15 32 ?
+16 10 ?
+16 11 0.0163 p100 qt
+16 12 0.125 p100
+16 13 0.188 p100
+16 14 1.18 p100
+16 15 2.553 p100
+16 16 S %94.85
+16 17 S %0.763
+16 18 S %4.365
+16 19 7.549e+06 m100
+16 20 S %0.0158
+16 21 303 m100
+16 22 1.022e+04 m100
+16 23 11.5 m100
+16 24 8.8 m100
+16 25 1.99 m100
+16 26 1.016 m100
+16 27 0.265 m100
+16 28 0.1 m100
+16 29 0.068 m100
+16 30 0.05 m100
+16 31 ?
+16 32 ?
+16 33 ?
+17 11 ? q100
+17 12 5.4e-21 q100
+17 13 ? q100
+17 14 0.19 p100
+17 15 0.298 p100
+17 16 2.504 p100
+17 17 1.527 p100
+17 18 S %75.8
+17 19 9.508e+12 m98.1 p1.9
+17 20 S %24.2
+17 21 2234 m100
+17 22 3372 m100
+17 23 81 m100
+17 24 38.4 m100
+17 25 6.8 m100
+17 26 3.13 m100
+17 27 0.562 m100
+17 28 0.413 m100
+17 29 0.232 m100
+17 30 0.101 m100
+17 31 ?
+17 32 ?
+17 33 ?
+17 34 ?
+17 35 ?
+18 11 ? q100
+18 12 ? q100
+18 13 0.015 p100 q0.07
+18 14 0.098 p100
+18 15 0.173 p100
+18 16 0.8465 p100
+18 17 1.776 p100
+18 18 S %0.3336
+18 19 3.025e+06 p100
+18 20 S %0.0629
+18 21 8.457e+09 m100
+18 22 S %99.6035
+18 23 6577 m100
+18 24 1.038e+09 m100
+18 25 322.2 m100
+18 26 712.2 m100
+18 27 21.48 m100
+18 28 8.4 m100
+18 29 1.23 m100
+18 30 0.415 m100
+18 31 0.236 m100
+18 32 0.106 m100
+18 33 ?
+18 34 ?
+18 35 ?
+18 36 ?
+19 12 ? q100
+19 13 ?
+19 14 ?
+19 15 ?
+19 16 0.1752 p100
+19 17 0.341 p100
+19 18 1.237 p100
+19 19 459.1 p100
+19 20 S %93.2581
+19 21 3.938e+16 %0.0117 m89.28 p10.72
+19 22 S %6.7302
+19 23 4.448e+04 m100
+19 24 8.028e+04 m100
+19 25 1328 m100
+19 26 1068 m100
+19 27 96.3 m100
+19 28 17.38 m100
+19 29 6.83 m100
+19 30 1.26 m100
+19 31 0.472 m100
+19 32 0.365 m100
+19 33 0.11 m100 nt
+19 34 0.03 m100 nt
+19 35 0.01 m100
+19 36 ?
+19 37 ?
+19 38 ?
+19 39 ?
+19 40 ?
+20 13 ?
+20 14 ?
+20 15 0.0257 p100 qt
+20 16 0.1009 p100
+20 17 0.181 p100
+20 18 0.4437 p100
+20 19 0.8603 p100
+20 20 S %96.941
+20 21 3.137e+12 p100
+20 22 S %0.647
+20 23 S %0.135
+20 24 S %2.086
+20 25 1.405e+07 m100
+20 26 S %0.004
+20 27 3.919e+05 m100
+20 28 1.767e+27 %0.187 M
+20 29 523.1 m100
+20 30 13.45 m100
+20 31 10 m100
+20 32 4.6 m100
+20 33 0.461 m100
+20 34 0.09 m100
+20 35 0.022 m100
+20 36 0.011 m100
+20 37 ?
+20 38 ?
+20 39 ?
+20 40 ?
+20 41 ?
+21 14 ?
+21 15 ?
+21 16 ?
+21 17 ?
+21 18 ? q100
+21 19 0.1823 p100
+21 20 0.5963 p100
+21 21 0.6807 p100
+21 22 1.401e+04 p100
+21 23 1.455e+04 p100
+21 24 S %100
+21 25 7.237e+06 m100
+21 26 2.894e+05 m100
+21 27 1.572e+05 m100
+21 28 3431 m100
+21 29 102.5 m100
+21 30 12.4 m100
+21 31 8.2 m100
+21 32 2.4 m100
+21 33 0.526 m100
+21 34 0.096 m100
+21 35 0.026 m100
+21 36 0.022 m100
+21 37 0.012 m100
+21 38 ?
+21 39 ?
+21 40 ?
+21 41 ?
+21 42 ?
+22 15 ?
+22 16 ?
+22 17 0.0285 p100 q
+22 18 0.0524 p100
+22 19 0.0819 p100
+22 20 0.2083 p100
+22 21 0.509 p100
+22 22 1.865e+09 p100
+22 23 1.109e+04 p100
+22 24 S %8.25
+22 25 S %7.44
+22 26 S %73.72
+22 27 S %5.41
+22 28 S %5.18
+22 29 345.6 m100
+22 30 102 m100
+22 31 32.7 m100
+22 32 2.1 m100
+22 33 1.3 m100
+22 34 0.2 m100
+22 35 0.095 m100
+22 36 0.055 m100
+22 37 0.0285 m100
+22 38 0.0222 m100
+22 39 0.015 m100
+22 40 ?
+22 41 ?
+22 42 ?
+22 43 ?
+23 16 ?
+23 17 ?
+23 18 ?
+23 19 ?
+23 20 0.0793 p100
+23 21 0.111 p100
+23 22 0.547 p100
+23 23 0.4226 p100
+23 24 1956 p100
+23 25 1.38e+06 p100
+23 26 2.851e+07 p100
+23 27 8.552e+24 %0.25 p100
+23 28 S %99.75
+23 29 224.6 m100
+23 30 92.58 m100
+23 31 49.8 m100
+23 32 6.54 m100
+23 33 0.216 m100
+23 34 0.35 m100
+23 35 0.191 m100
+23 36 0.095 m100
+23 37 0.122 m100
+23 38 0.0482 m100
+23 39 0.0336 m100
+23 40 0.0196 m100
+23 41 0.015 m100
+23 42 ?
+23 43 ?
+23 44 ?
+24 17 ?
+24 18 0.0133 p100
+24 19 0.0211 p100 q0.13
+24 20 0.0428 p100
+24 21 0.0609 p100
+24 22 0.2243 p100
+24 23 0.4616 p100
+24 24 7.762e+04 p100
+24 25 2538 p100
+24 26 S %4.345
+24 27 2.393e+06 p100
+24 28 S %83.789
+24 29 S %9.501
+24 30 S %2.365
+24 31 209.8 m100
+24 32 356.4 m100
+24 33 21.1 m100
+24 34 7 m100
+24 35 1.05 m100
+24 36 0.49 m100
+24 37 0.243 m100
+24 38 0.206 m100
+24 39 0.129 m100
+24 40 0.043 m100
+24 41 0.0275 m100
+24 42 0.0238 m100
+24 43 ?
+24 44 ?
+24 45 ?
+24 46 ?
+25 18 ?
+25 19 ?
+25 20 ?
+25 21 0.0362 p100 qt
+25 22 0.088 p100
+25 23 0.1581 p100
+25 24 0.382 p100
+25 25 0.2832 p100
+25 26 2749 p100
+25 27 4.831e+05 p100
+25 28 1.168e+14 p100
+25 29 2.696e+07 p100 mt
+25 30 S %100
+25 31 9284 m100
+25 32 85.4 m100
+25 33 3 m100
+25 34 4.59 m100
+25 35 0.28 m100
+25 36 0.709 m100
+25 37 0.092 m100
+25 38 0.275 m100
+25 39 0.0888 m100
+25 40 0.0919 m100
+25 41 0.0638 m100
+25 42 0.0467 m100
+25 43 0.0337 m100
+25 44 0.0221 m100
+25 45 0.0199 m100
+25 46 ?
+25 47 ?
+25 48 ?
+26 19 0.0025 q70 p30
+26 20 0.013 p100 q
+26 21 0.0219 p100
+26 22 0.0453 p100
+26 23 0.0647 p100
+26 24 0.152 p100
+26 25 0.3054 p100
+26 26 2.979e+04 p100
+26 27 510.6 p100
+26 28 S %5.845
+26 29 8.698e+07 p100
+26 30 S %91.754
+26 31 S %2.119
+26 32 S %0.282
+26 33 3.845e+06 m100
+26 34 8.268e+13 m100
+26 35 358.8 m100
+26 36 68 m100
+26 37 6.1 m100
+26 38 2 m100
+26 39 0.805 m100
+26 40 0.467 m100
+26 41 0.394 m100
+26 42 0.188 m100
+26 43 0.162 m100
+26 44 0.0614 m100
+26 45 0.0343 m100
+26 46 0.017 m100
+26 47 0.0129 m100
+26 48 0.005 m100
+26 49 ?
+26 50 ?
+27 20 ?
+27 21 ?
+27 22 ?
+27 23 0.0388 p100
+27 24 0.0688 p100
+27 25 0.1117 p100
+27 26 0.2446 p100
+27 27 0.1933 p100
+27 28 6.311e+04 p100
+27 29 6.673e+06 p100
+27 30 2.348e+07 p100
+27 31 6.121e+06 p100
+27 32 S %100
+27 33 1.663e+08 m100
+27 34 5936 m100
+27 35 92.4 m100
+27 36 26.9 m100
+27 37 0.3 m100
+27 38 1.16 m100
+27 39 0.194 m100
+27 40 0.329 m100
+27 41 0.2 m100
+27 42 0.18 m100
+27 43 0.508 m100
+27 44 0.08 m100
+27 45 0.0515 m100
+27 46 0.042 m100
+27 47 0.0313 m100
+27 48 0.0265 m100
+27 49 0.023 m100
+27 50 0.015 m100
+27 51 ?
+28 20 0.0028 q70 p30
+28 21 0.0075 p100
+28 22 0.0185 p100 qt
+28 23 0.0238 p100 q0.5
+28 24 0.0418 p100
+28 25 0.0552 p100
+28 26 0.1141 p100
+28 27 0.2039 p100
+28 28 5.249e+05 p100
+28 29 1.282e+05 p100
+28 30 S %68.0769
+28 31 2.556e+12 p100
+28 32 S %26.2231
+28 33 S %1.1399
+28 34 S %3.6345
+28 35 3.194e+09 m100
+28 36 S %0.9256
+28 37 9063 m100
+28 38 1.966e+05 m100
+28 39 21 m100
+28 40 29 m100
+28 41 11.4 m100
+28 42 6 m100
+28 43 2.56 m100
+28 44 1.57 m100
+28 45 0.84 m100
+28 46 0.5077 m100
+28 47 0.3316 m100
+28 48 0.2346 m100
+28 49 0.1589 m100
+28 50 0.1222 m100
+28 51 0.044 m100
+28 52 0.03 m100
+28 53 ?
+28 54 ?
+29 23 ?
+29 24 ?
+29 25 ?
+29 26 0.0559 p100
+29 27 0.0808 p100
+29 28 0.1964 p100
+29 29 3.204 p100
+29 30 81.5 p100
+29 31 1422 p100
+29 32 1.203e+04 p100
+29 33 580.3 p100
+29 34 S %69.15
+29 35 4.572e+04 p61.52 m38.48
+29 36 S %30.85
+29 37 307.2 m100
+29 38 2.226e+05 m100
+29 39 30.9 m100
+29 40 171 m100
+29 41 44.5 m100
+29 42 19.4 m100
+29 43 6.63 m100
+29 44 4.2 m100
+29 45 1.606 m100
+29 46 1.224 m100
+29 47 0.6377 m100
+29 48 0.4703 m100
+29 49 0.3307 m100
+29 50 0.2413 m100
+29 51 0.1133 m100
+29 52 0.0732 m100
+29 53 0.034 m100
+29 54 ?
+29 55 ?
+30 24 0.0018 q87
+30 25 0.0198 p100
+30 26 0.0324 p100
+30 27 0.0457 p100
+30 28 0.086 p100
+30 29 0.1787 p100
+30 30 142.8 p100
+30 31 89.1 p100
+30 32 3.309e+04 p100
+30 33 2308 p100
+30 34 S %49.17
+30 35 2.108e+07 p100
+30 36 S %27.73
+30 37 S %4.04
+30 38 S %18.45
+30 39 3384 m100
+30 40 S %0.61
+30 41 144 m100
+30 42 1.674e+05 m100
+30 43 24.5 m100
+30 44 95.6 m100
+30 45 10.2 m100
+30 46 5.7 m100
+30 47 2.08 m100
+30 48 1.47 m100
+30 49 0.746 m100
+30 50 0.5622 m100
+30 51 0.2994 m100
+30 52 0.1779 m100
+30 53 0.1 m100
+30 54 0.054 m100
+30 55 ?
+30 56 ?
+31 25 ?
+31 26 ?
+31 27 ?
+31 28 ?
+31 29 0.0724 p100
+31 30 0.1659 p100
+31 31 0.1161 p100
+31 32 32.4 p100
+31 33 157.6 p100
+31 34 908 p100
+31 35 3.349e+04 p100
+31 36 2.818e+05 p100
+31 37 4071 p100
+31 38 S %60.108
+31 39 1268 m99.59 p0.41
+31 40 S %39.892
+31 41 5.049e+04 m100
+31 42 1.75e+04 m100
+31 43 487.2 m100
+31 44 126 m100
+31 45 30.6 m100
+31 46 13.2 m100
+31 47 5.09 m100
+31 48 2.848 m100
+31 49 1.9 m100
+31 50 1.217 m100
+31 51 0.6 m100
+31 52 0.31 m100
+31 53 0.0976 m100 nt
+31 54 0.0953 m100 nt
+31 55 0.049 m100 nt
+31 56 0.029 m100 nt
+31 57 ?
+32 26 ?
+32 27 0.0133 p100 q0.2
+32 28 0.021 p100 qt
+32 29 0.0407 p100
+32 30 0.0825 p100
+32 31 0.1536 p100
+32 32 63.7 p100
+32 33 30.9 p100
+32 34 8136 p100
+32 35 1134 p100
+32 36 2.342e+07 p100
+32 37 1.406e+05 p100
+32 38 S %20.52
+32 39 9.876e+05 p100
+32 40 S %27.45
+32 41 S %7.76
+32 42 S %36.52
+32 43 4967 m100
+32 44 5.933e+28 %7.75 M100
+32 45 4.036e+04 m100
+32 46 5280 m100
+32 47 18.98 m100
+32 48 29.5 m100
+32 49 9 m100
+32 50 4.31 m100
+32 51 1.85 m100
+32 52 0.951 m100
+32 53 0.495 m100
+32 54 0.2216 m100
+32 55 0.103 m100
+32 56 0.061 m100
+32 57 ?
+32 58 ?
+33 27 ?
+33 28 ?
+33 29 ?
+33 30 ?
+33 31 0.069 p100
+33 32 0.1303 p100
+33 33 0.09577 p100
+33 34 42.5 p100
+33 35 151.6 p100
+33 36 912 p100
+33 37 3156 p100
+33 38 2.351e+05 p100
+33 39 9.36e+04 p100
+33 40 6.938e+06 p100
+33 41 1.535e+06 p66 m34
+33 42 S %100
+33 43 9.446e+04 m100
+33 44 1.396e+05 m100
+33 45 5442 m100
+33 46 540.6 m100
+33 47 15.2 m100
+33 48 33.3 m100
+33 49 19.1 m100
+33 50 13.4 m100
+33 51 3.16 m100
+33 52 2.022 m100
+33 53 0.945 m100
+33 54 0.492 m100
+33 55 0.27 m100
+33 56 ?
+33 57 ?
+33 58 ?
+33 59 ?
+34 29 0.0132 p100 q0.5
+34 30 0.0226
+34 31 0.0342 p100
+34 32 0.054 p100
+34 33 0.133 p100
+34 34 35.5 p100
+34 35 27.4 p100
+34 36 2466 p100
+34 37 284.4 p100
+34 38 7.258e+05 p100
+34 39 2.574e+04 p100
+34 40 S %0.86
+34 41 1.035e+07 p100
+34 42 S %9.23
+34 43 S %7.6
+34 44 S %23.69
+34 45 1.032e+13 m100
+34 46 S %49.8
+34 47 1107 m100
+34 48 2.764e+27 %8.82 M100
+34 49 1335 m100
+34 50 195.6 m100
+34 51 32.9 m100
+34 52 14.3 m100
+34 53 5.5 m100
+34 54 1.53 m100
+34 55 0.43 m100
+34 56 0.21 m100
+34 57 0.27 m100
+34 58 ?
+34 59 ?
+34 60 ?
+34 61 ?
+35 30 ?
+35 31 ?
+35 32 ?
+35 33 ?
+35 34 ? q100
+35 35 0.0788 p100
+35 36 21.4 p100
+35 37 78.6 p100
+35 38 204 p100
+35 39 1524 p100
+35 40 5802 p100
+35 41 5.832e+04 p100
+35 42 2.053e+05 p100
+35 43 387 p100 m0.01
+35 44 S %50.65
+35 45 1061 m91.7 p8.3
+35 46 S %49.35
+35 47 1.27e+05 m100
+35 48 8546 m100
+35 49 1906 m100
+35 50 174 m100
+35 51 55.1 m100
+35 52 55.68 m100
+35 53 16.34 m100
+35 54 4.357 m100
+35 55 1.91 m100
+35 56 0.543 m100
+35 57 0.314 m100
+35 58 0.152 m100
+35 59 0.07 m100
+35 60 ?
+35 61 ?
+35 62 ?
+35 63 ?
+36 31 0.0074 q37
+36 32 0.0216 p
+36 33 0.0279 p100
+36 34 0.045 p100
+36 35 0.0988 p100
+36 36 17.16 p100
+36 37 27.3 p100
+36 38 690 p100
+36 39 276 p100
+36 40 5.328e+04 p100
+36 41 4356 p100
+36 42 S %0.355
+36 43 1.261e+05 p100
+36 44 S %2.286
+36 45 7.227e+12 p100
+36 46 S %11.593
+36 47 S %11.5
+36 48 S %56.987
+36 49 3.385e+08 m100
+36 50 S %17.279
+36 51 4578 m100
+36 52 1.017e+04 m100
+36 53 189 m100
+36 54 32.32 m100
+36 55 8.57 m100
+36 56 1.84 m100
+36 57 1.287 m100
+36 58 0.212 m100
+36 59 0.114 m100
+36 60 0.08 m100
+36 61 0.0622 m100
+36 62 0.0428 m100
+36 63 0.04 m100
+36 64 0.012 m100
+36 65 ?
+37 34 ?
+37 35 1.03e-07
+37 36 ? q100
+37 37 0.06478 p100
+37 38 19 p100
+37 39 36.5 p100
+37 40 226.8 p100
+37 41 1060 p100
+37 42 1374 p100
+37 43 33.4 p100
+37 44 1.646e+04 p100
+37 45 75.45 p100
+37 46 7.448e+06 p100
+37 47 2.836e+06 p96.1 m3.9
+37 48 S %72.17
+37 49 1.611e+06 m100 p0.005
+37 50 1.568e+18 %27.83 m100
+37 51 1067 m100
+37 52 919.2 m100
+37 53 158 m100
+37 54 58.2 m100
+37 55 4.48 m100
+37 56 5.84 m100
+37 57 2.702 m100
+37 58 0.3777 m100
+37 59 0.2015 m100
+37 60 0.1691 m100
+37 61 0.115 m100 n0.054
+37 62 0.054 m100
+37 63 0.0513 m100 n0.15
+37 64 0.0318 m100
+37 65 0.037 m100
+37 66 0.026 m100
+37 67 ?
+38 35 0.0253 p100
+38 36 0.0276 p100
+38 37 0.0852 p100
+38 38 7.89 p100
+38 39 9 p100
+38 40 156.1 p100
+38 41 135 p100
+38 42 6378 p100
+38 43 1338 p100
+38 44 2.19e+06 p100
+38 45 1.167e+05 p100
+38 46 S %0.56
+38 47 5.603e+06 p100
+38 48 S %9.86
+38 49 S %7
+38 50 S %82.58
+38 51 4.369e+06 m100
+38 52 9.123e+08 m100
+38 53 3.474e+04 m100
+38 54 9400 m100
+38 55 445.8 m100
+38 56 75.3 m100
+38 57 23.9 m100
+38 58 1.059 m100
+38 59 0.432 m100
+38 60 0.653 m100
+38 61 0.2692 m100
+38 62 0.2021 m100
+38 63 0.1137 m100
+38 64 0.069 m100
+38 65 0.053 m100
+38 66 0.0506 m100
+38 67 0.039 m100
+38 68 0.021 m100
+38 69 ?
+39 36 ?
+39 37 0.028
+39 38 0.063 p100
+39 39 0.054 p100
+39 40 14.8 p100
+39 41 30.1 p100
+39 42 70.4 p100
+39 43 8.3 p100
+39 44 424.8 p100
+39 45 2370 p100
+39 46 9648 p100
+39 47 5.306e+04 p100
+39 48 2.873e+05 p100
+39 49 9.213e+06 p100
+39 50 S %100
+39 51 2.306e+05 m100
+39 52 5.055e+06 m100
+39 53 1.274e+04 m100
+39 54 3.665e+04 m100
+39 55 1122 m100
+39 56 618 m100
+39 57 5.34 m100
+39 58 3.75 m100
+39 59 0.548 m100
+39 60 1.484 m100
+39 61 0.94 m100
+39 62 0.426 m100
+39 63 0.36 m100
+39 64 0.239 m100
+39 65 0.197 m100
+39 66 0.095 m100
+39 67 0.075 m100
+39 68 0.0335 m100
+39 69 0.03 m100
+39 70 0.025 m100
+40 37 ?
+40 38 ?
+40 39 0.056 p100
+40 40 4.6 p100
+40 41 5.5 p100
+40 42 32 p100
+40 43 42 p100
+40 44 1548 p100
+40 45 471.6 p100
+40 46 5.94e+04 p100
+40 47 6048 p100
+40 48 7.206e+06 p100
+40 49 2.821e+05 p100
+40 50 S %51.45
+40 51 S %11.22
+40 52 S %17.15
+40 53 5.081e+13 m100
+40 54 S %17.38
+40 55 5.532e+06 m100
+40 56 7.384e+26 %2.8 M100
+40 57 6.03e+04 m100
+40 58 30.7 m100
+40 59 2.1 m100
+40 60 7.1 m100
+40 61 2.29 m100
+40 62 2.01 m100
+40 63 1.38 m100
+40 64 0.92 m100
+40 65 0.67 m100
+40 66 0.179 m100
+40 67 0.1457 m100
+40 68 0.0785 m100
+40 69 0.056 m100
+40 70 0.0375 m100
+40 71 0.024 m100
+40 72 0.043 m100
+40 73 ?
+41 38 ?
+41 39 ?
+41 40 ?
+41 41 0.051 p100
+41 42 3.9 p100
+41 43 9.8 p100
+41 44 20.5 p100
+41 45 88 p100
+41 46 222 p100
+41 47 870 p100
+41 48 7308 p100
+41 49 5.256e+04 p100
+41 50 2.146e+10 p100
+41 51 1.095e+15 p100
+41 52 S %100
+41 53 6.438e+11 m100
+41 54 3.023e+06 m100
+41 55 8.406e+04 m100
+41 56 4326 m100
+41 57 2.86 m100
+41 58 15 m100
+41 59 1.5 m100
+41 60 7.1 m100
+41 61 4.3 m100
+41 62 1.34 m100
+41 63 0.98 m100
+41 64 2.91 m100
+41 65 0.9 m100
+41 66 0.286 m100
+41 67 0.201 m100
+41 68 0.1069 m100
+41 69 0.075 m100
+41 70 0.054 m100
+41 71 0.038 m100
+41 72 0.032 m100
+41 73 0.017 m100
+41 74 0.023 m100
+41 75 ?
+42 39 ?
+42 40 ?
+42 41 0.023 p100
+42 42 2.3 p100
+42 43 3.2 p100
+42 44 19.1 p100
+42 45 14.1 p100
+42 46 480 p100
+42 47 126.6 p100
+42 48 2.002e+04 p100
+42 49 929.4 p100
+42 50 S %14.649
+42 51 1.262e+11 p100
+42 52 S %9.187
+42 53 S %15.873
+42 54 S %16.673
+42 55 S %9.582
+42 56 S %24.292
+42 57 2.374e+05 m100
+42 58 2.231e+26 %9.744 M100
+42 59 876.6 m100
+42 60 678 m100
+42 61 67.5 m100
+42 62 60 m100
+42 63 36.3 m100
+42 64 8.73 m100
+42 65 3.5 m100
+42 66 1.105 m100
+42 67 0.7 m100
+42 68 0.292 m100
+42 69 0.1936 m100
+42 70 0.125 m100
+42 71 0.08 m100
+42 72 0.058 m100
+42 73 0.0455 m100
+42 74 0.032 m100
+42 75 0.022 m100
+42 76 0.021 m100
+42 77 ?
+43 40 ?
+43 41 ?
+43 42 ?
+43 43 0.055 p100
+43 44 2.14 p100
+43 45 6.4 p100
+43 46 12.8 p100
+43 47 49.2 p100
+43 48 188.4 p100
+43 49 255 p100
+43 50 9900 p100
+43 51 1.758e+04 p100
+43 52 6.933e+04 p100
+43 53 3.698e+05 p100
+43 54 1.329e+14 p100
+43 55 1.325e+14 m100 p0
+43 56 6.662e+12 m100
+43 57 15.46 m100 p0.002
+43 58 853.2 m100
+43 59 5.28 m100
+43 60 54.2 m100
+43 61 1098 m100
+43 62 458.4 m100
+43 63 35.6 m100
+43 64 21.2 m100
+43 65 5.17 m100
+43 66 0.905 m100
+43 67 0.9 m100
+43 68 0.35 m100
+43 69 0.323 m100
+43 70 0.152 m100
+43 71 0.121 m100
+43 72 0.078 m100
+43 73 0.057 m100
+43 74 0.0445 m100
+43 75 0.03 m100
+43 76 0.022 m100
+43 77 0.021 m100
+43 78 0.022 m100
+43 79 ?
+44 41 ?
+44 42 ?
+44 43 ?
+44 44 1.5 p100
+44 45 1.32 p100
+44 46 11.7 p100
+44 47 8 p100
+44 48 219 p100
+44 49 59.7 p100
+44 50 3108 p100
+44 51 5785 p100
+44 52 S %5.54
+44 53 2.451e+05 p100
+44 54 S %1.87
+44 55 S %12.76
+44 56 S %12.6
+44 57 S %17.06
+44 58 S %31.55
+44 59 3.391e+06 m100
+44 60 S %18.62
+44 61 1.598e+04 m100
+44 62 3.212e+07 m100
+44 63 225 m100
+44 64 273 m100
+44 65 34.4 m100
+44 66 12.04 m100
+44 67 2.12 m100
+44 68 1.75 m100
+44 69 0.8 m100
+44 70 0.54 m100
+44 71 0.318 m100
+44 72 0.204 m100
+44 73 0.151 m100
+44 74 0.099 m100
+44 75 0.0695 m100
+44 76 0.045 m100
+44 77 0.029 m100
+44 78 0.025 m100
+44 79 0.019 m100
+44 80 0.015 m100
+44 81 ?
+45 43 ?
+45 44 ?
+45 45 0.029 p100
+45 46 1.47 p100
+45 47 5.61 p100
+45 48 13.9 p100
+45 49 70.6 p100
+45 50 301.2 p100
+45 51 594 p100
+45 52 1842 p100
+45 53 523.2 p100
+45 54 1.391e+06 p100
+45 55 7.488e+04 p100
+45 56 1.284e+08 p100
+45 57 1.788e+07 p78 m22
+45 58 S %100
+45 59 42.3 m99.55 p0.45
+45 60 1.272e+05 m100
+45 61 30.07 m100
+45 62 1302 m100
+45 63 16.8 m100
+45 64 80.8 m100
+45 65 3.35 m100
+45 66 11 m100
+45 67 3.4 m100
+45 68 2.8 m100
+45 69 1.85 m100
+45 70 1.03 m100
+45 71 0.685 m100
+45 72 0.421 m100
+45 73 0.282 m100
+45 74 0.19 m100
+45 75 0.1296 m100
+45 76 0.074 m100
+45 77 0.051 m100
+45 78 0.042 m100
+45 79 0.03 m100
+45 80 0.0265 m100
+45 81 0.019 m100
+45 82 0.028 m100
+45 83 ?
+46 44 ?
+46 45 0.032 p100
+46 46 1.06 p100
+46 47 1.17 p100
+46 48 9.1 p100
+46 49 7.4 p100
+46 50 122 p100
+46 51 186 p100
+46 52 1062 p100
+46 53 1284 p100
+46 54 3.136e+05 p100
+46 55 3.049e+04 p100
+46 56 S %1.02
+46 57 1.468e+06 p100
+46 58 S %11.14
+46 59 S %22.33
+46 60 S %27.33
+46 61 2.051e+14 m100
+46 62 S %26.46
+46 63 4.892e+04 m100
+46 64 S %11.72
+46 65 1414 m100
+46 66 7.574e+04 m100
+46 67 93 m100
+46 68 145.2 m100
+46 69 25 m100
+46 70 11.8 m100
+46 71 4.3 m100
+46 72 1.9 m100
+46 73 0.92 m100
+46 74 0.492 m100
+46 75 0.29 m100
+46 76 0.193 m100
+46 77 0.108 m100
+46 78 0.088 m100
+46 79 0.06 m100
+46 80 0.0486 m100
+46 81 0.038 m100
+46 82 0.035 m100
+46 83 0.031 m100
+46 84 ?
+46 85 ?
+47 45 ?
+47 46 2.28e-07 q
+47 47 0.027 p100
+47 48 1.78 p100
+47 49 4.45 p100
+47 50 25.5 p100
+47 51 47.5 p100
+47 52 124.2 p100
+47 53 120.6 p100
+47 54 666 p100
+47 55 774 p100
+47 56 3942 p100
+47 57 4152 p100
+47 58 3.567e+06 p100
+47 59 1438 p100
+47 60 S %51.839
+47 61 142.9 m97.15 p2.85
+47 62 S %48.161
+47 63 24.56 m100 p0.3
+47 64 6.422e+05 m100
+47 65 1.127e+04 m100
+47 66 1.933e+04 m100
+47 67 4.6 m100
+47 68 1200 m100
+47 69 229.8 m100
+47 70 73.6 m100
+47 71 3.76 m100
+47 72 6 m100
+47 73 1.52 m100
+47 74 0.777 m100
+47 75 0.529 m100
+47 76 0.294 m100
+47 77 0.1779 m100
+47 78 0.16 m100
+47 79 0.052 m100
+47 80 0.089 m100
+47 81 0.06 m100
+47 82 0.0499 m100
+47 83 0.0406 m100
+47 84 0.035 m100 nt
+47 85 0.03 m100
+47 86 ?
+48 46 ?
+48 47 0.032 p100
+48 48 1.003 p100
+48 49 1.16 p100
+48 50 9.29 p100
+48 51 17 p100
+48 52 49.1 p100
+48 53 81.6 p100
+48 54 330 p100
+48 55 438 p100
+48 56 3462 p100
+48 57 3330 p100
+48 58 S %1.245
+48 59 2.34e+04 p100
+48 60 S %0.888
+48 61 3.986e+07 p100
+48 62 S %12.47
+48 63 S %12.795
+48 64 S %24.109
+48 65 2.537e+23 %12.227 m100
+48 66 S %28.754
+48 67 1.925e+05 m100
+48 68 8.489e+26 %7.512 M100
+48 69 9011 m100
+48 70 3018 m100
+48 71 161.4 m100
+48 72 50.8 m100
+48 73 13.5 m100
+48 74 5.24 m100
+48 75 2.1 m100
+48 76 1.25 m100
+48 77 0.68 m100
+48 78 0.512 m100
+48 79 0.48 m100
+48 80 0.246 m100
+48 81 0.147 m100
+48 82 0.1268 m100
+48 83 0.098 m100
+48 84 0.084 m100
+48 85 0.061 m100
+48 86 0.065 m100
+48 87 ?
+49 47 ?
+49 48 0.036 p100
+49 49 0.03 p100
+49 50 3.11 p100
+49 51 5.62 p100
+49 52 15.1 p100
+49 53 23.3 p100
+49 54 60 p100
+49 55 108 p100
+49 56 304.2 p100
+49 57 372 p100
+49 58 1944 p100
+49 59 3480 p100
+49 60 1.497e+04 p100
+49 61 1.771e+04 p100
+49 62 2.423e+05 p100
+49 63 892.8 p62 m38
+49 64 S %4.281
+49 65 71.9 m99.5 p0.5
+49 66 1.392e+22 %95.719 m100
+49 67 14.1 m100 p0.024
+49 68 2592 m100
+49 69 5 m100
+49 70 144 m100
+49 71 3.08 m100
+49 72 23.1 m100
+49 73 1.5 m100
+49 74 6.17 m100
+49 75 3.12 m100
+49 76 2.36 m100
+49 77 1.53 m100
+49 78 1.086 m100
+49 79 0.816 m100
+49 80 0.57 m100
+49 81 0.273 m100
+49 82 0.2615 m100
+49 83 0.2022 m100
+49 84 0.163 m100
+49 85 0.136 m100 nt
+49 86 0.103 m100
+49 87 0.086 m100
+49 88 0.07 m100
+50 49 0.024 p100
+50 50 1.18 p100
+50 51 2.22 p100
+50 52 3.8 p100
+50 53 7 p100
+50 54 20.8 p100
+50 55 32.7 p100
+50 56 115.2 p100
+50 57 174 p100
+50 58 618 p100
+50 59 1086 p100
+50 60 1.495e+04 p100
+50 61 2118 p100
+50 62 S %0.97
+50 63 9.943e+06 p100
+50 64 S %0.66
+50 65 S %0.34
+50 66 S %14.54
+50 67 S %7.68
+50 68 S %24.22
+50 69 S %8.59
+50 70 S %32.58
+50 71 9.731e+04 m100
+50 72 S %4.63
+50 73 1.116e+07 m100
+50 74 S %5.79
+50 75 8.324e+05 m100
+50 76 7.258e+12 m100
+50 77 7560 m100
+50 78 3544 m100
+50 79 133.8 m100
+50 80 223.2 m100
+50 81 56 m100
+50 82 39.7 m100
+50 83 1.37 m100
+50 84 0.93 m100
+50 85 0.515 m100
+50 86 0.355 m100
+50 87 0.249 m100
+50 88 0.148 m100
+50 89 0.12 m100
+50 90 ?
+51 51 ?
+51 52 ?
+51 53 0.47 p q7
+51 54 1.12 p100 q0.1
+51 55 0.6 p100
+51 56 4 p100
+51 57 7.4 p100
+51 58 17.2 p100
+51 59 23.6 p100
+51 60 75 p100
+51 61 53.5 p100
+51 62 400.2 p100
+51 63 209.4 p100
+51 64 1926 p100
+51 65 948 p100
+51 66 1.069e+04 p100
+51 67 216 p100
+51 68 1.375e+05 p100
+51 69 953.4 p100
+51 70 S %57.21
+51 71 2.353e+05 m97.59 p2.41
+51 72 S %42.79
+51 73 5.201e+06 m100
+51 74 8.702e+07 m100
+51 75 1.067e+06 m100
+51 76 3.326e+05 m100
+51 77 3.258e+04 m100
+51 78 1.572e+04 m100
+51 79 2370 m100
+51 80 1382 m100
+51 81 167.4 m100
+51 82 140.4 m100
+51 83 0.674 m100
+51 84 1.668 m100
+51 85 0.923 m100 n0.14
+51 86 0.497 m100
+51 87 0.333 m100
+51 88 0.182 m100
+51 89 0.17 m100 nt
+51 90 0.103 m100
+51 91 0.08 m100
+52 52 ? a100
+52 53 6.33e-07 a100
+52 54 7.8e-05 a100
+52 55 0.00322 a70
+52 56 2.1 p51 a49
+52 57 4.4 p96.1 a3.9
+52 58 18.6 p100
+52 59 26.2 p100
+52 60 120 p100
+52 61 102 p100
+52 62 912 p100
+52 63 348 p100
+52 64 8964 p100
+52 65 3720 p100
+52 66 5.184e+05 p100
+52 67 5.778e+04 p100
+52 68 S %0.09
+52 69 1.668e+06 p100
+52 70 S %2.55
+52 71 S %0.89
+52 72 S %4.74
+52 73 S %7.07
+52 74 S %18.84
+52 75 3.366e+04 m100
+52 76 7.1e+31 %31.74 M100
+52 77 4176 m100
+52 78 2.496e+28 %34.08 M100
+52 79 1500 m100
+52 80 2.768e+05 m100
+52 81 750 m100
+52 82 2508 m100
+52 83 19 m100
+52 84 17.63 m100
+52 85 2.49 m100
+52 86 1.46 m100
+52 87 0.724 m100
+52 88 0.351 m100
+52 89 0.193 m100
+52 90 0.147 m100
+52 91 0.12 m100
+52 92 0.093 m100
+52 93 ?
+53 53 ?
+53 54 ?
+53 55 0.0264 a99.5 q0.5
+53 56 9.28e-05 q99.986 a0.014
+53 57 0.664 p83 a17
+53 58 2.5 p100 a0.088
+53 59 3.34 p100 a0.001
+53 60 6.6 p100 at
+53 61 2.01 p100 at
+53 62 78 p100
+53 63 2.91 p100
+53 64 133.2 p100
+53 65 822 p100
+53 66 1146 p100
+53 67 4900 p100
+53 68 7632 p100
+53 69 217.8 p100
+53 70 4.76e+04 p100
+53 71 3.608e+05 p100
+53 72 5.131e+06 p100
+53 73 1.117e+06 p52.7 m47.3
+53 74 S %100
+53 75 1499 m93.1 p6.9
+53 76 5.093e+14 m100
+53 77 4.45e+04 m100
+53 78 6.934e+05 m100
+53 79 8262 m100
+53 80 7.499e+04 m100
+53 81 3150 m100
+53 82 2.369e+04 m100
+53 83 83.4 m100
+53 84 24.13 m100
+53 85 6.26 m100
+53 86 2.28 m100
+53 87 0.588 m100
+53 88 0.42 m100
+53 89 0.235 m100
+53 90 0.182 m100
+53 91 0.094 m100
+53 92 0.0897 m100
+53 93 0.094 m100
+53 94 ?
+54 54 7.2e-05 a100
+54 55 0.013 a100
+54 56 0.093 a64 p36
+54 57 0.74 p89.6 a10.4
+54 58 2.7 p98.8 a1.2
+54 59 2.74 p100 a
+54 60 10 p100
+54 61 18 p100
+54 62 59 p100
+54 63 61 p100
+54 64 228 p100
+54 65 348 p100
+54 66 2760 p100
+54 67 2406 p100
+54 68 7.236e+04 p100
+54 69 7488 p100
+54 70 S %0.095
+54 71 6.073e+04 p100
+54 72 S %0.089
+54 73 3.14e+06 p100
+54 74 S %1.91
+54 75 S %26.401
+54 76 S %4.071
+54 77 S %21.232
+54 78 S %26.909
+54 79 4.534e+05 m100
+54 80 S %10.436
+54 81 3.29e+04 m100
+54 82 6.879e+28 %8.857 M100
+54 83 229.1 m100
+54 84 848.4 m100
+54 85 39.68 m100
+54 86 13.6 m100
+54 87 1.73 m100
+54 88 1.23 m100
+54 89 0.511 m100
+54 90 0.388 m100
+54 91 0.188 m100
+54 92 0.146 m100
+54 93 0.088 m100
+54 94 0.085 m100
+54 95 ?
+54 96 ?
+55 56 ?
+55 57 0.00049 q100 a0.26
+55 58 1.694e-05 q100
+55 59 0.57 p100 a0.018
+55 60 1.4 p100
+55 61 0.7 p100
+55 62 8.4 p100
+55 63 14 p100
+55 64 43 p100
+55 65 60.4 p100
+55 66 155 p100
+55 67 21.18 p100
+55 68 352.8 p100
+55 69 30.9 p100
+55 70 2661 p100
+55 71 98.4 p100
+55 72 2.25e+04 p100
+55 73 218.4 p100
+55 74 1.154e+05 p100
+55 75 1753 p98.4 m1.6
+55 76 8.371e+05 p100
+55 77 5.599e+05 p98.13 m1.87
+55 78 S %100
+55 79 6.517e+07 m100 p0
+55 80 4.197e+13 m100
+55 81 1.124e+06 m100
+55 82 9.48e+08 m100
+55 83 2010 m100
+55 84 556.2 m100
+55 85 63.7 m100
+55 86 24.84 m100
+55 87 1.687 m100
+55 88 1.802 m100
+55 89 0.994 m100
+55 90 0.582 m100
+55 91 0.3216 m100
+55 92 0.2305 m100
+55 93 0.1518 m100
+55 94 0.1123 m100
+55 95 0.081 m100
+55 96 0.059 m100
+55 97 ?
+56 57 ?
+56 58 0.46 p100 at c0.003
+56 59 0.45 p100
+56 60 1.3 p100
+56 61 1.75 p100
+56 62 5.2 p100
+56 63 5.4 p100
+56 64 24 p100
+56 65 29.7 p100
+56 66 117 p100
+56 67 162 p100
+56 68 660 p100
+56 69 198 p100
+56 70 6000 p100
+56 71 762 p100
+56 72 2.1e+05 p100
+56 73 8028 p100
+56 74 S %0.11
+56 75 9.953e+05 p100
+56 76 S %0.1
+56 77 3.325e+08 p100
+56 78 S %2.42
+56 79 S %6.59
+56 80 S %7.85
+56 81 S %11.23
+56 82 S %71.7
+56 83 4976 m100
+56 84 1.102e+06 m100
+56 85 1096 m100
+56 86 636 m100
+56 87 14.5 m100
+56 88 11.73 m100
+56 89 4.31 m100
+56 90 2.15 m100
+56 91 0.893 m100
+56 92 0.62 m100
+56 93 0.349 m100
+56 94 0.258 m100
+56 95 0.167 m100
+56 96 0.139 m100
+56 97 0.113 m100
+56 98 0.053 m100
+57 59 ?
+57 60 0.0217 q100
+57 61 ?
+57 62 ?
+57 63 2.8 p100
+57 64 5.3 p100
+57 65 8.6 p100
+57 66 17 p100
+57 67 29.21 p100
+57 68 64.8 p100
+57 69 54 p100
+57 70 306 p100
+57 71 310.8 p100
+57 72 696 p100
+57 73 522 p100
+57 74 3540 p100
+57 75 1.652e+04 p100
+57 76 1.408e+04 p100
+57 77 387 p100
+57 78 6.808e+04 p100
+57 79 592.2 p100
+57 80 1.893e+12 p100
+57 81 3.25e+18 %0.08881 p65.5 m34.5
+57 82 S %99.9112
+57 83 1.45e+05 m100
+57 84 1.411e+04 m100
+57 85 5466 m100
+57 86 852 m100
+57 87 44 m100
+57 88 24.8 m100
+57 89 9.9 m100
+57 90 4.026 m100
+57 91 1.414 m100
+57 92 1.071 m100
+57 93 0.504 m100
+57 94 0.465 m100
+57 95 0.287 m100
+57 96 0.245 m100
+57 97 0.161 m100
+57 98 0.101 m100
+57 99 0.084 m100
+57 100 ?
+58 61 ?
+58 62 ?
+58 63 1.1 p100
+58 64 ?
+58 65 3.8 p100
+58 66 9.1 p100
+58 67 9.7 p100
+58 68 51 p100
+58 69 34 p100
+58 70 235.8 p100
+58 71 210 p100
+58 72 1374 p100
+58 73 618 p100
+58 74 1.264e+04 p100
+58 75 5820 p100
+58 76 2.73e+05 p100
+58 77 6.372e+04 p100
+58 78 S %0.186
+58 79 3.24e+04 p100
+58 80 S %0.251
+58 81 1.189e+07 p100
+58 82 S %88.449
+58 83 2.808e+06 m100
+58 84 S %11.114
+58 85 1.189e+05 m100
+58 86 2.461e+07 m100
+58 87 180.6 m100
+58 88 809.4 m100
+58 89 56.4 m100
+58 90 56.8 m100
+58 91 4.94 m100
+58 92 6.05 m100
+58 93 1.76 m100
+58 94 1.42 m100
+58 95 0.865 m100
+58 96 0.722 m100
+58 97 0.313 m100
+58 98 0.233 m100
+58 99 0.175 m100
+58 100 0.099 m100
+58 101 ?
+59 62 0.012 q100
+59 63 ?
+59 64 ?
+59 65 1.2 p100
+59 66 3.3 p100
+59 67 3.12 p100
+59 68 4.2 p100
+59 69 2.85 p100
+59 70 30 p100
+59 71 40 p100
+59 72 90 p100
+59 73 89.4 p100
+59 74 390 p100
+59 75 1020 p100
+59 76 1440 p100
+59 77 786 p100
+59 78 4608 p100
+59 79 87 p100
+59 80 1.588e+04 p100
+59 81 203.4 p100
+59 82 S %100
+59 83 6.883e+04 m100 p0.016
+59 84 1.172e+06 m100
+59 85 1037 m100
+59 86 2.154e+04 m100
+59 87 1445 m100
+59 88 803.4 m100
+59 89 137.4 m100
+59 90 135.6 m100
+59 91 6.19 m100
+59 92 18.9 m100
+59 93 3.57 m100
+59 94 4.28 m100
+59 95 2.3 m100
+59 96 1.47 m100
+59 97 0.444 m100
+59 98 0.307 m100
+59 99 0.181 m100
+59 100 0.134 m100
+59 101 0.17 m100
+59 102 ?
+60 64 ?
+60 65 0.65 p100
+60 66 ?
+60 67 1.8 p100
+60 68 ?
+60 69 6.8 p100
+60 70 21 p100
+60 71 25.4 p100
+60 72 93.6 p100
+60 73 70 p100
+60 74 510 p100
+60 75 744 p100
+60 76 3039 p100
+60 77 2310 p100
+60 78 1.814e+04 p100
+60 79 1782 p100
+60 80 2.912e+05 p100
+60 81 8964 p100
+60 82 S %27.153
+60 83 S %12.173
+60 84 7.227e+22 %23.798 a100
+60 85 S %8.293
+60 86 S %17.189
+60 87 9.487e+05 m100
+60 88 S %5.756
+60 89 6221 m100
+60 90 2.935e+26 %5.638 M100
+60 91 746.4 m100
+60 92 684 m100
+60 93 31.6 m100
+60 94 25.9 m100
+60 95 8.9 m100
+60 96 5.06 m100
+60 97 1.15 m100
+60 98 0.81 m100
+60 99 0.5 m100
+60 100 0.439 m100
+60 101 0.215 m100
+60 102 0.31 m100
+60 103 ?
+61 65 ?
+61 66 ?
+61 67 1 p100 q0
+61 68 2.4 p100
+61 69 2.6 p100
+61 70 6.3 p100
+61 71 6.2 p100
+61 72 13.5 p100
+61 73 22 p100
+61 74 49 p100
+61 75 107 p100
+61 76 ?
+61 77 194.4 p100
+61 78 249 p100
+61 79 9.2 p100
+61 80 1254 p100
+61 81 40.5 p100
+61 82 2.29e+07 p100
+61 83 3.136e+07 p100
+61 84 5.586e+08 p100 at
+61 85 1.745e+08 p66 m34
+61 86 8.279e+07 m100
+61 87 4.638e+05 m100
+61 88 1.911e+05 m100
+61 89 9713 m100
+61 90 1.022e+05 m100
+61 91 247.2 m100
+61 92 315 m100
+61 93 160.8 m100
+61 94 41.5 m100
+61 95 27.4 m100
+61 96 10.56 m100
+61 97 4.8 m100
+61 98 1.49 m100
+61 99 0.725 m100
+61 100 1.05 m100
+61 101 0.63 m100
+61 102 0.255 m100
+61 103 ?
+61 104 ?
+62 66 ?
+62 67 0.55 p100
+62 68 ?
+62 69 1.2 p100
+62 70 4 p100
+62 71 2.89 p100
+62 72 9.5 p100
+62 73 10.3 p100
+62 74 47 p100
+62 75 45 p100
+62 76 186 p100
+62 77 154.2 p100
+62 78 889.2 p100
+62 79 612 p100
+62 80 4349 p100
+62 81 525 p100
+62 82 S %3.08
+62 83 2.938e+07 p100
+62 84 2.146e+15 a100
+62 85 3.364e+18 %15 a100
+62 86 1.988e+23 %11.25 a100
+62 87 S %13.82
+62 88 S %7.37
+62 89 2.985e+09 m100
+62 90 S %26.74
+62 91 1.666e+05 m100
+62 92 S %22.74
+62 93 1331 m100
+62 94 3.384e+04 m100
+62 95 481.8 m100
+62 96 318 m100
+62 97 11.37 m100
+62 98 9.6 m100
+62 99 4.8 m100
+62 100 2.7 m100
+62 101 1.3 m100
+62 102 1.43 m100
+62 103 0.98 m100
+62 104 0.8 m100
+62 105 ?
+62 106 ?
+63 67 0.001 q100
+63 68 0.0178 q89
+63 69 ? q0
+63 70 ?
+63 71 0.5 p100
+63 72 1.5 p100
+63 73 3.3 p100
+63 74 8.4 p100
+63 75 ?
+63 76 17.9 p100
+63 77 1.51 p100
+63 78 40.7 p100
+63 79 2.36 p100
+63 80 155.4 p100
+63 81 10.2 p100
+63 82 5.124e+05 p100
+63 83 3.983e+05 p100
+63 84 2.082e+06 p100 a0.002
+63 85 4.709e+06 p100 at
+63 86 8.044e+06 p100
+63 87 1.164e+09 p100
+63 88 1.452e+26 %47.81 a100
+63 89 4.266e+08 p72.08 m27.92
+63 90 S %52.19
+63 91 2.711e+08 m99.982 p0.018
+63 92 1.496e+08 m100
+63 93 1.312e+06 m100
+63 94 5.465e+04 m100
+63 95 2754 m100
+63 96 1086 m100
+63 97 42.6 m100
+63 98 26.2 m100
+63 99 ? m100
+63 100 7.7 m100
+63 101 4.16 m100
+63 102 2.53 m100
+63 103 1.24 m100
+63 104 1.33 m100
+63 105 0.2 m100
+63 106 ?
+63 107 ?
+64 69 ?
+64 70 ?
+64 71 1.1 p100
+64 72 ?
+64 73 2.2 p100
+64 74 4.7 p100
+64 75 5.7 p100
+64 76 15.8 p100
+64 77 14 p100
+64 78 70.2 p100
+64 79 39 p100
+64 80 268.2 p100
+64 81 1380 p100
+64 82 4.171e+06 p100
+64 83 1.37e+05 p100
+64 84 2.25e+09 a100
+64 85 8.018e+05 p100 at
+64 86 5.649e+13 a100
+64 87 1.07e+07 p100 at
+64 88 3.408e+21 %0.2 a100
+64 89 2.079e+07 p100
+64 90 S %2.18
+64 91 S %14.8
+64 92 S %20.47
+64 93 S %15.65
+64 94 S %24.84
+64 95 6.652e+04 m100
+64 96 S %21.86
+64 97 218.8 m100
+64 98 504 m100
+64 99 68 m100
+64 100 45 m100
+64 101 11.6 m100
+64 102 5.1 m100
+64 103 4.2 m100
+64 104 3.03 m100
+64 105 0.75 m100
+64 106 0.42 m100
+64 107 ?
+64 108 ?
+65 70 0.00101 q100
+65 71 ?
+65 72 ?
+65 73 ? q0
+65 74 1.6 p100
+65 75 2.29 p100
+65 76 3.5 p100
+65 77 0.597 p100
+65 78 12 p100
+65 79 ? p100
+65 80 30.9 p100
+65 81 8 p100
+65 82 5904 p100
+65 83 3600 p100
+65 84 1.482e+04 p83.3 a16.7
+65 85 1.253e+04 p100
+65 86 6.339e+04 p99.99 a0.009
+65 87 6.3e+04 p100
+65 88 2.022e+05 p100
+65 89 3.598e+04 p100
+65 90 4.596e+05 p100
+65 91 4.622e+05 p100
+65 92 2.241e+09 p100
+65 93 5.68e+09 p83.4 m16.6
+65 94 S %100
+65 95 6.247e+06 m100
+65 96 6.003e+05 m100
+65 97 456 m100
+65 98 1170 m100
+65 99 180 m100
+65 100 126.6 m100
+65 101 27.1 m100
+65 102 18.9 m100
+65 103 9.4 m100
+65 104 5.13 m100
+65 105 0.96 m100
+65 106 1.23 m100
+65 107 0.76 m100
+65 108 ?
+65 109 ?
+66 72 ?
+66 73 0.6 p100
+66 74 ?
+66 75 0.9 p100
+66 76 2.3 p100
+66 77 5.6 p100
+66 78 9.1 p100
+66 79 9.5 p100
+66 80 33.2 p100
+66 81 67 p100
+66 82 198 p100
+66 83 252 p100
+66 84 430.2 p66.4 a33.6
+66 85 1074 p94.4 a5.6
+66 86 8568 p99.9 a0.1
+66 87 2.304e+04 p99.991 a0.009
+66 88 9.467e+13 a100
+66 89 3.564e+04 p100
+66 90 S %0.056
+66 91 2.93e+04 p100
+66 92 S %0.095
+66 93 1.248e+07 p100
+66 94 S %2.329
+66 95 S %18.889
+66 96 S %25.475
+66 97 S %24.896
+66 98 S %28.26
+66 99 8395 m100
+66 100 2.938e+05 m100
+66 101 372 m100
+66 102 522 m100
+66 103 39 m100
+66 104 54.9 m100
+66 105 4.07 m100
+66 106 3.4 m100
+66 107 1.43 m100
+66 108 ?
+66 109 ?
+66 110 ?
+67 73 0.006 q
+67 74 0.0041 q100
+67 75 0.4 p100 q0
+67 76 ?
+67 77 0.7 p100
+67 78 2.4 p100
+67 79 3.32 p100
+67 80 5.8 p100
+67 81 2.2 p100
+67 82 21.1 p100
+67 83 76.8 p100
+67 84 35.2 p88 at
+67 85 161.8 p88 a12
+67 86 120.6 p99.949 a0.051
+67 87 705.6 p99.981 a0.019
+67 88 2880 p100
+67 89 3360 p100
+67 90 756 p100
+67 91 678 p100
+67 92 1983 p100
+67 93 1536 p100
+67 94 8928 p100
+67 95 900 p100
+67 96 1.442e+11 p100
+67 97 1728 p61
+67 98 S %100
+67 99 9.652e+04 m100
+67 100 1.116e+04 m100
+67 101 179.4 m100
+67 102 283.2 m100
+67 103 165.6 m100
+67 104 53 m100
+67 105 25 m100
+67 106 7.1 m100
+67 107 3.7 m100
+67 108 1.88 m100
+67 109 ?
+67 110 ? m100
+67 111 ?
+68 74 ?
+68 75 ?
+68 76 ?
+68 77 0.9 p100
+68 78 1.7 p100
+68 79 3.2 p100
+68 80 4.6 p100
+68 81 4 p100
+68 82 18.5 p100
+68 83 23.5 p100
+68 84 10.3 a90 p10
+68 85 37.1 a53 p47
+68 86 223.8 p100 a0.47
+68 87 318 p99.978 a0.022
+68 88 1170 p100 at
+68 89 1119 p100
+68 90 8244 p100
+68 91 2160 p100
+68 92 1.029e+05 p100
+68 93 1.156e+04 p100
+68 94 S %0.139
+68 95 4500 p100
+68 96 S %1.601
+68 97 3.73e+04 p100
+68 98 S %33.503
+68 99 S %22.869
+68 100 S %26.978
+68 101 8.115e+05 m100
+68 102 S %14.91
+68 103 2.706e+04 m100
+68 104 1.775e+05 m100
+68 105 86.04 m100
+68 106 192 m100
+68 107 72 m100
+68 108 ?
+68 109 ?
+68 110 ?
+68 111 ?
+68 112 ?
+69 75 2.3e-06 q
+69 76 3.17e-06 q100
+69 77 0.155 q100
+69 78 0.58 p85 q15
+69 79 0.7 p100
+69 80 0.9 p100
+69 81 ? p100
+69 82 4.17 p100
+69 83 8 p100
+69 84 1.48 a91 p9
+69 85 8.1 a54 p46
+69 86 21.6 p99.17 a0.83
+69 87 83.8 p100 a0.064
+69 88 217.8 p100 at
+69 89 238.8 p100
+69 90 547.8 p100
+69 91 564 p100
+69 92 1812 p100
+69 93 1302 p100
+69 94 6516 p100
+69 95 120 p100
+69 96 1.082e+05 p100
+69 97 2.772e+04 p100
+69 98 7.992e+05 p100
+69 99 8.044e+06 p100 m0.01
+69 100 S %100
+69 101 1.111e+07 m99.869 p0.131
+69 102 6.059e+07 m100
+69 103 2.29e+05 m100
+69 104 2.966e+04 m100
+69 105 324 m100
+69 106 912 m100
+69 107 111 m100
+69 108 95 m100
+69 109 ?
+69 110 ?
+69 111 ?
+69 112 ?
+69 113 ?
+70 78 ?
+70 79 0.7 p100
+70 80 ?
+70 81 1.6 p100
+70 82 3.03 p100
+70 83 4.2 p
+70 84 0.409 a92.6 p7.4
+70 85 1.793 a89 p11
+70 86 26.1 p90 a10
+70 87 38.6 p100 a
+70 88 89.4 p100 a0.002
+70 89 100.2 p100
+70 90 288 p100
+70 91 252 p100
+70 92 1132 p100
+70 93 663 p100
+70 94 4548 p100
+70 95 594 p100
+70 96 2.041e+05 p100
+70 97 1050 p100
+70 98 S %0.123
+70 99 2.766e+06 p100
+70 100 S %2.982
+70 101 S %14.086
+70 102 S %21.686
+70 103 S %16.103
+70 104 S %32.025
+70 105 3.616e+05 m100
+70 106 S %12.995
+70 107 6880 m100
+70 108 4440 m100
+70 109 480 m100
+70 110 144 m100
+70 111 ?
+70 112 ?
+70 113 ?
+70 114 ?
+70 115 ?
+71 79 0.045 q100
+71 80 0.0784 q p
+71 81 0.65 p100
+71 82 0.9 a q0
+71 83 ?
+71 84 0.068 a90 p10
+71 85 0.494 a100
+71 86 7.7 a
+71 87 10.6 p99.09 a0.91
+71 88 12.1 p100 a
+71 89 36.1 p100
+71 90 77 p100
+71 91 82.2 p100
+71 92 238.2 p100
+71 93 188.4 p100
+71 94 644.4 p100
+71 95 159 p100
+71 96 3090 p100
+71 97 330 p100
+71 98 1.226e+05 p100
+71 99 1.738e+05 p100
+71 100 7.125e+05 p100
+71 101 5.789e+05 p100
+71 102 4.323e+07 p100
+71 103 1.045e+08 p100
+71 104 S %97.401
+71 105 1.168e+18 %2.599 m100 p0.45
+71 106 5.741e+05 m100
+71 107 1704 m100
+71 108 1.652e+04 m100
+71 109 342 m100
+71 110 210 m100
+71 111 120 m100
+71 112 58 m100
+71 113 20 m100
+71 114 ?
+71 115 ?
+71 116 ?
+71 117 ?
+72 81 ?
+72 82 2 p100 a0
+72 83 0.843 p100
+72 84 0.023 a100
+72 85 0.115 a94 pt
+72 86 2.85 p55.7 a44.3
+72 87 5.2 p65 a35
+72 88 13.6 p99.3 a0.7
+72 89 18.4 p99.71 a0.29
+72 90 39.4 p99.992 a0.008
+72 91 40 p100
+72 92 111 p100
+72 93 76 p100
+72 94 406.2 p100
+72 95 123 p100
+72 96 1557 p100
+72 97 194.4 p100
+72 98 5.764e+04 p100
+72 99 4.356e+04 p100
+72 100 5.901e+07 p100
+72 101 8.496e+04 p100
+72 102 6.311e+22 %0.16 a100
+72 103 6.104e+06 p100
+72 104 S %5.26
+72 105 S %18.6
+72 106 S %27.28
+72 107 S %13.62
+72 108 S %35.08
+72 109 3.662e+06 m100
+72 110 2.809e+14 m100
+72 111 3665 m100
+72 112 1.483e+04 m100
+72 113 210 m100
+72 114 156 m100
+72 115 ?
+72 116 ?
+72 117 ? m100
+72 118 ?
+73 82 0.0032 q100
+73 83 0.106 q71 p29
+73 84 0.0101 a96.6 q3.4
+73 85 0.049 a100
+73 86 1.04 p66 a34
+73 87 1.7 a
+73 88 ?
+73 89 3.57 p99.926 a0.074
+73 90 10.6 p100
+73 91 14.2 p100
+73 92 31 p100
+73 93 34.4 p100
+73 94 79.8 p100
+73 95 120 p100
+73 96 294 p100
+73 97 405.6 p100
+73 98 1398 p100
+73 99 2208 p100
+73 100 1.13e+04 p100
+73 101 4104 p100
+73 102 3.78e+04 p100
+73 103 2.912e+04 p100
+73 104 2.029e+05 p100
+73 105 8496 p100
+73 106 5.743e+07 p100
+73 107 2.935e+04 p85 m15
+73 108 S %99.988
+73 109 9.914e+06 m100
+73 110 4.406e+05 m100
+73 111 3.132e+04 m100
+73 112 2964 m100
+73 113 630 m100
+73 114 138 m100
+73 115 19.6 m100
+73 116 ? m100
+73 117 5.3 m100
+73 118 ?
+73 119 2.2 m100
+73 120 ?
+73 121 ?
+74 83 0.275 p100 a0
+74 84 0.00143 a100
+74 85 0.0082 a100
+74 86 0.09 a87
+74 87 0.409 a73 p27
+74 88 1.19 a45.2
+74 89 2.63 a14
+74 90 6.3 p96.2 a3.8
+74 91 5.1 p100
+74 92 19.2 p99.965 a0.035
+74 93 19.9 p99.96 a0.04
+74 94 50.9 p100 a0.003
+74 95 74 p100
+74 96 145.2 p100
+74 97 142.8 p100
+74 98 396 p100
+74 99 456 p100
+74 100 1992 p100
+74 101 2112 p100
+74 102 9000 p100
+74 103 7944 p100
+74 104 1.866e+06 p100
+74 105 2223 p100
+74 106 5.018e+25 %0.12 a100
+74 107 1.045e+07 p100
+74 108 S %26.5
+74 109 S %14.31
+74 110 S %30.64
+74 111 6.489e+06 m100
+74 112 S %28.43
+74 113 8.571e+04 m100
+74 114 6.028e+06 m100
+74 115 696 m100
+74 116 1800 m100
+74 117 ?
+74 118 ?
+74 119 ?
+74 120 ?
+74 121 ?
+74 122 ?
+74 123 ?
+75 84 ?
+75 85 0.000611 q89 a11
+75 86 0.00044 q100
+75 87 0.107 a94
+75 88 0.39 a32
+75 89 0.719 a
+75 90 1.6 p86 a14
+75 91 2.25 p88 a12
+75 92 3.4 a100 p
+75 93 4.4 p100 a0.005
+75 94 8.1 p a0.005
+75 95 ? p100
+75 96 15.2 p100
+75 97 55 p100
+75 98 120 p100
+75 99 144 p100
+75 100 353.4 p100
+75 101 318 p100
+75 102 840 p100
+75 103 792 p100
+75 104 1170 p100
+75 105 147.6 p100
+75 106 7.164e+04 p100
+75 107 2.311e+05 p100
+75 108 6.048e+06 p100
+75 109 3.059e+06 p100
+75 110 S %37.4
+75 111 3.213e+05 m92.53 p7.47
+75 112 1.313e+18 %62.6 m100 a0
+75 113 6.122e+04 m100
+75 114 8.748e+04 m100
+75 115 180 m100
+75 116 588 m100
+75 117 15.4 m100
+75 118 ?
+75 119 5 m100
+75 120 6 m100
+75 121 2.4
+75 122 ?
+75 123 ?
+75 124 ?
+76 85 0.00064 a100
+76 86 0.0021 a100
+76 87 0.0057 a100
+76 88 0.021 a96
+76 89 0.071 a90 p10
+76 90 0.213 a83 p17
+76 91 0.839 a51
+76 92 2.1 p57 a43
+76 93 3.46 p86.3 a13.7
+76 94 7.37 p90.5 a9.5
+76 95 8.3 a1.8
+76 96 19.2 p98.81 a1.19
+76 97 22.4 p99.6 a0.4
+76 98 44 p100 a0.024
+76 99 84 p100
+76 100 216 p100
+76 101 180 p100
+76 102 300 p100
+76 103 390 p100
+76 104 1290 p100
+76 105 6300 p100
+76 106 7.862e+04 p100
+76 107 4.68e+04 p100
+76 108 3.534e+20 %0.02
+76 109 8.031e+06 p100
+76 110 6.311e+22 %1.59 a100
+76 111 S %1.96
+76 112 S %13.24
+76 113 S %16.15
+76 114 S %26.26
+76 115 1.295e+06 m100
+76 116 S %40.78
+76 117 1.074e+05 m100
+76 118 1.893e+08 m100
+76 119 390 m100
+76 120 2094 m100
+76 121 93 m100
+76 122 125 m100
+76 123 6 m100
+76 124 7 m100
+76 125 ?
+76 126 ?
+76 127 ?
+77 86 ?
+77 87 ?
+77 88 ?
+77 89 0.0105 a93 q7
+77 90 0.0293 a43.5 q38.6
+77 91 0.23 a100
+77 92 0.353 a53
+77 93 0.91 a5.2
+77 94 3.1 a15
+77 95 4.4 p98 a2
+77 96 9 p96.5 a3.5
+77 97 7.9 p99.5 a0.5
+77 98 9 p99.15 a0.85
+77 99 8.7 p96.9 a3.1
+77 100 29.8 p100 a0.06
+77 101 12 p100
+77 102 79 p100
+77 103 90 p100
+77 104 294 p100
+77 105 900 p100
+77 106 3480 p100
+77 107 1.112e+04 p100
+77 108 5.184e+04 p100
+77 109 5.99e+04 p100
+77 110 3.78e+04 p100
+77 111 1.494e+05 p100
+77 112 1.14e+06 p100
+77 113 1.018e+06 p100
+77 114 S %37.3
+77 115 6.378e+06 m95.24 p4.76
+77 116 S %62.7
+77 117 6.966e+04 m100
+77 118 8244 m100
+77 119 52 m100
+77 120 348 m100
+77 121 8.7 m100
+77 122 7 m100
+77 123 43 m100
+77 124 21 m100
+77 125 11 m100
+77 126 ?
+77 127 ?
+77 128 ?
+78 87 0.00037 a100
+78 88 0.000294 a100
+78 89 0.000915 a100
+78 90 0.00202 a100
+78 91 0.00699 a100
+78 92 0.01393 a100
+78 93 0.0455 a86
+78 94 0.0976 a96
+78 95 0.382 a86
+78 96 0.862 a74.9
+78 97 2.43 a64
+78 98 6.33 a40
+78 99 10 p94.3 a5.7
+78 100 20.7 p92.3 a7.7
+78 101 21.2 p100 a0.24
+78 102 56 p99.48 a0.52
+78 103 52 p100 a0.074
+78 104 160.2 p0.962 a0.038
+78 105 390 p100 a0.01
+78 106 1038 p100 a0.002
+78 107 4254 p100 a0.005
+78 108 7488 p100 at
+78 109 8460 p100
+78 110 8.778e+05 p100 at
+78 111 3.913e+04 p100
+78 112 1.524e+19 %0.012 a100
+78 113 2.445e+05 p100
+78 114 S %0.782
+78 115 1.578e+09 p100
+78 116 S %32.864
+78 117 S %33.775
+78 118 S %25.211
+78 119 7.161e+04 m100
+78 120 S %7.356
+78 121 1848 m100
+78 122 4.536e+04 m100
+78 123 150 m100
+78 124 1.584e+05 m100
+78 125 22 m100
+78 126 10.3 m100
+78 127 ?
+78 128 ?
+78 129 ?
+78 130 ?
+79 89 ?
+79 90 ?
+79 91 0.00029 q89 a11
+79 92 2.23e-05 q100
+79 93 0.028 a100
+79 94 0.0255 a86
+79 95 0.139 a90
+79 96 0.2 a88
+79 97 1.05 a75
+79 98 1.501 a40 p60
+79 99 3.4 p84 a16
+79 100 7.1 p78 a22
+79 101 7.9 p99.42 a0.58
+79 102 13.7 p97.3 a2.7
+79 103 15.5 p100 a0.13
+79 104 42.8 p99.45 a0.55
+79 105 20.6 p100 a0.013
+79 106 255 p99.74 a0.26
+79 107 642 p100 a0.001
+79 108 498 p100
+79 109 530.4 p100
+79 110 1722 p100 at
+79 111 2568 p100 at
+79 112 1.145e+04 p100
+79 113 1.778e+04 p100
+79 114 6.354e+04 p100
+79 115 1.369e+05 p100
+79 116 1.607e+07 p100
+79 117 5.327e+05 p93 m7
+79 118 S %100
+79 119 2.328e+05 m100
+79 120 2.712e+05 m100
+79 121 2904 m100
+79 122 1560 m100
+79 123 28.4 m100
+79 124 60 m100
+79 125 38.3 m100
+79 126 32 m100
+79 127 47 m100
+79 128 ?
+79 129 ?
+79 130 ?
+79 131 ?
+80 90 0.00031 a100
+80 91 7e-05 a100
+80 92 0.000231 a100
+80 93 0.0008 a100
+80 94 0.002 a100
+80 95 0.0102 a100
+80 96 0.0203 a90
+80 97 0.117 a100
+80 98 0.2665 a89
+80 99 1.05 a75 p25
+80 100 2.59 p52 a48
+80 101 3.6 p73 a27
+80 102 10.83 p86.2 a13.8
+80 103 9.4 p88.3 a11.7
+80 104 30.87 p98.89 a1.11
+80 105 49.1 p94 a6
+80 106 82.8 p100 a0.016
+80 107 114 p100
+80 108 195 p100 at
+80 109 456 p100
+80 110 1200 p100
+80 111 2940 p100
+80 112 1.746e+04 p100
+80 113 1.368e+04 p100
+80 114 1.411e+10 p100
+80 115 3.848e+04 p100
+80 116 S %0.15
+80 117 2.337e+05 p100
+80 118 S %10.04
+80 119 S %16.94
+80 120 S %23.14
+80 121 S %13.17
+80 122 S %29.74
+80 123 4.027e+06 m100
+80 124 S %6.82
+80 125 308.4 m100
+80 126 499.2 m100
+80 127 174 m100
+80 128 135 m100
+80 129 6.3 m100
+80 130 64 m100
+80 131 26.4 m100
+80 132 ?
+80 133 ?
+80 134 ?
+80 135 ?
+80 136 ?
+81 95 0.0062 q100
+81 96 0.018 a73
+81 97 0.255 a62 p38
+81 98 0.437 a60
+81 99 1.09 p93 a7
+81 100 2.9 a8.6
+81 101 1.9 p100 a0.49
+81 102 6.9 p
+81 103 9.5 p98.78 a1.22
+81 104 19.5 p100
+81 105 3.5 a
+81 106 ? p100
+81 107 71 p100
+81 108 138 p100
+81 109 156 p100
+81 110 ?
+81 111 576 p100
+81 112 1296 p100
+81 113 1980 p100
+81 114 4176 p100
+81 115 6624 p100
+81 116 1.022e+04 p100
+81 117 1.908e+04 p100
+81 118 2.671e+04 p100
+81 119 9.396e+04 p100
+81 120 2.628e+05 p100
+81 121 1.064e+06 p100
+81 122 S %29.515
+81 123 1.194e+08 m97.08 p2.92
+81 124 S %70.485
+81 125 252.1 m100
+81 126 286.2 m100
+81 127 183.2 m100
+81 128 129.7 m100
+81 129 78 m100
+81 130 81 m100
+81 131 31 m100
+81 132 23.8 m100
+81 133 11 m100
+81 134 9.7 m100
+81 135 5.9 m100
+81 136 ?
+81 137 ?
+82 96 0.00025 a100
+82 97 0.0027 a100
+82 98 0.0041 a100
+82 99 0.039 a100
+82 100 0.055 a100
+82 101 0.535 a100
+82 102 0.49 a80
+82 103 6.3 p66 a34
+82 104 4.82 a40
+82 105 15.2 p90.5 a9.5
+82 106 25.1 p91.5 a8.5
+82 107 39 p99.58 a0.42
+82 108 71 p99.6 a0.4
+82 109 79.8 p100 a0.51
+82 110 210 p100 a0.006
+82 111 ? p
+82 112 642 p100 at
+82 113 900 p100
+82 114 2220 p100 at
+82 115 486 p100
+82 116 8640 p100
+82 117 5400 p100
+82 118 7.74e+04 p100
+82 119 3.359e+04 p100
+82 120 1.657e+12 p100
+82 121 1.869e+05 p100
+82 122 S %1.4
+82 123 5.365e+14 p100
+82 124 S %24.1
+82 125 S %22.1
+82 126 S %52.4
+82 127 1.165e+04 m100
+82 128 7.006e+08 m100 at
+82 129 2170 m100
+82 130 3.826e+04 m100
+82 131 612 m100
+82 132 1624 m100
+82 133 142 m100
+82 134 99.6 m100
+82 135 19.9 m100
+82 136 14.8 m100
+82 137 ?
+82 138 ?
+83 101 0.0066 a100
+83 102 ?
+83 103 0.0148 a100 p
+83 104 0.037 a100
+83 105 0.06 a100 p0.001
+83 106 0.688 a100
+83 107 6.3 a77 p23
+83 108 12.4 a51
+83 109 34.6 p88 a12
+83 110 63.6 p96.5 a3.5
+83 111 95 p100 a0.46
+83 112 183 p100 a0.03
+83 113 307.8 p100 a0.001
+83 114 559.8 p100
+83 115 618 p100
+83 116 1620 p100
+83 117 2184 p100
+83 118 6180 p100
+83 119 6192 p100 at
+83 120 4.234e+04 p100
+83 121 4.039e+04 p100
+83 122 1.288e+06 p100
+83 123 5.394e+05 p100
+83 124 9.852e+08 p100
+83 125 1.161e+13 p100
+83 126 6.343e+26 %100 a100
+83 127 4.33e+05 m100 at
+83 128 128.4 a100 m0.276
+83 129 3633 m64.06 a35.94
+83 130 2736 m97.91 a2.09
+83 131 1194 m99.979 a0.021
+83 132 457.2 m100
+83 133 132.6 m100
+83 134 98.5 m100
+83 135 33 m100
+83 136 8.7 m100
+83 137 9.5 m100
+83 138 ?
+83 139 ?
+83 140 ?
+83 141 ?
+84 102 3.4e-05 a100
+84 103 0.0014 a100
+84 104 0.00027 a100
+84 105 0.0035 a100
+84 106 0.00245 a100
+84 107 0.022 a100
+84 108 0.0322 a100
+84 109 0.399 a100
+84 110 0.392 a100
+84 111 4.64 a94
+84 112 5.63 a94
+84 113 53.6 a44
+84 114 105.6 a57 p43
+84 115 328.2 p92.5 a7.5
+84 116 690.6 p88.9 a11.1
+84 117 936 p98.87 a1.13
+84 118 2676 p98.08 a1.92
+84 119 2202 p99.89 a0.11
+84 120 1.267e+04 p99.33 a0.67
+84 121 6264 p99.96 a0.04
+84 122 7.603e+05 p94.55 a5.45
+84 123 2.088e+04 p100 a0.021
+84 124 9.145e+07 a100 p0.004
+84 125 3.913e+09 a99.546 p0.454
+84 126 1.196e+07 a100
+84 127 0.516 a100
+84 128 2.944e-07 a100
+84 129 3.705e-06 a100
+84 130 0.0001635 a100
+84 131 0.001781 a100 mt
+84 132 0.144 a100
+84 133 1.53 a97.5 m2.5
+84 134 185.8 a99.98 m0.02
+84 135 618 m71.8 a28.2
+84 136 ?
+84 137 132 m100
+84 138 546 m100
+84 139 ?
+84 140 ?
+84 141 ?
+84 142 ?
+84 143 ?
+85 106 0.0021 a100
+85 107 0.0115 a100 p0.51
+85 108 0.029 a100
+85 109 0.286 a100 p0.032
+85 110 0.29 a100
+85 111 0.377 a97.5 p0.009
+85 112 0.3882 a96.1 p3.9
+85 113 4.47 a97
+85 114 7.02 a89
+85 115 43.2 a52 p48
+85 116 85.2 a71 p29
+85 117 184 p88 a12
+85 118 444 p69 a31
+85 119 547.2 p96.2 a3.8
+85 120 1614 p90 a10
+85 121 1836 p99.1 a0.9
+85 122 6516 p90 a10
+85 123 5868 p99.45 a0.55
+85 124 1.951e+04 p96.1 a3.9
+85 125 2.916e+04 p99.825 a0.175
+85 126 2.597e+04 p58.2 a41.8
+85 127 0.314 a100
+85 128 1.25e-07 a100
+85 129 5.58e-07 a100
+85 130 3.7e-05 a100
+85 131 0.0003 a100
+85 132 0.0326 a99.992 m0.008
+85 133 1.28 a100
+85 134 56 a93.6 m6.4
+85 135 222.6 m92 a8
+85 136 138 m100
+85 137 54 m100
+85 138 50 m100
+85 139 150 m100
+85 140 ?
+85 141 ?
+85 142 ?
+85 143 ?
+85 144 ?
+86 107 0.00115 a100
+86 108 0.00078 a100
+86 109 0.007 a100
+86 110 0.0047 a100
+86 111 0.054 a100
+86 112 0.0644 a93
+86 113 0.59 a100
+86 114 1.09 a92
+86 115 7 a
+86 116 9.7 a78
+86 117 44.2 a66 p34
+86 118 74.52 a72.4
+86 119 170 p75.4 a24.6
+86 120 340.2 a62 p38
+86 121 555 p79 a21
+86 122 1461 a62 p38
+86 123 1728 p83 a17
+86 124 8640 a96
+86 125 5.256e+04 p72.6 a27.4
+86 126 1434 a100
+86 127 0.0195 a100
+86 128 2.59e-07 a100
+86 129 2.3e-06 a100
+86 130 2.9e-05 a100
+86 131 0.000593 a100
+86 132 0.03375 a100
+86 133 3.96 a100
+86 134 55.6 a100
+86 135 1542 m78 a22
+86 136 3.302e+05 a100
+86 137 1458 m100
+86 138 6420 m100
+86 139 279.6 m100
+86 140 444 m100
+86 141 20.2 m100
+86 142 65 m100
+86 143 11.9 m100
+86 144 ?
+86 145 ?
+87 110 0.0023 a100
+87 111 0.015 a100
+87 112 0.0066 a100
+87 113 0.0475 a100
+87 114 0.0628 a100
+87 115 0.372 a100
+87 116 0.55 a100
+87 117 1.75 a96
+87 118 3.9 a98.5 p1.5
+87 119 ? a88.4 p11.6
+87 120 14.8 a95
+87 121 59.1 a89 p11
+87 122 50.5 a89 p11
+87 123 190.8 a71
+87 124 186 a87 p13
+87 125 1200 p57 a43
+87 126 34.14 a99.44 p0.56
+87 127 0.00551 a100
+87 128 9e-08 a100
+87 129 7e-07 a100
+87 130 2.2e-05 a100
+87 131 0.0014 a100
+87 132 0.0225 a100
+87 133 27.4 a100 m0.35
+87 134 288.1 a100 m0.005 ct
+87 135 852 m100
+87 136 1320 m100 a0.006
+87 137 199.8 m100
+87 138 237 m100
+87 139 48.5 m100
+87 140 148.2 m100
+87 141 38 m100
+87 142 50.2 m100
+87 143 19.1 m100
+87 144 17.6 m100
+87 145 5.5 m100
+87 146 0.9 m100
+88 113 0.02 a100
+88 114 0.0041 a100
+88 115 0.036 a100
+88 116 0.06 a100
+88 117 0.22 a100
+88 118 0.24 a100
+88 119 1.38 a86
+88 120 1.11 a87
+88 121 4.71 a100
+88 122 4 a100
+88 123 12.6 a100
+88 124 13 a
+88 125 163.8 a87 p13
+88 126 2.437 a99.941 p0.059
+88 127 0.001669 a100
+88 128 1.72e-07 a100 pt
+88 129 1.95e-06 a100
+88 130 2.591e-05 a100
+88 131 0.009 a100
+88 132 0.0181 a100
+88 133 25 a100 ct
+88 134 33.6 a100 ct
+88 135 9.88e+05 a100 ct
+88 136 3.138e+05 a100 ct
+88 137 1.28e+06 m100
+88 138 5.049e+10 a100 ct
+88 139 2532 m100
+88 140 1.815e+08 m100
+88 141 240 m100
+88 142 5580 m100
+88 143 104 m100
+88 144 240 m100
+88 145 30 m100
+88 146 30 m100
+88 147 ?
+89 116 0.08 a100
+89 117 0.025 a100
+89 118 0.031 a100
+89 119 0.097 a100
+89 120 0.094 a100
+89 121 0.35 a100
+89 122 0.213 a100
+89 123 0.895 a100
+89 124 0.738 a100
+89 125 8.2 a93 p7
+89 126 0.171 a100 p0.09
+89 127 0.00044 a100
+89 128 6.9e-08 a100
+89 129 1e-06 a100
+89 130 9.4e-06 a100
+89 131 0.02636 a100
+89 132 0.052 a100
+89 133 5 a99 p1
+89 134 126 a99
+89 135 1.001e+04 p90.5 a9.5
+89 136 8.57e+05 a100 ct
+89 137 1.057e+05 m83 p17 a0.006
+89 138 6.871e+08 m98.62 a1.38
+89 139 2.214e+04 m100
+89 140 3762 m100
+89 141 122 m100
+89 142 450 m100
+89 143 118.8 m100
+89 144 143 m100
+89 145 45 m100
+89 146 62 m100
+89 147 270 m100
+89 148 ?
+90 118 0.0024 a100
+90 119 ?
+90 120 0.016 a100
+90 121 0.048 a100
+90 122 0.0317 a100
+90 123 0.144 a100
+90 124 0.087 a100
+90 125 1.35 a100
+90 126 0.02628 a100
+90 127 0.000248 a100
+90 128 1.22e-07 a100
+90 129 1.023e-06 a100
+90 130 1.02e-05 a100
+90 131 0.00175 a100
+90 132 0.00224 a100
+90 133 0.6 a100
+90 134 1.04 a100
+90 135 525 a90
+90 136 1842 a100 ct
+90 137 1.615e+06 a100
+90 138 6.035e+07 a100 ct
+90 139 2.498e+11 a100
+90 140 2.379e+12 %0.02 a100 ft ct
+90 141 9.187e+04 m100
+90 142 4.418e+17 %99.98 a100 ft ct
+90 143 1310 m100
+90 144 2.083e+06 m100
+90 145 432 m100
+90 146 2238 m100
+90 147 288 m100
+90 148 564 m100
+90 149 ?
+91 120 0.006 a100
+91 121 0.0058 a100
+91 122 0.0074 a100
+91 123 0.017 a100
+91 124 0.014 a100
+91 125 0.105 a100
+91 126 0.0038 a100
+91 127 0.000108 a100
+91 128 5.6e-08 a100
+91 129 8.5e-07 a100
+91 130 5.9e-06 a100
+91 131 0.0038 a100
+91 132 0.0053 a100
+91 133 0.844 a100
+91 134 1.71 a100
+91 135 108 a74 p26
+91 136 2298 a85 p15
+91 137 7.92e+04 p98.15 a1.85
+91 138 1.339e+05 p99.51 a0.49
+91 139 1.503e+06 p92.2 m7.8 a0.003
+91 140 1.03e+12 %100 a100 ft ct
+91 141 1.14e+05 m100
+91 142 2.331e+06 m100
+91 143 2.412e+04 m100
+91 144 1464 m100
+91 145 546 m100
+91 146 522 m100
+91 147 136.8 m100
+91 148 6480 m100
+91 149 ?
+91 150 ?
+92 123 0.0014 a
+92 124 0.0069 a100
+92 125 0.00085 a100
+92 126 0.000354 a100
+92 127 6e-05 a100
+92 128 ?
+92 129 6.6e-07 a100
+92 130 4.7e-06 a100
+92 131 6.5e-05 a100
+92 132 0.000396 a100
+92 133 0.062 a100
+92 134 0.269 a100
+92 135 66 a100
+92 136 546 a97.5 p2.5
+92 137 3468 p80 a20
+92 138 1.748e+06 a100 ct
+92 139 3.629e+05 p100 a0.004
+92 140 2.174e+09 a100 ct ft
+92 141 5.024e+12 a100 ft ct
+92 142 7.747e+12 %0.0054 a100 ft ct
+92 143 2.222e+16 %0.7204 a100 ft ct
+92 144 7.391e+14 a100 ft
+92 145 5.834e+05 m100
+92 146 1.408e+17 %99.2742 a100 ft Mt
+92 147 1407 m100
+92 148 5.076e+04 m100
+92 149 ?
+92 150 1008 m100
+92 151 ?
+93 126 0.00057 a100
+93 127 2.9e-08 a100
+93 128 ?
+93 129 4.8e-07 a100
+93 130 2.5e-06 a100
+93 131 4.8e-05 a100
+93 132 0.0065 a100
+93 133 0.035 a100
+93 134 0.51 a100
+93 135 61.4 p59 a41
+93 136 240 a68
+93 137 276 p97 a3
+93 138 2928 p98 a2
+93 139 882 p100
+93 140 2172 p100 a0.001
+93 141 3.802e+05 p100
+93 142 3.422e+07 p99.997 a0.003
+93 143 4.828e+12 p86.3 m13.5 a0.16
+93 144 6.766e+13 a100 ft ct
+93 145 1.814e+05 m100
+93 146 2.036e+05 m100
+93 147 3714 m100
+93 148 834 m100
+93 149 132 m100
+93 150 111 m100
+93 151 137.4 m100
+93 152 ?
+94 127 ?
+94 128 ?
+94 129 ?
+94 130 ?
+94 131 ?
+94 132 ?
+94 133 ?
+94 134 2.1 a100
+94 135 91 a50 p50 ft
+94 136 105 a100
+94 137 516 a13
+94 138 2022 p a20
+94 139 1254 p100 a0.12
+94 140 3.168e+04 p94 a6
+94 141 1518 p99.997 a0.003
+94 142 9.019e+07 a100 ft ct
+94 143 3.943e+06 p99.996 a0.004
+94 144 2.768e+09 a100 ft ct
+94 145 7.608e+11 a100 ft
+94 146 2.07e+11 a100 ft ct
+94 147 4.522e+08 m100 a0.002 ft
+94 148 1.183e+13 a100 ft
+94 149 1.784e+04 m100
+94 150 2.566e+15 a99.877 f0.123 Mt
+94 151 3.78e+04 m100
+94 152 9.366e+05 m100
+94 153 1.961e+05 m100
+95 128 0.01 a100
+95 129 ?
+95 130 ?
+95 131 ?
+95 132 ?
+95 133 ?
+95 134 1.8 a100
+95 135 40 p100
+95 136 ?
+95 137 78.6 p97
+95 138 192 a4.5
+95 139 139.2 p100 a0.039
+95 140 618 p99.6 a0.4
+95 141 216 p100 at
+95 142 4416 p99.975 a0.025
+95 143 5880 p100 at
+95 144 4.284e+04 p99.99 a0.01
+95 145 1.829e+05 p100 at
+95 146 1.365e+10 a100 ft
+95 147 5.767e+04 m82.7 p17.3
+95 148 2.319e+11 a100 ft
+95 149 3.604e+04 m100
+95 150 7380 m100
+95 151 2340 m100
+95 152 1380 m100
+95 153 ?
+95 154 ?
+96 135 ?
+96 136 ?
+96 137 27 a20 p80
+96 138 52 p71 a27 f2
+96 139 420 a4
+96 140 408 p82 a18
+96 141 ? a
+96 142 7920 a3.84 f0.048
+96 143 9000 p100 at
+96 144 2.627e+06 a100 ft
+96 145 2.834e+06 p99 a1
+96 146 1.407e+07 a100 ft ct
+96 147 9.183e+08 a100 p0.29 ft
+96 148 5.715e+08 a100 ft
+96 149 2.603e+11 a100 ft
+96 150 1.485e+11 a99.974 f0.026
+96 151 4.923e+14 a100
+96 152 1.098e+13 a91.61 f8.39
+96 153 3849 m100
+96 154 ? f74
+96 155 1008 m100
+96 156 ?
+97 136 40 a82
+97 137 20 a80 p20
+97 138 ?
+97 139 26 p100
+97 140 ?
+97 141 144 p100
+97 142 ? p100 a0.01 f0.01
+97 143 288 p0.002
+97 144 276 p
+97 145 420 p100
+97 146 1.656e+04 p100 a0.15
+97 147 1.807e+04 a0.006
+97 148 4.277e+05 p99.88 a0.12
+97 149 1.555e+05 p100
+97 150 4.355e+10 a100
+97 151 ?
+97 152 2.827e+07 m100 a0.001 ft
+97 153 1.156e+04 m100
+97 154 3336 m100
+97 155 108 m
+97 156 ?
+97 157 ?
+98 139 0.8 a70 f30
+98 140 0.0211 f97.5 a2.5
+98 141 28 a65
+98 142 40.3 a98.5 f1.5
+98 143 141 a15
+98 144 209.4 a61 p39 f0.014
+98 145 648 p86 a14
+98 146 1170 a75 p25
+98 147 2700 p64.7 a35.3
+98 148 1.285e+05 a100 ft
+98 149 1.12e+04 p99.965 a0.035
+98 150 2.881e+07 a100 f0.003
+98 151 1.108e+10 a100 ft
+98 152 4.128e+08 a99.923 f0.077
+98 153 2.834e+10 a100
+98 154 8.347e+07 a96.897 f3.103
+98 155 1.539e+06 m99.69 a0.31
+98 156 5.227e+06 f99.69 a0.31
+98 157 5100 m100
+98 158 738 f100
+99 140 ?
+99 141 6 a70 p30
+99 142 5.1 a100
+99 143 17.8 a57 p43
+99 144 22.1 a61 f1
+99 145 37 p95 a5
+99 146 66.6 p51 a49
+99 147 450 p90.1 a9.9
+99 148 273 p93 a7
+99 149 1440 p100 a0.25
+99 150 6132 p100 a0.57
+99 151 3.096e+04 p100
+99 152 1.188e+05 p99.5 a0.5
+99 153 4.075e+07 a78 p22
+99 154 1.769e+06 a100 ft
+99 155 2.382e+07 a100 mt ft
+99 156 3.439e+06 m92 a8 f0.004
+99 157 2.736e+04 m100
+99 158 6.653e+05 m100
+99 159 ?
+100 141 0.00073 f a14 p12
+100 142 0.0008 f100
+100 143 0.231 a91 f9
+100 144 0.00312 f97 p2 a1
+100 145 4.2 a100 pt f0.3
+100 146 1.54 a93.2 f6.8 pt
+100 147 31 a64
+100 148 34.5 a100 f0.1
+100 149 96 a33
+100 150 1860 a100 f0.007
+100 151 1.908e+04 p98.2 a1.8
+100 152 9.14e+04 a100 f0.002
+100 153 2.592e+05 p88 a12
+100 154 1.166e+04 a99.941 f0.059
+100 155 7.225e+04 a100 ft
+100 156 9426 f91.9 a8.1
+100 157 8.683e+06 a99.79 f0.21
+100 158 0.00037 f100
+100 159 1.5 f100
+100 160 ?
+101 143 0.36 a100 pt
+101 144 0.38 a100
+101 145 0.92 a100
+101 146 1.19 a100 f0.1
+101 147 7 p80 a20
+101 148 25.6 a75
+101 149 54 p93 a7
+101 150 252.6 a10
+101 151 138 p100
+101 152 720 p100 at
+101 153 600 p100
+101 154 1620 p93 a7
+101 155 4662 p90.8 a9.2 ft
+101 156 1.987e+04 p85 a15
+101 157 4.457e+06 a100 p0.002 m0.002
+101 158 5760 f100
+101 159 2.402e+06 f100 at pt mt
+101 160 ?
+101 161 ?
+102 146 ?
+102 147 5.7e-05
+102 148 5.08e-06 f100
+102 149 0.8 a83 f0.3
+102 150 2.467 a67.6 f31.3 p1.1
+102 151 94.2 a55
+102 152 51.2 a90 p10 f0.17
+102 153 211.2 p70 a30
+102 154 2.91 a99.45 f0.55
+102 155 24.5 a85 p15
+102 156 0.00123 f100
+102 157 3480 a75 p25 ft
+102 158 0.106 f100
+102 159 ?
+102 160 ? f100
+102 161 ?
+102 162 ?
+103 148 ?
+103 149 0.369 a98 f2
+103 150 0.632 a90 f1
+103 151 12 a71.7 p28.3 f0.1
+103 152 31.1 a99.7 p0.3
+103 153 27.9 a85 p15 f0.03
+103 154 6 a100
+103 155 3.92 a97.4 p2.6
+103 156 6.2 a78 f22
+103 157 180 a80 p20
+103 158 2340 f100
+103 159 ? p f10
+103 160 ?
+103 161 ?
+103 162 ?
+103 163 7.92e+04 f100
+104 149 0.013 f100
+104 150 2.29e-05 f100 at
+104 151 1.63 a52.8 f47.2 pt
+104 152 0.0066 f99.69 a0.31
+104 153 5 a89.3 p9.4 f1.3
+104 154 0.0125 f95.1 a4.9
+104 155 2.63 a85 p15 ft
+104 156 0.021 f100
+104 157 2.1 f82 a18
+104 158 0.25 f100
+104 159 660 f100
+104 160 ?
+104 161 96 f100
+104 162 ?
+104 163 9000 f100
+104 164 ?
+105 150 0.054 f67
+105 151 1.7 a70 p30
+105 152 2.3 a94 f6
+105 153 2.17 a64 p36
+105 154 0.51 a100
+105 155 1.52 a90.4 f9.6
+105 156 4.7 f73 a27
+105 157 34 f52 a48
+105 158 29 f56 a37 p6.9
+105 159 ?
+105 160 ?
+105 161 4800 f
+105 162 7200 f100
+105 163 1.044e+05 f100
+105 164 ?
+105 165 6120 f87 a13
+106 152 0.0027 f100
+106 153 0.402 a100
+106 154 0.00495 f71 a29
+106 155 0.183 a98.1 p1.3 f0.6
+106 156 0.0103 f94
+106 157 0.94 a87 f13
+106 158 0.078 f80
+106 159 9.2 a50
+106 160 0.39 f90
+106 161 108 f83 a17
+106 162 ?
+106 163 300 a100
+106 164 ?
+106 165 132 a42 f58
+106 166 ?
+106 167 ?
+107 153 0.041 a100
+107 154 0.0128 a100
+107 155 0.084 a100 ft
+107 156 ?
+107 157 1.07 a86 f14
+107 158 1.19 a
+107 159 10.6 a100
+107 160 22 a100
+107 161 ?
+107 162 ?
+107 163 228 a100
+107 164 2.9 a100
+107 165 11.3 a100
+107 166 ?
+107 167 57 a100
+107 168 ?
+107 169 ?
+107 170 ?
+107 171 ? f100
+108 155 0.0009 a100
+108 156 0.7 a70 f30
+108 157 0.00196 a100
+108 158 0.003 a76 f24
+108 159 0.055 a80
+108 160 1.4 a100
+108 161 15 a100
+108 162 9 a100
+108 163 ?
+108 164 ?
+108 165 1.06 a100
+108 166 ?
+108 167 0.28 a100
+108 168 ?
+108 169 0.012 f100
+108 170 ? f100
+108 171 ?
+108 172 ?
+109 156 ?
+109 157 0.002 a100
+109 158 ?
+109 159 0.023 a100
+109 160 ?
+109 161 0.8 a100
+109 162 ?
+109 163 ?
+109 164 ?
+109 165 0.85 a100
+109 166 0.031 a100
+109 167 0.7 a100
+109 168 9 f100
+109 169 6 a100
+109 170 ?
+109 171 ?
+109 172 ?
+109 173 ? a100
+110 157 1e-05 a100
+110 158 ?
+110 159 0.00023 a100
+110 160 0.000205 a100
+110 161 0.144 f75 a25
+110 162 ?
+110 163 0.00024 a100
+110 164 ?
+110 165 ?
+110 166 ?
+110 167 0.006 a100
+110 168 ?
+110 169 0.21 f88 a12
+110 170 0.025 f100
+110 171 14 f90 a10
+110 172 252 a100
+110 173 ?
+110 174 ?
+111 161 0.0042 a100
+111 162 ?
+111 163 0.02 a100
+111 164 ?
+111 165 ?
+111 166 ?
+111 167 0.008 a100
+111 168 0.17 a100
+111 169 4.3 a100
+111 170 19 f87 a13
+111 171 130 a100
+111 172 ?
+111 173 ?
+111 174 ?
+111 175 ? a100
+112 164 ?
+112 165 0.00079 a100
+112 166 ?
+112 167 ?
+112 168 ?
+112 169 0.18 a100
+112 170 0.0011 f100
+112 171 4.7 a81 f19
+112 172 0.102 f100
+112 173 30 a100
+112 174 30 a100
+112 175 ?
+112 176 ?
+113 165 0.0023 a100
+113 166 ?
+113 167 ?
+113 168 ?
+113 169 0.14 a100
+113 170 0.14 a100
+113 171 0.97 a100
+113 172 4.6 a100
+113 173 12 a100
+113 174 ?
+113 175 ?
+113 176 ?
+113 177 8 a100 ft
+114 170 0.0031 f100
+114 171 0.21 a100 ft
+114 172 0.13 a59 f41
+114 173 0.51 a100
+114 174 0.653 a100
+114 175 2.1 a100
+114 176 80 a100 pt
+114 177 ?
+115 172 0.06 a100
+115 173 0.177 a100
+115 174 0.41 a100
+115 175 0.84 a100
+115 176 ?
+115 177 ?
+116 173 ?
+116 174 0.009 a100
+116 175 0.026 a100
+116 176 0.016 a100
+116 177 0.07 a100
+117 174 ?
+117 175 ?
+117 176 0.025 a100
+117 177 0.07 a100
+118 175 ?
+118 176 0.0007 a100
+118 177 0.68 a100`;
+const NAMES = ',Hydrogène,Hélium,Lithium,Béryllium,Bore,Carbone,Azote,Oxygène,Fluor,Néon,Sodium,Magnésium,Aluminium,Silicium,Phosphore,Soufre,Chlore,Argon,Potassium,Calcium,Scandium,Titane,Vanadium,Chrome,Manganèse,Fer,Cobalt,Nickel,Cuivre,Zinc,Gallium,Germanium,Arsenic,Sélénium,Brome,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdène,Technétium,Ruthénium,Rhodium,Palladium,Argent,Cadmium,Indium,Étain,Antimoine,Tellure,Iode,Xénon,Césium,Baryum,Lanthane,Cérium,Praséodyme,Néodyme,Prométhium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutécium,Hafnium,Tantale,Tungstène,Rhénium,Osmium,Iridium,Platine,Or,Mercure,Thallium,Plomb,Bismuth,Polonium,Astate,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Américium,Curium,Berkélium,Californium,Einsteinium,Fermium,Mendélévium,Nobélium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnérium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flérovium,Moscovium,Livermorium,Tennesse,Oganesson'.split(',');
+const SYM = ',H,He,Li,Be,B,C,N,O,F,Ne,Na,Mg,Al,Si,P,S,Cl,Ar,K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr,Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe,Cs,Ba,La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn,Fr,Ra,Ac,Th,Pa,U,Np,Pu,Am,Cm,Bk,Cf,Es,Fm,Md,No,Lr,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og'.split(',');
+
+const NUC = new Map(), LIST = [];
+const key = (Z, N) => Z * 1000 + N;
+let NMAX = 0, ZMAX = 0;
+RAW.trim().split('\n').forEach(l => {
+  const p = l.trim().split(/\s+/);
+  const o = { Z: +p[0], N: +p[1], hl: null, stable: false, ab: null, modes: [] };
+  o.A = o.Z + o.N;
+  if (p[2] === 'S') o.stable = true; else if (p[2] !== '?') o.hl = +p[2];
+  for (let k = 3; k < p.length; k++) {
+    const t = p[k];
+    if (t[0] === '%') { o.ab = +t.slice(1); continue; }
+    const r = t.slice(1);
+    o.modes.push({ k: t[0], i: r === '' ? null : r === 't' ? -1 : +r });
+  }
+  // mode principal : le plus intense (le premier si l'intensité est inconnue)
+  let best = null, bw = -2;
+  o.modes.forEach((m, j) => { const w = m.i === null ? (j === 0 ? 50 : 0) : m.i; if (w > bw) { bw = w; best = m; } });
+  o.main = best;
+  o.cat = o.stable ? 'st' : best ? ({ M: 'm', P: 'p' }[best.k] || best.k) : 'u';
+  NUC.set(key(o.Z, o.N), o); LIST.push(o);
+  NMAX = Math.max(NMAX, o.N); ZMAX = Math.max(ZMAX, o.Z);
+});
+const get = (Z, N) => NUC.get(key(Z, N));
+const getA = (A, Z) => get(Z, A - Z);
+
+// déplacement sur le diagramme : [ΔZ, ΔN]
+const MOVE = { a: [-2, -2], m: [1, -1], p: [-1, 1], M: [2, -2], P: [-2, 2], q: [-1, 0], n: [0, -1] };
+const MODE_TXT = { a: 'α', m: 'β⁻', p: 'β⁺ (ou capture électronique)', M: 'double β⁻', P: 'double β⁺', f: 'fission spontanée', q: 'émission de proton', n: 'émission de neutron', c: 'émission d\'un petit noyau' };
+const MODE_SHORT = { a: 'α', m: 'β⁻', p: 'β⁺', M: '2β⁻', P: '2β⁺', f: 'fission', q: 'p', n: 'n', c: 'autre' };
+const CAT_TXT = { st: 'stable', a: 'α', m: 'β⁻', p: 'β⁺ ou capture électronique', f: 'fission spontanée', q: 'émission de proton', n: 'émission de neutron', c: 'autre', u: 'inconnu' };
+const daughter = (o, k) => { const mv = MOVE[k]; return mv ? get(o.Z + mv[0], o.N + mv[1]) || { Z: o.Z + mv[0], N: o.N + mv[1], A: o.A + mv[0] + mv[1], ghost: true } : null; };
+
+const nucH = (A, Z, s) => `<span class="nuc"><span class="az"><span>${A}</span><span>${String(Z).replace('-', '−')}</span></span><span class="sy">${s}</span></span>`;
+const nucO = o => nucH(o.A, o.Z, SYM[o.Z]);
+const PART = { a: { A: 4, Z: 2, s: 'He', nom: 'particule α (noyau d\'hélium)' }, m: { A: 0, Z: -1, s: 'e', nom: 'électron' }, p: { A: 0, Z: 1, s: 'e', nom: 'positon' } };
+const partH = k => nucH(PART[k].A, PART[k].Z, PART[k].s);
+const nomNoyau = o => `${NAMES[o.Z].toLowerCase()} ${o.A}`;
+const de = nom => /^[aeiouyéèêhâîô]/i.test(nom) ? 'd\'' : 'de ';
+
+/* demi-vie en français, 3 chiffres significatifs */
+function nb(x) { // 3 CS, sans écriture scientifique (x entre 0,001 et 999 999)
+  const e = Math.floor(Math.log10(x) + 1e-9), d = Math.max(0, 2 - e), f = Math.pow(10, e - 2);
+  const r = Math.round(x / f) * f;
+  return r.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function sciTxt(x) { const e = Math.floor(Math.log10(x) + 1e-9); let m = x / Math.pow(10, e); m = Math.round(m * 100) / 100; return `${fr(m, 2)} × 10<sup>${String(e).replace('-', '−')}</sup>`; }
+const YEAR = 31556926;
+function hlTxt(s) {
+  if (s === null || s === undefined) return 'inconnue';
+  if (s < 1e-3) return `${sciTxt(s)} s`;
+  if (s < 1) return `${nb(s * 1000)} ms`;
+  if (s < 120) return `${nb(s)} s`;
+  if (s < 7200) return `${nb(s / 60)} min`;
+  if (s < 2 * 86400) return `${nb(s / 3600)} h`;
+  if (s < YEAR) return `${nb(s / 86400)} jours`;
+  const y = s / YEAR;
+  if (y < 1e6) return `${nb(y)} ans`;
+  if (y < 1e9) return `${nb(y / 1e6)} millions d'années`;
+  if (y < 1e12) return `${nb(y / 1e9)} milliards d'années`;
+  return `${sciTxt(y)} ans`;
+}
+function pctTxt(m) { return m.i === null ? '' : m.i < 0 ? ' (traces)' : ` (${m.i >= 99.995 ? '100' : fr(m.i, m.i >= 10 ? 1 : 2).replace(/,?0+$/, '')} %)`; }
+
+/* ---------- onglets ---------- */
+const tabs = [$('tab-1'), $('tab-2')];
+let tab = 1;
+function setTab(n) {
+  tab = n;
+  tabs.forEach((b, i) => b.setAttribute('aria-selected', String(i + 1 === n)));
+  $('sc-des').hidden = n !== 1; $('sc-nz').hidden = n !== 2;
+  resize();
+  if (n === 2 && !nz.ready) { fitAll(); nz.ready = true; }
+  if (location.hash !== (n === 2 ? '#diagramme' : '#desintegrations')) history.replaceState(null, '', n === 2 ? '#diagramme' : '#desintegrations');
+}
+tabs.forEach((b, i) => b.onclick = () => setTab(i + 1));
+tabs.forEach((b, i) => b.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const j = 1 - i; tabs[j].focus(); setTab(j + 1); } }));
+
+document.querySelectorAll('.fs').forEach(b => b.onclick = () => {
+  const el = $(b.dataset.target);
+  if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
+});
+document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
+
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const W = Math.max(10, Math.round(r.width)), H = Math.max(10, Math.round(r.height));
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, W, H, dpr };
+}
+function drawNucLabel(g, x, y, A, Z, s, size, color, align = 'center') {
+  g.save(); g.fillStyle = color; g.textBaseline = 'alphabetic';
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const ws = g.measureText(s).width;
+  g.font = `600 ${size * .6}px system-ui,sans-serif`;
+  const za = String(Z).replace('-', '−'), wa = Math.max(g.measureText(String(A)).width, g.measureText(za).width);
+  const tot = wa + 2 + ws; let x0 = align === 'center' ? x - tot / 2 : align === 'left' ? x : x - tot;
+  g.textAlign = 'right';
+  g.fillText(String(A), x0 + wa, y - size * .42);
+  g.fillText(za, x0 + wa, y + size * .18);
+  g.textAlign = 'left'; g.font = `600 ${size}px system-ui,sans-serif`;
+  g.fillText(s, x0 + wa + 2, y + size * .02);
+  g.restore();
+}
+function arrow(g, x1, y1, x2, y2, w, color, dash) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(7, w * 3.2);
+  g.save(); g.strokeStyle = color; g.fillStyle = color; g.lineWidth = w; g.lineCap = 'round';
+  if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * h * .7, y2 - Math.sin(a) * h * .7); g.stroke();
+  g.setLineDash([]);
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .42) * h, y2 - Math.sin(a - .42) * h); g.lineTo(x2 - Math.cos(a + .42) * h, y2 - Math.sin(a + .42) * h); g.closePath(); g.fill();
+  g.restore();
+}
+
+/* =====================================================================
+   1. DÉSINTÉGRATIONS α, β⁻, β⁺
+   ===================================================================== */
+const EXEMPLES = {
+  a: [[238, 92, 'le plus abondant dans la nature ; début de la chaîne qui mène au plomb 206'], [226, 88, 'découvert par Marie et Pierre Curie en 1898'], [222, 86, 'gaz radioactif naturel présent dans les sous-sols granitiques'], [210, 84, 'dernier noyau radioactif de la chaîne de l\'uranium 238'], [241, 95, 'utilisé dans les anciens détecteurs de fumée']],
+  m: [[14, 6, 'sert à dater les restes d\'êtres vivants (datation au carbone 14)'], [3, 1, 'le tritium, un isotope de l\'hydrogène'], [60, 27, 'utilisé en radiothérapie pour soigner des cancers'], [131, 53, 'utilisé en médecine pour soigner la thyroïde'], [137, 55, 'rejeté lors des accidents de Tchernobyl et de Fukushima'], [40, 19, 'présent dans notre corps et dans les bananes (89 % des désintégrations sont β⁻)']],
+  p: [[18, 9, 'utilisé en imagerie médicale (TEP) pour repérer des tumeurs'], [11, 6, 'produit dans un cyclotron pour l\'imagerie médicale'], [13, 7, 'produit dans le Soleil lors du cycle CNO'], [15, 8, 'utilisé en imagerie TEP du cerveau'], [22, 11, 'source de positons utilisée en laboratoire']]
+};
+const des = { k: 'a', o: null, t: 0, playing: false, nuc: null, W: 900, H: 480 };
+const cvD = $('cv-des'); let gD;
+const cvM = $('cv-mini'); let gM, WM = 260;
+
+function ballLayout(A, Z, seed) {
+  const pts = [];
+  for (let i = 0; i < A; i++) {
+    const r = Math.cbrt((i + .5) / A);
+    const u = (i * .7548776662 + seed * .13) % 1, v = (i * .5698402910 + seed * .29) % 1;
+    const z = 1 - 2 * u, s = Math.sqrt(1 - z * z), ph = 2 * Math.PI * v;
+    pts.push({ x: r * s * Math.cos(ph), y: r * s * Math.sin(ph), z: r * z, p: false, ph: i * 1.7 });
+  }
+  // Z protons répartis au hasard (permutation fixe)
+  const idx = pts.map((_, i) => i);
+  let s = seed * 9301 + 49297;
+  for (let i = idx.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  for (let k = 0; k < Z; k++) pts[idx[k]].p = true;
+  return pts;
+}
+function setDes(k, A, Z) {
+  des.k = k; des.t = 0; des.playing = false;
+  des.o = getA(A, Z);
+  const pts = ballLayout(A, Z, A % 17 + 3);
+  // nucléons qui vont changer : ceux du côté droit (et un peu devant)
+  const score = q => q.x + .35 * q.z - .15 * q.y;
+  const sorted = pts.map((q, i) => i).sort((i, j) => score(pts[j]) - score(pts[i]));
+  let sel = [];
+  if (k === 'a') { const ps = sorted.filter(i => pts[i].p).slice(0, 2), ns = sorted.filter(i => !pts[i].p).slice(0, 2); sel = [...ps, ...ns]; }
+  else if (k === 'm') sel = [sorted.find(i => !pts[i].p)];
+  else sel = [sorted.find(i => pts[i].p)];
+  pts.forEach(q => q.sel = false); sel.forEach(i => pts[i].sel = true);
+  if (k === 'a') { const off = [[-.5, -.5, .3], [.5, .5, .3], [-.5, .5, -.3], [.5, -.5, -.3]]; sel.forEach((i, j) => pts[i].off = off[j]); }
+  des.nuc = { pts, A, Z };
+  $('d-type').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  const fils = daughter(des.o, k);
+  des.fils = fils;
+  const P = PART[k];
+  $('d-eq').innerHTML = `${nucO(des.o)}<span class="op">→</span>${nucO(fils)}<span class="op">+</span><span class="part">${partH(k)}</span>`;
+  $('d-cA').innerHTML = `<h3>Nombre de masse A</h3><p>Avant : <strong>${A}</strong></p><p>Après : ${fils.A} + ${P.A} = <strong>${fils.A + P.A}</strong></p><p class="tick">✓ A est conservé</p>`;
+  $('d-cZ').innerHTML = `<h3>Numéro atomique Z</h3><p>Avant : <strong>${Z}</strong></p><p>Après : ${fils.Z} + ${P.Z < 0 ? '(−' + (-P.Z) + ')' : P.Z} = <strong>${fils.Z + P.Z}</strong></p><p class="tick">✓ Z est conservé</p>`;
+  const ex = EXEMPLES[k].find(e => e[0] === A && e[1] === Z);
+  const o = des.o;
+  $('d-info').innerHTML = `<p><strong>${NAMES[Z]} ${A}</strong> : ${Z} protons, ${A - Z} neutrons.</p><p>Demi-vie : <strong>${hlTxt(o.hl)}</strong>${o.hl ? ' (au bout de cette durée, la moitié des noyaux se sont désintégrés)' : ''}.</p>${ex ? `<p>${ex[2][0].toUpperCase() + ex[2].slice(1)}.</p>` : ''}`;
+  const txt = ({
+    a: () => `<p><strong>Désintégration α :</strong> le noyau ${de(NAMES[Z])}${NAMES[Z].toLowerCase()} ${A} éjecte 2 protons et 2 neutrons liés ensemble : une particule α, c'est-à-dire un noyau d'hélium ${nucH(4, 2, 'He')}. Il reste ${Z - 2} protons : le noyau est devenu un noyau ${de(NAMES[Z - 2])}<strong>${NAMES[Z - 2].toLowerCase()} ${A - 4}</strong>, un autre élément chimique.</p>`,
+    m: () => `<p><strong>Désintégration β⁻ :</strong> dans le noyau, un neutron se transforme en proton : ${nucH(1, 0, 'n')}<span class="op"> → </span>${nucH(1, 1, 'p')} + ${nucH(0, -1, 'e')}. L'électron créé est éjecté à grande vitesse. Le noyau a gardé ${A} nucléons mais il a maintenant ${Z + 1} protons : c'est un noyau ${de(NAMES[Z + 1])}<strong>${NAMES[Z + 1].toLowerCase()} ${A}</strong>.</p><p class="small">Une particule très légère et presque indétectable, l'antineutrino, est aussi émise (hors programme).</p>`,
+    p: () => `<p><strong>Désintégration β⁺ :</strong> dans le noyau, un proton se transforme en neutron : ${nucH(1, 1, 'p')}<span class="op"> → </span>${nucH(1, 0, 'n')} + ${nucH(0, 1, 'e')}. Le positon créé est éjecté. Le noyau a gardé ${A} nucléons mais il n'a plus que ${Z - 1} protons : c'est un noyau ${de(NAMES[Z - 1])}<strong>${NAMES[Z - 1].toLowerCase()} ${A}</strong>.</p><p class="small">Une particule très légère, le neutrino, est aussi émise (hors programme).</p>`
+  })[k]();
+  $('d-explain').innerHTML = txt + `<p>Une désintégration est <strong>spontanée</strong> (rien ne la déclenche), <strong>aléatoire</strong> (on ne peut pas prévoir quand un noyau donné va se désintégrer) et <strong>inévitable</strong> (on ne peut ni l'accélérer ni l'empêcher).</p>`;
+  const mv = MOVE[k];
+  $('d-move').innerHTML = { a: 'α : 2 cases vers le bas et 2 cases vers la gauche (Z − 2, N − 2)', m: 'β⁻ : 1 case vers le haut et 1 case vers la gauche (Z + 1, N − 1)', p: 'β⁺ : 1 case vers le bas et 1 case vers la droite (Z − 1, N + 1)' }[k];
+  updDesUI();
+}
+function fillSel() {
+  $('d-sel').innerHTML = EXEMPLES[des.k].map(([A, Z]) => `<option value="${A}-${Z}">${NAMES[Z]} ${A}</option>`).join('');
+}
+$('d-type').onclick = e => { const b = e.target.closest('button'); if (!b) return; des.k = b.dataset.k; fillSel(); const [A, Z] = EXEMPLES[des.k][0]; setDes(des.k, A, Z); };
+$('d-sel').onchange = e => { const [A, Z] = e.target.value.split('-').map(Number); setDes(des.k, A, Z); };
+function updDesUI() {
+  $('d-t').value = Math.round(des.t * 1000);
+  $('d-play').textContent = des.playing ? '❚❚ Pause' : des.t >= 1 ? '↻ Rejouer' : des.t > 0 ? '▶ Reprendre' : '▶ Lancer';
+}
+$('d-play').onclick = () => { if (des.t >= 1) des.t = 0; des.playing = !des.playing; updDesUI(); };
+$('d-reset').onclick = () => { des.t = 0; des.playing = false; updDesUI(); };
+$('d-t').oninput = e => { des.t = e.target.value / 1000; des.playing = false; updDesUI(); };
+
+const spriteCache = new Map();
+function sprite(color, r) {
+  const k = color + '|' + Math.round(r * 10);
+  if (spriteCache.has(k)) return spriteCache.get(k);
+  const s = Math.ceil(r * 2 + 4), c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d'), cx = s / 2;
+  const gr = g.createRadialGradient(cx - r * .35, cx - r * .35, r * .1, cx, cx, r);
+  gr.addColorStop(0, mix(color, '#ffffff', .55)); gr.addColorStop(.55, color); gr.addColorStop(1, mix(color, '#000000', .35));
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cx, r, 0, 7); g.fill();
+  spriteCache.set(k, c); return c;
+}
+function hex(c) { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); }
+function mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join(''); }
+
+function drawDes(time) {
+  const g = gD, W = des.W, H = des.H, t = des.t, k = des.k, N = des.nuc;
+  if (!g || !N) return;
+  g.clearRect(0, 0, W, H);
+  const cP = css('--proton'), cN = css('--neutron'), muted = css('--muted'), text = css('--text');
+  const R = Math.min(H * .3, 30 * Math.cbrt(N.A) * Math.min(1, H / 420));
+  const rn = R / Math.cbrt(N.A) * 1.05;
+  let cx = W * .4, cy = H * .5;
+  // phases
+  const tEmit = k === 'a' ? .3 : .42;
+  const recoil = k === 'a' ? ease(clamp((t - tEmit) / (1 - tEmit), 0, 1)) * W * .04 : 0;
+  cx -= recoil;
+  const shake = t > .05 && t < tEmit ? Math.sin(time / 30) * 1.5 * Math.sin(Math.PI * (t - .05) / (tEmit - .05)) : 0;
+  // particules et nucléons
+  const items = [];
+  const exitX = W - 50, exitY = k === 'a' ? cy : cy - H * .32;
+  let partPos = null;
+  N.pts.forEach(q => {
+    const jig = .025 * Math.sin(time / 400 + q.ph);
+    let x = cx + (q.x + jig) * R + shake, y = cy + (q.y + jig * .7) * R, z = q.z;
+    let col = q.p ? cP : cN;
+    if (q.sel && k === 'a') {
+      const c0x = cx + R + rn * 1.3, c0y = cy, c1x = exitX;
+      const tx = q.off[0] * rn * 1.15, ty = q.off[1] * rn * 1.15;
+      const p1 = ease(clamp((t - .08) / (tEmit - .08), 0, 1));
+      const p2 = clamp((t - tEmit) / (1 - tEmit), 0, 1), p2e = p2 * p2 * (3 - 2 * p2);
+      const ccx = lerp(c0x, c1x, p2e) + recoil, ccy = c0y;
+      x = lerp(x, ccx + tx, p1); y = lerp(y, ccy + ty, p1); z = lerp(z, 1 + q.off[2], p1);
+      if (p1 > .95) partPos = { x: ccx + recoil * 0, y: ccy };
+    }
+    if (q.sel && k !== 'a') {
+      const p = clamp((t - .3) / .14, 0, 1);
+      const from = k === 'm' ? cN : cP, to = k === 'm' ? cP : cN;
+      col = mix(from, to, p);
+      if (t > .08 && t < tEmit + .1) items.push({ glow: true, x, y, z: z + .01, r: rn * (1.6 + .25 * Math.sin(time / 90)) });
+      q._x = x; q._y = y;
+    }
+    items.push({ x, y, z, col, r: rn });
+  });
+  items.sort((a, b) => a.z - b.z);
+  items.forEach(it => {
+    if (it.glow) { g.save(); g.strokeStyle = css('--step'); g.lineWidth = 3; g.globalAlpha = .9; g.beginPath(); g.arc(it.x, it.y, it.r, 0, 7); g.stroke(); g.restore(); return; }
+    const r = it.r * (1 + it.z * .08), sp = sprite(it.col, r);
+    g.drawImage(sp, it.x - sp.width / 2, it.y - sp.height / 2);
+  });
+  // électron / positon
+  if (k !== 'a') {
+    const q = N.pts.find(p => p.sel);
+    const p = clamp((t - tEmit) / (1 - tEmit), 0, 1);
+    if (t >= tEmit - .02 && q._x !== undefined) {
+      const sx = q._x, sy = q._y, ex = exitX, ey = exitY;
+      const pe = p;
+      const x = lerp(sx, ex, pe), y = lerp(sy, ey, pe);
+      const col = k === 'm' ? css('--electron') : css('--positron');
+      g.save(); g.strokeStyle = col; g.globalAlpha = .45; g.lineWidth = 2; g.setLineDash([4, 5]);
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(x, y); g.stroke(); g.restore();
+      const sp = sprite(col, Math.max(6, rn * .45)); g.drawImage(sp, x - sp.width / 2, y - sp.height / 2);
+      partPos = { x, y };
+      g.save(); g.fillStyle = col; g.font = '700 15px system-ui,sans-serif'; g.textAlign = 'center';
+      g.fillText(k === 'm' ? 'électron e⁻' : 'positon e⁺', x, y - 16); g.restore();
+    }
+  } else if (partPos && t > tEmit) {
+    drawNucLabel(g, partPos.x, partPos.y + rn * 2.6 + 14, 4, 2, 'He', 20, css('--step'));
+    g.save(); g.fillStyle = css('--step'); g.font = '700 14px system-ui,sans-serif'; g.textAlign = 'center';
+    g.fillText('particule α', partPos.x, partPos.y - rn * 2.2 - 6); g.restore();
+  }
+  // rayonnement γ
+  if ($('d-gamma').checked && t > .72) {
+    const p = clamp((t - .72) / .28, 0, 1), col = css('--gamma');
+    const x0 = cx - R * .6, y0 = cy - R * .6, L = Math.min(W * .25, cx - 60, (y0 - 50) / .68) * p;
+    g.save(); g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath();
+    for (let s = 0; s <= L; s += 2) { const ang = -2.4, px = x0 + Math.cos(ang) * s, py = y0 + Math.sin(ang) * s, w = Math.sin(s / 5) * 6; g.lineTo(px - Math.sin(ang) * w, py + Math.cos(ang) * w); }
+    g.stroke(); g.fillStyle = col; g.font = '700 18px system-ui,sans-serif';
+    g.fillText('γ', x0 + Math.cos(-2.4) * L - 18, y0 + Math.sin(-2.4) * L); g.restore();
+  }
+  // étiquettes
+  const after = t >= tEmit;
+  const o = after ? des.fils : des.o;
+  drawNucLabel(g, cx, cy + R + 44, o.A, o.Z, SYM[o.Z], 30, text);
+  g.save(); g.fillStyle = muted; g.font = '600 14px system-ui,sans-serif'; g.textAlign = 'center';
+  g.fillText(`${NAMES[o.Z]} ${o.A} : ${o.Z} protons, ${o.A - o.Z} neutrons`, cx, cy + R + 70);
+  g.textAlign = 'left'; g.font = '700 15px system-ui,sans-serif';
+  g.fillText(t === 0 ? 'Avant : noyau père' : !after ? 'Désintégration…' : 'Après : noyau fils + particule émise', 14, 24);
+  if (k !== 'a' && t > .25 && t < .75) {
+    g.font = '600 14px system-ui,sans-serif'; g.fillStyle = css('--step');
+    g.fillText(k === 'm' ? 'Un neutron devient un proton' : 'Un proton devient un neutron', 14, 46);
+  }
+  g.restore();
+}
+
+function drawMini() {
+  const g = gM, W = WM, o = des.o, f = des.fils;
+  if (!g || !o) return;
+  g.clearRect(0, 0, W, W);
+  const n = 7, m = 30, s = (W - m - 6) / n;
+  const N0 = o.N - 4, Z0 = o.Z - 4; // fenêtre : N0 + 1 … N0 + 7
+  const X = N => m + (N - N0 - .5) * s, Y = Z => W - m - (Z - Z0 - .5) * s;
+  g.font = '600 11px system-ui,sans-serif'; g.fillStyle = css('--muted'); g.textAlign = 'center';
+  for (let i = 0; i < n; i++) {
+    g.fillText(N0 + i + 1, X(N0 + i + 1), W - m + 14);
+    g.save(); g.textAlign = 'right'; g.fillText(Z0 + i + 1, m - 4, Y(Z0 + i + 1) + 4); g.restore();
+  }
+  g.font = '700 12px system-ui,sans-serif';
+  g.fillText('N', W - 8, W - 4); g.fillText('Z', 8, 12);
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) {
+    const N = N0 + i, Z = Z0 + j, q = get(Z, N);
+    const x = X(N) - s / 2 + 1, y = Y(Z) - s / 2 + 1;
+    g.fillStyle = q ? catColor(q) : 'transparent';
+    g.globalAlpha = (q === o || q === f) ? 1 : .35;
+    if (q) g.fillRect(x, y, s - 2, s - 2);
+    g.globalAlpha = 1;
+    if (q && (q === o || q === f)) {
+      g.strokeStyle = css('--text'); g.lineWidth = 2; g.strokeRect(x, y, s - 2, s - 2);
+      g.fillStyle = textOn(q); g.font = `700 ${Math.round(s * .3)}px system-ui,sans-serif`; g.textAlign = 'center';
+      g.fillText(SYM[Z], X(N), Y(Z) + s * .12);
+    }
+  }
+  const p = des.t > 0 ? ease(clamp(des.t / .9, 0, 1)) : 1;
+  arrow(g, X(o.N), Y(o.Z), lerp(X(o.N), X(f.N), p), lerp(Y(o.Z), Y(f.Z), p), 3, css('--accent'));
+}
+
+/* =====================================================================
+   2. DIAGRAMME (N, Z)
+   ===================================================================== */
+const CATS = ['st', 'a', 'm', 'p', 'f', 'q', 'n', 'c', 'u'];
+let COL = {};
+function readColors() { CATS.forEach(c => COL[c] = css('--c-' + c)); COL.line = css('--line'); }
+const HLB = [[1, '< 1 s', '#4b1d6b'], [3600, '1 s à 1 h', '#6f3aa0'], [86400 * 365.25, '1 h à 1 an', '#2f78c4'], [YEAR * 1e6, '1 an à 1 million d\'années', '#2aa198'], [Infinity, '> 1 million d\'années', '#86c440']];
+function catColor(o) {
+  if (nz.color === 'hl' && !o.stable) {
+    if (o.hl === null) return COL.u;
+    for (const b of HLB) if (o.hl < b[0]) return b[2];
+  }
+  return COL[o.cat];
+}
+function lum(c) { const [r, g, b] = hex(c.startsWith('#') ? c : '#888888'); return (.299 * r + .587 * g + .114 * b) / 255; }
+function textOn(o) { return lum(catColor(o)) > .55 ? '#1c2333' : '#ffffff'; }
+
+const nz = { s: 6, ox: 0, oy: 0, W: 1000, H: 720, color: 'mode', nat: false, sel: null, hover: null, chain: [], undo: [], ready: false, auto: null };
+const cvZ = $('cv-nz'); let gZ;
+const ML = 44, MB = 30;
+function fitAll() {
+  const sx = (nz.W - ML - 10) / (NMAX + 2), sy = (nz.H - MB - 10) / (ZMAX + 2);
+  nz.s = Math.min(sx, sy); nz.ox = ML + 4; nz.oy = nz.H - MB - 4;
+}
+const sMin = () => Math.min((nz.W - ML - 10) / (NMAX + 2), (nz.H - MB - 10) / (ZMAX + 2)) * .8;
+function zoomAt(px, py, f) {
+  const s2 = clamp(nz.s * f, sMin(), 90);
+  const Nf = (px - nz.ox) / nz.s, Zf = (nz.oy - py) / nz.s;
+  nz.s = s2; nz.ox = px - Nf * s2; nz.oy = py + Zf * s2;
+}
+function centerOn(o, s) {
+  if (s) nz.s = s;
+  nz.ox = (nz.W + ML) / 2 - (o.N + .5) * nz.s; nz.oy = (nz.H - MB) / 2 + (o.Z + .5) * nz.s;
+}
+const cellX = N => nz.ox + N * nz.s, cellY = Z => nz.oy - (Z + 1) * nz.s;
+const ctrX = N => nz.ox + (N + .5) * nz.s, ctrY = Z => nz.oy - (Z + .5) * nz.s;
+function cellAt(px, py) { const N = Math.floor((px - nz.ox) / nz.s), Z = Math.floor((nz.oy - py) / nz.s); return get(Z, N); }
+
+function drawNZ(time) {
+  const g = gZ, W = nz.W, H = nz.H, s = nz.s;
+  if (!g) return;
+  g.clearRect(0, 0, W, H);
+  const text = css('--text'), muted = css('--muted');
+  // grille
+  const N0 = Math.max(0, Math.floor((0 - nz.ox) / s)), N1 = Math.min(NMAX + 1, Math.ceil((W - nz.ox) / s));
+  const Z0 = Math.max(0, Math.floor((nz.oy - H) / s)), Z1 = Math.min(ZMAX + 1, Math.ceil(nz.oy / s));
+  const step = s >= 14 ? 1 : s >= 6 ? 5 : 10;
+  g.strokeStyle = css('--grid'); g.lineWidth = 1; g.beginPath();
+  for (let N = Math.ceil(N0 / step) * step; N <= N1; N += step) { const x = Math.round(cellX(N)) + .5; g.moveTo(x, 0); g.lineTo(x, H - MB); }
+  for (let Z = Math.ceil(Z0 / step) * step; Z <= Z1; Z += step) { const y = Math.round(nz.oy - Z * s) + .5; g.moveTo(ML, y); g.lineTo(W, y); }
+  g.stroke();
+  // carrés
+  const gap = s >= 6 ? Math.min(2, s * .08) : 0;
+  LIST.forEach(o => {
+    if (o.N < N0 - 1 || o.N > N1 || o.Z < Z0 - 1 || o.Z > Z1) return;
+    const x = cellX(o.N), y = cellY(o.Z);
+    g.fillStyle = catColor(o); g.fillRect(x + gap / 2, y + gap / 2, s - gap, s - gap);
+  });
+  if (nz.nat) {
+    g.strokeStyle = css('--step'); g.lineWidth = Math.max(1, Math.min(3, s * .12));
+    LIST.forEach(o => { if (o.ab === null) return; const x = cellX(o.N), y = cellY(o.Z); if (x > W || y > H || x < -s || y < -s) return; g.strokeRect(x + gap / 2 + .5, y + gap / 2 + .5, s - gap - 1, s - gap - 1); });
+  }
+  // droite N = Z
+  const m = Math.min(ZMAX, NMAX) + 1;
+  g.save(); g.strokeStyle = COL.line; g.lineWidth = Math.max(1.5, Math.min(3, s * .12)); g.globalAlpha = s >= 16 ? .55 : .9;
+  g.beginPath(); g.moveTo(nz.ox, nz.oy); g.lineTo(nz.ox + m * s, nz.oy - m * s); g.stroke();
+  const lx = nz.ox + 44 * s, ly = nz.oy - 44 * s;
+  g.translate(lx, ly); g.rotate(-Math.PI / 4); g.fillStyle = COL.line; g.font = '700 14px system-ui,sans-serif'; g.textAlign = 'center';
+  g.fillText('N = Z', 0, -8); g.restore();
+  // texte dans les carrés
+  if (s >= 16) {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    LIST.forEach(o => {
+      if (o.N < N0 - 1 || o.N > N1 || o.Z < Z0 - 1 || o.Z > Z1) return;
+      const x = ctrX(o.N), y = ctrY(o.Z); g.fillStyle = textOn(o);
+      if (s < 30) { g.font = `600 ${Math.round(s * .42)}px system-ui,sans-serif`; g.fillText(SYM[o.Z], x, y + 1); }
+      else {
+        g.font = `600 ${Math.round(s * .24)}px system-ui,sans-serif`; g.fillText(o.A, x, y - s * .22);
+        g.font = `700 ${Math.round(s * .3)}px system-ui,sans-serif`; g.fillText(SYM[o.Z], x, y + s * .06);
+        if (s >= 52) { g.font = `500 ${Math.round(s * .14)}px system-ui,sans-serif`; g.fillText(o.stable ? 'stable' : hlTxt(o.hl).replace(/<[^>]+>/g, '').replace(' d\'années', ' a').replace('jours', 'j').replace(' ans', ' a'), x, y + s * .32); }
+      }
+    });
+    g.textBaseline = 'alphabetic';
+  }
+  // chaîne
+  const ch = nz.chain;
+  for (let i = 1; i < ch.length; i++) {
+    const a = ch[i - 1].o, b = ch[i].o;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3;
+    arrow(g, ctrX(a.N), ctrY(a.Z), ctrX(b.N), ctrY(b.Z), Math.max(2.5, Math.min(5, s * .14)), css('--accent'));
+    g.restore();
+  }
+  ch.forEach((c, i) => { const x = cellX(c.o.N), y = cellY(c.o.Z); g.strokeStyle = css('--accent'); g.lineWidth = 2; g.strokeRect(x + 1, y + 1, s - 2, s - 2); });
+  // noyau choisi : flèches vers ses fils + noyau qui se déplace
+  const o = nz.sel;
+  if (o) {
+    const x = cellX(o.N), y = cellY(o.Z);
+    g.save(); g.strokeStyle = text; g.lineWidth = 3; g.strokeRect(x - 1.5, y - 1.5, s + 3, s + 3); g.restore();
+    const ms = o.modes.filter(mm => MOVE[mm.k]);
+    ms.forEach(mm => {
+      const d = daughter(o, mm.k), main = mm === o.main;
+      const col = COL[{ M: 'm', P: 'p' }[mm.k] || mm.k];
+      const w = main ? Math.max(3, Math.min(6, s * .16)) : 2;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4;
+      arrow(g, ctrX(o.N), ctrY(o.Z), ctrX(d.N), ctrY(d.Z), w, col, main ? null : [5, 4]);
+      g.restore();
+      if (main) {
+        const p = ((time / 1400) % 1), pe = ease(clamp(p / .75, 0, 1));
+        const px = lerp(ctrX(o.N), ctrX(d.N), pe), py = lerp(ctrY(o.Z), ctrY(d.Z), pe);
+        const r = Math.max(5, Math.min(s * .32, 14));
+        g.save(); g.globalAlpha = p > .9 ? (1 - p) * 10 : 1; g.fillStyle = col; g.strokeStyle = text; g.lineWidth = 2;
+        g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.stroke(); g.restore();
+        const dx = cellX(d.N), dy = cellY(d.Z);
+        g.save(); g.setLineDash([4, 3]); g.strokeStyle = text; g.lineWidth = 2; g.strokeRect(dx - 1, dy - 1, s + 2, s + 2); g.restore();
+      }
+    });
+  }
+  // survol
+  const h = nz.hover;
+  if (h && !nz.drag) {
+    const lbl = `${NAMES[h.Z]} ${h.A} · ${h.stable ? 'stable' : (h.main ? MODE_SHORT[h.main.k] : '?') + ' · ' + hlTxt(h.hl).replace(/<sup>/, '^').replace(/<[^>]+>/g, '')}`;
+    g.font = '600 13px system-ui,sans-serif';
+    const w = g.measureText(lbl).width + 14;
+    let bx = ctrX(h.N) + s * .6 + 6, by = ctrY(h.Z) - 30;
+    if (bx + w > W - 4) bx = ctrX(h.N) - s * .6 - 6 - w;
+    by = clamp(by, 4, H - MB - 30);
+    g.fillStyle = css('--surface'); g.strokeStyle = css('--border'); g.lineWidth = 1;
+    g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 24, 6) : g.rect(bx, by, w, 24); g.fill(); g.stroke();
+    g.fillStyle = text; g.textAlign = 'left'; g.fillText(lbl, bx + 7, by + 16);
+    const x = cellX(h.N), y = cellY(h.Z); g.strokeStyle = text; g.lineWidth = 1.5; g.strokeRect(x, y, s, s);
+  }
+  // axes
+  const band = css('--canvas');
+  g.fillStyle = band; g.globalAlpha = .92; g.fillRect(0, 0, ML, H); g.fillRect(0, H - MB, W, MB); g.globalAlpha = 1;
+  g.strokeStyle = css('--border'); g.beginPath(); g.moveTo(ML + .5, 0); g.lineTo(ML + .5, H - MB + .5); g.lineTo(W, H - MB + .5); g.stroke();
+  g.fillStyle = muted; g.font = '600 11px system-ui,sans-serif';
+  const tick = s >= 26 ? 1 : s >= 12 ? 2 : s >= 5 ? 10 : 20;
+  g.textAlign = 'center';
+  for (let N = Math.ceil(N0 / tick) * tick; N <= N1; N += tick) { const x = ctrX(N); if (x > ML + 6 && x < W - 4) g.fillText(N, x, H - MB + 13); }
+  g.textAlign = 'right';
+  for (let Z = Math.ceil(Z0 / tick) * tick; Z <= Z1; Z += tick) {
+    const y = ctrY(Z); if (y < 8 || y > H - MB - 2) continue;
+    g.fillText(Z, ML - 4, y + 4 - (s >= 26 ? 5 : 0));
+    if (s >= 26 && SYM[Z]) { g.save(); g.font = '700 10px system-ui,sans-serif'; g.fillStyle = text; g.fillText(SYM[Z], ML - 4, y + 9); g.restore(); }
+  }
+  g.fillStyle = text; g.font = '700 13px system-ui,sans-serif'; g.textAlign = 'right';
+  g.fillText('N (neutrons) →', W - 8, H - 6);
+  g.save(); g.translate(12, (H - MB) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('Z (protons) →', 0, 0); g.restore();
+}
+
+function legend() {
+  if (nz.color === 'mode') {
+    $('nz-legend').innerHTML = CATS.filter(c => c !== 'c').map(c => `<span><i class="sw" style="background:${COL[c]}"></i>${c === 'st' ? 'stable' : c === 'u' ? 'mode inconnu' : CAT_TXT[c]}</span>`).join('') +
+      `<span><i class="sw" style="background:transparent;border:0;height:3px;border-top:3px solid ${COL.line}"></i>droite N = Z</span>`;
+  } else {
+    $('nz-legend').innerHTML = `<span><i class="sw" style="background:${COL.st}"></i>stable</span>` + HLB.map(b => `<span><i class="sw" style="background:${b[2]}"></i>demi-vie ${b[1]}</span>`).join('') + `<span><i class="sw" style="background:${COL.u}"></i>demi-vie inconnue</span>`;
+  }
+}
+$('nz-color').onchange = e => { nz.color = e.target.value; legend(); };
+$('nz-nat').onchange = e => { nz.nat = e.target.checked; };
+
+function card(o) {
+  if (!o) { $('nz-card').innerHTML = '<p class="small">Clique sur un carré du diagramme pour voir le noyau et la flèche de sa désintégration.</p>'; return; }
+  const nom = NAMES[o.Z];
+  let modes = '';
+  if (o.stable) modes = '<tr><td>Désintégration</td><td>aucune : noyau stable</td></tr>';
+  else if (!o.modes.length) modes = '<tr><td>Désintégration</td><td>inconnue</td></tr>';
+  else modes = o.modes.map((m, i) => `<tr><td>${i === 0 ? 'Désintégration' : ''}</td><td>${MODE_TXT[m.k]}${pctTxt(m)}</td></tr>`).join('');
+  let eqs = '';
+  if (o.main && PART[o.main.k]) {
+    const d = daughter(o, o.main.k);
+    eqs = `<div class="eqs">${nucO(o)} <span class="op">→</span> ${nucO(d)} + ${partH(o.main.k)}</div>`;
+  } else if (o.main && o.main.k === 'f') eqs = '<p class="small" style="margin-top:.4rem">Le noyau se casse tout seul en deux noyaux plus légers : pas de flèche simple.</p>';
+  let nat = '';
+  if (o.ab !== null) nat = `<tr><td>Dans la nature</td><td>${fr(o.ab, o.ab >= 10 ? 1 : o.ab >= 1 ? 2 : 4).replace(/,?0+$/, '')} % des atomes ${de(nom)}${nom.toLowerCase()}</td></tr>`;
+  let note = '';
+  if (!o.stable && o.hl && o.hl > YEAR * 1e10) note = `<p class="small" style="margin:.3rem 0 0">Sa demi-vie est bien plus grande que l'âge de l'Univers (13,8 milliards d'années) : en pratique, il ne se désintègre presque jamais.</p>`;
+  $('nz-card').innerHTML = `<div class="big">${nucO(o)}</div><p class="nom">${nom} ${o.A}</p>
+    <table><tr><td>Protons Z</td><td>${o.Z}</td></tr><tr><td>Neutrons N</td><td>${o.N}</td></tr><tr><td>Nucléons A</td><td>${o.A}</td></tr>
+    <tr><td>Demi-vie</td><td>${o.stable ? '—' : hlTxt(o.hl)}</td></tr>${nat}${modes}</table>${eqs}${note}`;
+}
+
+/* ---------- chaîne ---------- */
+function snapshot() { nz.undo.push(nz.chain.slice()); if (nz.undo.length > 60) nz.undo.shift(); }
+function hint(h) { $('nz-hint').innerHTML = h || ''; }
+function chainUI() {
+  const ch = nz.chain;
+  if (!ch.length) { $('nz-chain').innerHTML = '<p class="small" style="margin:0">Clique sur un noyau radioactif pour commencer, ou choisis une chaîne célèbre.</p>'; }
+  else {
+    let h = '<ol>';
+    ch.forEach((c, i) => {
+      if (i > 0) h += `<li><span class="ar">↓ <b>${MODE_SHORT[c.k]}</b> ${PART[c.k] ? '(émet ' + partH(c.k) + ')' : ''}</span></li>`;
+      h += `<li><span class="st">${nucO(c.o)} <span class="hl">${NAMES[c.o.Z].toLowerCase()} ${c.o.A}${c.o.stable ? ' · stable' : ' · ' + hlTxt(c.o.hl)}</span></span></li>`;
+    });
+    h += '</ol>';
+    const last = ch[ch.length - 1].o;
+    const cnt = {}; ch.slice(1).forEach(c => cnt[c.k] = (cnt[c.k] || 0) + 1);
+    const bil = Object.entries(cnt).map(([k, n]) => `${n} désintégration${n > 1 ? 's' : ''} ${MODE_SHORT[k]}`).join(', ');
+    if (ch.length > 1) h += `<p class="fin"><strong>Bilan :</strong> ${bil}.${last.stable ? ` <br><strong>${NAMES[last.Z]} ${last.A} est stable : la chaîne s'arrête.</strong>` : ''}</p>`;
+    $('nz-chain').innerHTML = h;
+    $('nz-chain').scrollTop = 1e6;
+  }
+  const last = ch.length ? ch[ch.length - 1].o : null;
+  const canNext = last && last.main && MOVE[last.main.k] && !daughter(last, last.main.k).ghost;
+  $('ch-next').disabled = !canNext; $('ch-auto').disabled = !canNext && !nz.auto;
+  $('ch-undo').disabled = !nz.undo.length; $('ch-clear').disabled = !ch.length;
+  $('ch-auto').textContent = nz.auto ? '❚❚ Arrêter' : '▶ Jusqu\'au bout';
+}
+function select(o, keepView) {
+  nz.sel = o; card(o);
+  if (o && !keepView) { const x = ctrX(o.N), y = ctrY(o.Z); if (x < ML + 20 || x > nz.W - 20 || y < 20 || y > nz.H - MB - 20) centerOn(o); }
+}
+function startChain(o) { snapshot(); nz.chain = [{ o, k: null }]; select(o, true); chainUI(); }
+function stepTo(d, k) { snapshot(); nz.chain.push({ o: d, k }); select(d, false); chainUI(); }
+function clickNuc(o) {
+  stopAuto();
+  const ch = nz.chain, last = ch.length ? ch[ch.length - 1].o : null;
+  if (last && o === last) { select(o, true); return; }
+  if (last) {
+    const m = last.modes.find(mm => MOVE[mm.k] && daughter(last, mm.k) === o);
+    if (m) {
+      stepTo(o, m.k);
+      hint(o.stable ? `Bravo : ${NAMES[o.Z].toLowerCase()} ${o.A} est stable, la chaîne est terminée.` : `Bien : ${NAMES[last.Z].toLowerCase()} ${last.A} donne ${NAMES[o.Z].toLowerCase()} ${o.A} par désintégration ${MODE_SHORT[m.k]}. Clique maintenant sur le noyau au bout de la nouvelle flèche.`);
+      return;
+    }
+  }
+  startChain(o);
+  if (o.stable) hint(`${NAMES[o.Z]} ${o.A} est stable : il ne se désintègre pas. Choisis un carré coloré.`);
+  else if (o.main && MOVE[o.main.k]) hint(`${last && ch.length > 1 ? 'Ce noyau n\'est pas un fils du précédent : nouvelle chaîne. ' : ''}La flèche montre où va ${NAMES[o.Z].toLowerCase()} ${o.A}. Clique sur le carré au bout de la flèche (bordure en pointillés).`);
+  else hint(`${NAMES[o.Z]} ${o.A} se désintègre par ${o.main ? MODE_TXT[o.main.k] : 'un mode inconnu'} : pas de flèche simple à suivre ici.`);
+}
+function next() {
+  const last = nz.chain[nz.chain.length - 1]?.o;
+  if (!last || !last.main || !MOVE[last.main.k]) return false;
+  const d = daughter(last, last.main.k); if (d.ghost) return false;
+  stepTo(d, last.main.k);
+  hint(d.stable ? `${NAMES[d.Z]} ${d.A} est stable : fin de la chaîne.` : '');
+  return !d.stable;
+}
+function stopAuto() { if (nz.auto) { clearInterval(nz.auto); nz.auto = null; chainUI(); } }
+$('ch-next').onclick = () => { stopAuto(); next(); };
+$('ch-auto').onclick = () => {
+  if (nz.auto) { stopAuto(); return; }
+  if (!next()) return;
+  nz.auto = setInterval(() => { if (!next()) stopAuto(); }, 900); chainUI();
+};
+$('ch-undo').onclick = () => { stopAuto(); if (!nz.undo.length) return; nz.chain = nz.undo.pop(); const l = nz.chain[nz.chain.length - 1]; select(l ? l.o : null, false); hint(''); chainUI(); };
+$('ch-clear').onclick = () => { stopAuto(); snapshot(); nz.chain = []; select(null); hint(''); chainUI(); };
+
+const PRESETS = [[238, 92, 'Uranium 238'], [235, 92, 'Uranium 235'], [232, 90, 'Thorium 232'], [222, 86, 'Radon 222'], [14, 6, 'Carbone 14'], [18, 9, 'Fluor 18'], [60, 27, 'Cobalt 60']];
+$('nz-presets').innerHTML = PRESETS.map(([A, Z, t]) => `<button type="button" data-a="${A}" data-z="${Z}">${t}</button>`).join('');
+$('nz-presets').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const o = getA(+b.dataset.a, +b.dataset.z);
+  stopAuto(); startChain(o); centerOn(o, Math.max(nz.s, o.A > 100 ? 22 : 34));
+  hint(`Départ : ${NAMES[o.Z].toLowerCase()} ${o.A}. Clique sur le carré au bout de la flèche, ou sur « Désintégration suivante ».`);
+};
+
+/* ---------- recherche ---------- */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function chercher(q) {
+  q = q.trim(); if (!q) return null;
+  const num = q.match(/\d+/); if (!num) return null;
+  const A = +num[0];
+  const txt = q.replace(/\d+/g, ' ').replace(/[-_]/g, ' ').trim();
+  let Z = SYM.findIndex(s => s && s.toLowerCase() === txt.toLowerCase());
+  if (Z <= 0) Z = SYM.findIndex(s => s === txt);
+  if (Z <= 0) Z = NAMES.findIndex(n => n && norm(n) === norm(txt));
+  if (Z <= 0) Z = NAMES.findIndex(n => n && txt.length >= 3 && norm(n).startsWith(norm(txt)));
+  if (Z <= 0) return null;
+  return getA(A, Z) || { miss: true, A, Z };
+}
+function go() {
+  const r = chercher($('nz-q').value);
+  if (!r) { hint('Je ne trouve pas ce noyau. Écris par exemple « U 238 », « carbone 14 » ou « Pb-206 ».'); return; }
+  if (r.miss) { hint(`Le noyau ${NAMES[r.Z].toLowerCase()} ${r.A} n'a jamais été observé.`); return; }
+  clickNuc(r); centerOn(r, Math.max(nz.s, 30));
+}
+$('nz-go').onclick = go;
+$('nz-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+
+/* ---------- zoom et déplacement ---------- */
+$('z-in').onclick = () => zoomAt((nz.W + ML) / 2, (nz.H - MB) / 2, 1.6);
+$('z-out').onclick = () => zoomAt((nz.W + ML) / 2, (nz.H - MB) / 2, 1 / 1.6);
+$('z-all').onclick = () => fitAll();
+$('z-sel').onclick = () => { if (nz.sel) centerOn(nz.sel, Math.max(nz.s, 30)); };
+const ptrs = new Map(); let pinch = null, downAt = null, moved = false;
+function pos(e) { const r = cvZ.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+cvZ.addEventListener('pointerdown', e => {
+  cvZ.setPointerCapture(e.pointerId); const p = pos(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 1) { downAt = { ...p, ox: nz.ox, oy: nz.oy }; moved = false; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: nz.s }; moved = true; }
+});
+cvZ.addEventListener('pointermove', e => {
+  const p = pos(e);
+  if (!ptrs.has(e.pointerId)) { nz.hover = cellAt(p.x, p.y) || null; return; }
+  ptrs.set(e.pointerId, p);
+  if (ptrs.size === 2 && pinch) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d / nz.s); return;
+  }
+  if (downAt && (moved || Math.hypot(p.x - downAt.x, p.y - downAt.y) > 5)) {
+    moved = true; nz.drag = true; cvZ.classList.add('drag');
+    nz.ox = downAt.ox + p.x - downAt.x; nz.oy = downAt.oy + p.y - downAt.y;
+  }
+});
+function up(e) {
+  const p = pos(e);
+  if (ptrs.size === 1 && !moved && downAt) { const o = cellAt(p.x, p.y); if (o) clickNuc(o); }
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (!ptrs.size) { downAt = null; nz.drag = false; cvZ.classList.remove('drag'); }
+}
+cvZ.addEventListener('pointerup', up);
+cvZ.addEventListener('pointercancel', up);
+cvZ.addEventListener('pointerleave', () => { nz.hover = null; });
+cvZ.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * .0018)); }, { passive: false });
+cvZ.addEventListener('keydown', e => {
+  const k = e.key, d = 40;
+  if (k === '+' || k === '=') zoomAt((nz.W + ML) / 2, (nz.H - MB) / 2, 1.3);
+  else if (k === '-') zoomAt((nz.W + ML) / 2, (nz.H - MB) / 2, 1 / 1.3);
+  else if (k === 'ArrowLeft') nz.ox += d; else if (k === 'ArrowRight') nz.ox -= d;
+  else if (k === 'ArrowUp') nz.oy += d; else if (k === 'ArrowDown') nz.oy -= d;
+  else return;
+  e.preventDefault();
+});
+
+/* =====================================================================
+   EXERCICES
+   ===================================================================== */
+const FATHERS = {
+  a: [[238, 92], [235, 92], [234, 92], [232, 90], [230, 90], [226, 88], [224, 88], [222, 86], [220, 86], [218, 84], [214, 84], [210, 84], [241, 95], [239, 94], [238, 94], [237, 93], [212, 84], [211, 83]],
+  m: [[3, 1], [14, 6], [32, 15], [60, 27], [90, 38], [90, 39], [131, 53], [137, 55], [210, 82], [210, 83], [214, 82], [234, 90], [228, 88], [99, 43], [24, 11], [59, 26]],
+  p: [[18, 9], [11, 6], [13, 7], [15, 8], [22, 11], [26, 13], [68, 31], [38, 19], [82, 37], [30, 15]]
+};
+Object.entries(FATHERS).forEach(([k, l]) => l.forEach(([A, Z]) => { const o = getA(A, Z); console.assert(o && o.main && o.main.k === k, 'mode principal inattendu', A, Z, o && o.main); }));
+const pickF = k => { const [A, Z] = Exo.pick(FATHERS[k]); return getA(A, Z); };
+const KTXT = { a: 'α', m: 'β⁻', p: 'β⁺' };
+const RAPPEL = `<p>Lois de conservation (lois de Soddy) : la somme des nombres de masse A et la somme des numéros atomiques Z se conservent.</p>
+  <p>Particule α : ${nucH(4, 2, 'He')} · électron (β⁻) : ${nucH(0, -1, 'e')} · positon (β⁺) : ${nucH(0, 1, 'e')}.</p>`;
+function symChoices(Z) { const c = Exo.shuffle([Z - 2, Z - 1, Z + 1, Z + 2].filter(z => z > 0 && SYM[z])).slice(0, 3); c.push(Z); return Exo.shuffle(c); }
+
+const TYPES = [
+  { id: 'fils', label: 'Trouver le noyau fils', rappel: RAPPEL, gen() {
+    const k = Exo.pick(['a', 'a', 'm', 'm', 'p']), o = pickF(k), d = daughter(o, k), P = PART[k];
+    const ch = symChoices(d.Z);
+    return {
+      enonce: `<p>Le noyau ${de(NAMES[o.Z])}${NAMES[o.Z].toLowerCase()} ${o.A} subit une désintégration <strong>${KTXT[k]}</strong>. Complète l'équation :</p>
+        <div class="eq">${nucO(o)}<span class="op">→</span>${nucH('A', 'Z', 'X')}<span class="op">+</span>${partH(k)}</div>`,
+      questions: [
+        { label: '1. Nombre de masse A du noyau fils :', rep: d.A, entier: true },
+        { label: '2. Numéro atomique Z du noyau fils :', rep: d.Z, entier: true },
+        { label: '3. Symbole X du noyau fils :', choix: ch.map(z => `${SYM[z]} (Z = ${z})`), rep: ch.indexOf(d.Z) }
+      ],
+      correction: Exo.texte('1.', `Conservation du nombre de masse : ${o.A} = A + ${P.A}, donc <strong>A = ${d.A}</strong>.`) +
+        Exo.texte('2.', `Conservation du numéro atomique : ${o.Z} = Z + (${String(P.Z).replace('-', '−')}), donc <strong>Z = ${d.Z}</strong>.`) +
+        Exo.texte('3.', `L'élément de numéro atomique ${d.Z} est ${de(NAMES[d.Z])}${NAMES[d.Z].toLowerCase()} : <strong>X = ${SYM[d.Z]}</strong>.<div class="eq">${nucO(o)}<span class="op">→</span>${nucO(d)}<span class="op">+</span>${partH(k)}</div>`)
+    };
+  } },
+  { id: 'type', label: 'Reconnaître le type', rappel: RAPPEL, gen() {
+    const k = Exo.pick(['a', 'm', 'p']), o = pickF(k), d = daughter(o, k), P = PART[k];
+    return {
+      enonce: `<p>On donne l'équation d'une désintégration, où la particule émise est notée ${nucH('a', 'z', 'Y')} :</p>
+        <div class="eq">${nucO(o)}<span class="op">→</span>${nucO(d)}<span class="op">+</span>${nucH('a', 'z', 'Y')}</div>`,
+      questions: [
+        { label: '1. Nombre de masse a de la particule :', rep: P.A, entier: true },
+        { label: '2. Numéro atomique z de la particule (il peut être négatif) :', rep: P.Z, entier: true },
+        { label: '3. Type de désintégration :', choix: ['α', 'β⁻', 'β⁺'], rep: ['a', 'm', 'p'].indexOf(k) }
+      ],
+      correction: Exo.texte('1.', `Conservation de A : ${o.A} = ${d.A} + a, donc <strong>a = ${P.A}</strong>.`) +
+        Exo.texte('2.', `Conservation de Z : ${o.Z} = ${d.Z} + z, donc <strong>z = ${String(P.Z).replace('-', '−')}</strong>.`) +
+        Exo.texte('3.', `La particule est ${partH(k)} : ${P.nom}. C'est une désintégration <strong>${KTXT[k]}</strong>.`)
+    };
+  } },
+  { id: 'diag', label: 'Sur le diagramme (N, Z)', rappel: RAPPEL + '<p>N = A − Z : nombre de neutrons.</p>', gen() {
+    const k = Exo.pick(['a', 'm', 'p']), o = pickF(k), d = daughter(o, k);
+    const dirs = ['2 cases vers le bas et 2 cases vers la gauche', '1 case vers le haut et 1 case vers la gauche', '1 case vers le bas et 1 case vers la droite'];
+    return {
+      enonce: `<p>Sur le diagramme (N, Z), le nombre de neutrons N est en abscisse et le nombre de protons Z en ordonnée. Le noyau ${nucO(o)} subit une désintégration <strong>${KTXT[k]}</strong>.</p>`,
+      questions: [
+        { label: '1. Nombre de neutrons N du noyau père :', rep: o.N, entier: true },
+        { label: '2. Nombre de neutrons N du noyau fils :', rep: d.N, entier: true },
+        { label: '3. Nombre de protons Z du noyau fils :', rep: d.Z, entier: true },
+        { label: '4. Sur le diagramme, le noyau se déplace de :', choix: dirs, rep: ['a', 'm', 'p'].indexOf(k) }
+      ],
+      correction: Exo.etape({ q: '1.', lit: 'N = A − Z', an: `N = ${o.A} − ${o.Z}`, res: `N = ${o.N}` }) +
+        Exo.texte('2. et 3.', `${k === 'a' ? 'La particule α emporte 2 protons et 2 neutrons' : k === 'm' ? 'Un neutron se transforme en proton' : 'Un proton se transforme en neutron'} : le noyau fils ${nucO(d)} a <strong>N = ${d.N}</strong> neutrons et <strong>Z = ${d.Z}</strong> protons.`) +
+        Exo.texte('4.', `N passe de ${o.N} à ${d.N} et Z de ${o.Z} à ${d.Z} : le noyau se déplace de <strong>${dirs[['a', 'm', 'p'].indexOf(k)]}</strong>. Tu peux le vérifier dans l'onglet 2.`)
+    };
+  } },
+  { id: 'chaine', label: 'Compter les désintégrations d\'une chaîne', rappel: RAPPEL + '<p>Une désintégration β⁻ ne change pas A : seules les α font baisser A.</p>', gen() {
+    const C = Exo.pick([[238, 92, 206, 82], [235, 92, 207, 82], [232, 90, 208, 82], [226, 88, 206, 82], [222, 86, 206, 82], [237, 93, 209, 83], [234, 92, 206, 82], [228, 88, 208, 82]]);
+    const [A0, Z0, A1, Z1] = C, na = (A0 - A1) / 4, nb = Z1 - (Z0 - 2 * na);
+    return {
+      enonce: `<p>Le noyau ${nucH(A0, Z0, SYM[Z0])} se transforme, par une suite de désintégrations α et β⁻, en un noyau stable ${nucH(A1, Z1, SYM[Z1])}.</p>
+        <p>On veut savoir combien de désintégrations de chaque type ont eu lieu.</p>`,
+      questions: [
+        { label: '1. Nombre de désintégrations α :', rep: na, entier: true },
+        { label: '2. Nombre de désintégrations β⁻ :', rep: nb, entier: true }
+      ],
+      correction: Exo.texte('1.', `Seules les désintégrations α changent A, de 4 à chaque fois. Conservation de A : ${A0} = ${A1} + 4 × n<sub>α</sub>, donc n<sub>α</sub> = (${A0} − ${A1}) / 4 = <strong>${na}</strong>.`) +
+        Exo.texte('2.', `Conservation de Z : ${Z0} = ${Z1} + 2 × n<sub>α</sub> + (−1) × n<sub>β</sub>, soit ${Z0} = ${Z1} + ${2 * na} − n<sub>β</sub>, donc n<sub>β</sub> = ${Z1} + ${2 * na} − ${Z0} = <strong>${nb}</strong>.<br>Tu peux vérifier en construisant la chaîne dans l'onglet 2 (bouton « Jusqu'au bout »).`)
+    };
+  } }
+];
+Exo.monter('exo', TYPES);
+
+/* =====================================================================
+   BOUCLE
+   ===================================================================== */
+function resize() {
+  readColors(); spriteCache.clear();
+  if (!$('sc-des').hidden) { const s = setupCanvas(cvD); gD = s.g; des.W = s.W; des.H = s.H; const m = setupCanvas(cvM); gM = m.g; WM = m.W; }
+  if (!$('sc-nz').hidden) {
+    const old = { W: nz.W, H: nz.H };
+    const s = setupCanvas(cvZ); gZ = s.g; nz.W = s.W; nz.H = s.H;
+    if (nz.ready) { nz.ox += (nz.W - old.W) / 2; nz.oy += (nz.H - old.H); }
+  }
+  legend();
+}
+window.addEventListener('resize', resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', resize);
+new MutationObserver(resize).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (tab === 1) {
+    if (des.playing) { des.t = Math.min(1, des.t + dt / 4.2); if (des.t >= 1) des.playing = false; updDesUI(); }
+    drawDes(now); drawMini();
+  } else drawNZ(now);
+  requestAnimationFrame(frame);
+}
+fillSel(); setDes('a', 238, 92);
+card(null); chainUI();
+setTab(location.hash === '#diagramme' ? 2 : 1);
+requestAnimationFrame(frame);
+window.__radio = { nz, des, centerOn, getA, select, LIST }; // pour les tests
+})();
+</script>
+</body>
+</html>
