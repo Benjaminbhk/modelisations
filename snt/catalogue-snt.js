@@ -23,5 +23,15 @@ window.CATALOGUE = (window.CATALOGUE || []).concat([
     mots: ["révision", "fiche", "routage", "DNS", "TCP", "IP", "pair à pair", "débit", "paquets"],
     statut: "en-ligne",
     niveau: "snt"
+  },
+  {
+    dossier: "snt/html-css",
+    titre: "Découvrir le HTML puis le CSS",
+    resume: "Parcours guidé en 13 étapes validées une à une : A · HTML (balises, imbrication, titres, listes, liens, squelette), B · CSS (sélecteurs, propriétés, valeurs), C · Synthèse (insérer une image pas à pas, relier le CSS, questions de résumé). Éditeur et aperçu en direct.",
+    theme: "web",
+    chapitre: "Thème 2 · Activité 2",
+    mots: ["HTML", "CSS", "balise", "page web", "CV", "sélecteur", "propriété", "img", "lien", "footer"],
+    statut: "en-ligne",
+    niveau: "snt"
   }
 ]);

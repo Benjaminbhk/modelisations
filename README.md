@@ -67,7 +67,7 @@ Pour ajouter une simulation : créer `nom-de-la-simulation/index.html` (avec le 
 
 La SNT a son propre espace, géré par le projet « SNT seconde », qui travaille directement dans ce dépôt. Pour ne jamais toucher aux fichiers de physique-chimie :
 
-- **Tout le contenu SNT va dans `snt/`** : une modélisation = un dossier `snt/<nom>/` avec `index.html` (autonome, sans dépendance) et `apercu.jpg` (vignette 16:9). Adresse publiée : `https://benjaminbhk.github.io/site-eleves-benjamin-barre/snt/<nom>/`.
+- **Tout le contenu SNT va dans `snt/`** : une modélisation = un dossier `snt/<nom>/` avec `index.html` (autonome, sans dépendance) et `apercu.jpg` (vignette 16:9). Adresse publiée : `https://benjaminbhk.github.io/modelisations/snt/<nom>/`.
 - **Le catalogue SNT est `snt/catalogue-snt.js`** (et non `catalogue.js`) : ajouter une entrée avec `dossier: "snt/<nom>"`, `niveau: "snt"`, `statut: "en-ligne"` et un `theme` parmi `internet`, `web`, `reseaux`, `donnees`, `localisation`, `embarque`, `photo`, `python` (définis dans `niveaux.js`). Le modèle de bloc est en tête du fichier. La carte apparaît alors sur `/snt/` et le compteur sur la page d'accueil.
 - Dans chaque page SNT : lien retour `<a class="crumb" href="../">← Simulations de SNT</a>`, pied de page « Réalisé par **Benjamin Barre** », et la section d'exercices courts corrigés en bas, sur fond coloré distinct (voir ci-dessous ; les styles communs s'appellent avec `../../commun/…` depuis `snt/<nom>/`).
 - Ajouter une ligne pour la modélisation dans le tableau « SNT » ci-dessous.
@@ -75,7 +75,8 @@ La SNT a son propre espace, géré par le projet « SNT seconde », qui travaill
 
 | Modélisation SNT | Lien |
 |---|---|
-| Fiche mémo : Internet (thème 1, révision + PDF) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/snt/fiche-memo-internet/ |
+| Fiche mémo : Internet (thème 1, révision + PDF) | https://benjaminbhk.github.io/modelisations/snt/fiche-memo-internet/ |
+| Découvrir le HTML puis le CSS (thème 2, activité 2 partie 1 : parcours à étapes validées) | https://benjaminbhk.github.io/modelisations/snt/html-css/ |
 
 ## Exercices (style commun)
 
