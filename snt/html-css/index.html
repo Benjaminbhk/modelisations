@@ -486,7 +486,7 @@ const ETAPES = [
       ${blocCss('img {\n  width: 120px;\n  border-radius: 50%;   /* coins arrondis : 50% donne un rond */\n}')}</li>
   </ol>
   <div class="key"><strong>Pour ton CV :</strong> pas d'image prise par lien sur un autre site (<code>src="https://…"</code>). Tu enregistres l'image, tu la ranges dans ton dossier <code>images</code> et tu l'appelles par un chemin relatif.</div>`,
-  consigne:`Suis les étapes : ajoute <b>les deux images</b> du dossier <code>images</code> (chemin relatif + <code>alt</code>), puis, dans le CSS, écris une règle <code>img</code> qui leur donne une <b>largeur</b> (<code>width</code>) de 150px au plus.`,
+  consigne:`Suis les étapes. Ta page est rangée comme dans le point 1 : à côté d'elle, le dossier <code>images</code> contient <b><code>avatar.svg</code></b> et <b><code>ordinateur.svg</code></b>.<br>1. Ajoute ces <b>deux images</b> : une balise <code>&lt;img&gt;</code> pour <code>avatar.svg</code> et une pour <code>ordinateur.svg</code>, chacune avec son chemin relatif (<code>images/…</code>) et un <code>alt</code>.<br>2. Dans le CSS, écris une règle <code>img</code> qui leur donne une <b>largeur</b> (<code>width</code>) de 150px au plus.`,
   html:'<h2>Ma photo</h2>\n', css:'body {\n  font-family: Verdana, sans-serif;\n}\n',
   checks:[
     { txt:'Étape 2 : deux balises <code>img</code> avec un attribut <code>src</code>', test:c=> [...c.doc.querySelectorAll('img')].filter(i=>i.getAttribute('src')).length>=2 || "Il faut deux balises <code>&lt;img src=\"…\" alt=\"…\"&gt;</code>." },
@@ -502,16 +502,17 @@ const ETAPES = [
 { id:'lien', partie:'SYN', titre:'Relier la page à son style et à ses images',
   cours:`<p>Sur un vrai site, le HTML et le CSS sont dans <b>deux fichiers séparés</b>. La page appelle sa feuille de style dans le <code>head</code>, avec la balise orpheline <code>&lt;link&gt;</code> :</p>
   ${bloc('<link rel="stylesheet" href="style.css">')}
-  <p><code>href</code> contient le <b>chemin relatif</b> du fichier CSS, depuis la page, exactement comme pour une image. Voici comment ton CV sera rangé :</p>
-  <pre class="code">mon-cv/
-├── cv.html
+  <p><code>href</code> contient le <b>chemin relatif</b> du fichier CSS, depuis la page, exactement comme pour une image. On reprend la structure de l'étape précédente, avec en plus la feuille de style :</p>
+  <pre class="code">mon-site/
+├── index.html
 ├── style.css
 └── images/
-    └── photo.jpg</pre>`,
-  consigne:`Complète les deux lignes de <code>cv.html</code> avec les bons chemins relatifs, puis clique sur « Vérifier ».`,
+    ├── avatar.svg
+    └── ordinateur.svg</pre>`,
+  consigne:`Dans <code>index.html</code>, complète les deux lignes avec les bons chemins relatifs : la première relie la page à <code>style.css</code>, la seconde affiche l'image <code>avatar.svg</code>. Puis clique sur « Vérifier ».`,
   champs:[
-    { avant:'&lt;link rel="stylesheet" href="', apres:'"&gt;', ok:v=>/^(\.\/)?style\.css$/.test(v), aide:"cv.html et style.css sont dans le même dossier : le chemin, c'est simplement le nom du fichier." },
-    { avant:'&lt;img src="', apres:'" alt="Ma photo"&gt;', ok:v=>/^(\.\/)?images\/photo\.jpg$/.test(v), aide:"Depuis cv.html, on entre dans le dossier images, puis on prend photo.jpg (séparateur : /)." }
+    { avant:'&lt;link rel="stylesheet" href="', apres:'"&gt;', ok:v=>/^(\.\/)?style\.css$/.test(v), aide:"index.html et style.css sont dans le même dossier : le chemin, c'est simplement le nom du fichier." },
+    { avant:'&lt;img src="', apres:'" alt="Mon avatar"&gt;', ok:v=>/^(\.\/)?images\/avatar\.svg$/.test(v), aide:"Depuis index.html, on entre dans le dossier images, puis on prend avatar.svg (séparateur : /)." }
   ],
   quiz:[
     { q:'Ton CV s\'affiche sans aucune couleur ni police : que vérifier d\'abord ?', ch:['Que la balise <code>&lt;link&gt;</code> est dans le <code>head</code> avec le bon chemin vers le CSS','Que les images sont en <code>.jpg</code>','Que la page a un <code>h1</code>'], r:0,
