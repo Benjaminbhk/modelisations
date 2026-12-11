@@ -64,7 +64,7 @@ pre.code .bad{background:var(--ko-soft);color:var(--ko);border-radius:3px}
 table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.4rem 0}
 th,td{border:1px solid var(--border);padding:.3rem .5rem;text-align:left;vertical-align:top}
 th{background:var(--accent-soft)}
-td code{white-space:nowrap}
+td code{overflow-wrap:anywhere} @media (min-width:700px){ td code{white-space:nowrap} }
 
 /* ---------- barre des étapes ---------- */
 .rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
@@ -87,6 +87,19 @@ td code{white-space:nowrap}
 .ed-tit .lang{font-family:ui-monospace,Consolas,monospace;color:var(--accent)}
 textarea.ed{width:100%;min-height:210px;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:.6rem .7rem;
   background:var(--code-bg);color:var(--text);font-size:.92rem;line-height:1.5;tab-size:2;white-space:pre;overflow:auto}
+/* numéros de ligne à gauche de l'éditeur, lignes en erreur surlignées */
+.ed-zone{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:10px;background:var(--code-bg);overflow:hidden}
+.ed-zone:focus-within{outline:3px solid var(--accent);outline-offset:1px}
+.ed-num{flex:none;min-width:2.6em;padding:.6rem .45rem .6rem .3rem;margin:0;text-align:right;color:var(--muted);font-family:ui-monospace,Consolas,monospace;
+  font-size:.92rem;line-height:1.5;overflow:hidden;user-select:none;border-right:1px solid var(--border);white-space:pre}
+.ed-num span{display:block;border-radius:4px;padding:0 .15em}
+.ed-num span.ko{background:var(--ko);color:var(--surface);font-weight:800}
+.ed-champ{position:relative;flex:1;min-width:0;display:flex}
+.ed-zone textarea.ed{border:0;border-radius:0;background:transparent;position:relative;z-index:1;outline:none}
+.ed-marques{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ed-marques div{position:absolute;left:0;right:0;background:var(--ko-soft);border-top:1px dashed var(--ko);border-bottom:1px dashed var(--ko)}
+button.ligne{min-height:0;padding:0 .4em;margin:0 .1em 0 0;font:inherit;font-weight:800;font-size:.85rem;border-radius:6px;
+  background:var(--ko);color:var(--surface);border:0;cursor:pointer;vertical-align:baseline}
 textarea.ed.css{min-height:180px}
 .apercu{display:flex;flex-direction:column;min-width:0}
 .apercu iframe{flex:1;min-height:300px;width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
@@ -208,24 +221,32 @@ const blocCss = src => `<pre class="code">${esc(src).replace(/\/\*[\s\S]*?\*\//g
 /* ---------- contrôle des balises : toutes fermées, bien imbriquées ---------- */
 const ORPHELINES = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
 function balises(src){
-  const s = src.replace(/<!--[\s\S]*?-->/g, m => ' '.repeat(m.length));
+  // Chaque erreur indique la ligne concernée (« Ligne 2 : … ») ; « lignes » = lignes à surligner dans l'éditeur.
+  const s = src.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '));
   const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g, pile = [], err = [];
+  const ligneDe = i => s.slice(0, i).split('\n').length;
+  const L = n => `<button type="button" class="ligne" data-ligne="${n}" title="Aller à la ligne ${n} dans l'éditeur">Ligne ${n}</button> :`;
+  const ajoute = (n, txt, autres) => err.push({ ligne:n, lignes:[n, ...(autres||[])], txt:`${L(n)} ${txt}` });
   let m;
   while((m = re.exec(s))){
-    const ferme = m[1] === '/', t = m[2].toLowerCase();
-    if(ORPHELINES.has(t)){ if(ferme) err.push(`<code>&lt;/${t}&gt;</code> n'existe pas : <code>&lt;${t}&gt;</code> est une balise orpheline, elle ne se ferme pas.`); continue; }
-    if(!ferme){ if(!m[3]) pile.push(t); continue; }
-    if(pile.length && pile[pile.length-1] === t){ pile.pop(); continue; }
-    const i = pile.lastIndexOf(t);
-    if(i < 0){ err.push(`<code>&lt;/${t}&gt;</code> ferme une balise qui n'a jamais été ouverte.`); continue; }
+    const ferme = m[1] === '/', t = m[2].toLowerCase(), n = ligneDe(m.index);
+    if(ORPHELINES.has(t)){ if(ferme) ajoute(n, `<code>&lt;/${t}&gt;</code> n'existe pas : <code>&lt;${t}&gt;</code> est une balise orpheline, elle ne se ferme pas.`); continue; }
+    if(!ferme){ if(!m[3]) pile.push({ t, n }); continue; }
+    if(pile.length && pile[pile.length-1].t === t){ pile.pop(); continue; }
+    const i = pile.map(o => o.t).lastIndexOf(t);
+    if(i < 0){ ajoute(n, `<code>&lt;/${t}&gt;</code> ferme une balise qui n'a jamais été ouverte.`); continue; }
     const dedans = pile[pile.length-1];
-    err.push(`Imbrication : <code>&lt;${dedans}&gt;</code> a été ouverte après <code>&lt;${t}&gt;</code>, il faut donc écrire <code>&lt;/${dedans}&gt;</code> avant <code>&lt;/${t}&gt;</code>.`);
+    const ou = dedans.n === n ? 'sur cette même ligne' : `à la ligne ${dedans.n}`;
+    ajoute(n, `il faut écrire <code>&lt;/${dedans.t}&gt;</code> avant <code>&lt;/${t}&gt;</code>. En effet, <code>&lt;${dedans.t}&gt;</code> a été ouverte ${ou}, après <code>&lt;${t}&gt;</code> : on doit donc la refermer en premier.`, [dedans.n]);
     pile.length = i;
   }
-  pile.forEach(t => err.push(`<code>&lt;${t}&gt;</code> est ouverte mais jamais fermée : il manque <code>&lt;/${t}&gt;</code>.`));
-  return err;
+  pile.forEach(o => ajoute(o.n, `<code>&lt;${o.t}&gt;</code> est ouverte mais jamais fermée : il manque <code>&lt;/${o.t}&gt;</code>.`));
+  return err.sort((a, b) => a.ligne - b.ligne);
 }
-const CHK_BALISES = { txt:'Toutes les balises ouvertes sont fermées, dans le bon ordre', test: c => { const e = balises(c.html); return e.length ? e.slice(0,3).join('<br>') : true; } };
+const CHK_BALISES = { txt:'Toutes les balises ouvertes sont fermées, dans le bon ordre', balises:true,
+  test: c => { const e = balises(c.html); if (!e.length) return true;
+    const reste = e.length - 3;
+    return e.slice(0,3).map(x => x.txt).join('<br>') + (reste > 0 ? `<br>… et ${reste} autre${reste>1?'s':''} erreur${reste>1?'s':''}, en rouge dans les numéros de ligne.` : ''); } };
 
 /* ---------- outils pour les vérifications (dans le document de l'aperçu) ---------- */
 const txt = el => (el && el.textContent || '').trim();
@@ -585,6 +606,32 @@ function majApercu(){
 let minuteur;
 const majPlusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(majApercu, 250); };
 
+/* ---------- éditeur : numéros de ligne + lignes en erreur surlignées ---------- */
+const zoneEd = ta => `<div class="ed-zone"><div class="ed-num" aria-hidden="true"></div><div class="ed-champ"><div class="ed-marques" aria-hidden="true"></div>${ta}</div></div>`;
+let marquesHtml = null;   // null : rien à surligner (avant la 1re vérification, ou étape sans contrôle des balises)
+function majLignes(t, enErreur){
+  const zone = t.closest('.ed-zone'); if(!zone) return;
+  const nb = t.value.split('\n').length, ko = new Set(enErreur || []);
+  zone.querySelector('.ed-num').innerHTML = Array.from({length:nb}, (_, k) => `<span${ko.has(k+1)?' class="ko"':''}>${k+1}</span>`).join('');
+  const cs = getComputedStyle(t), lh = parseFloat(cs.lineHeight) || 1.5*parseFloat(cs.fontSize), haut = parseFloat(cs.paddingTop);
+  zone.querySelector('.ed-marques').innerHTML = [...ko].filter(n => n <= nb).map(n => `<div style="top:${haut + (n-1)*lh - t.scrollTop}px;height:${lh}px"></div>`).join('');
+  zone.querySelector('.ed-num').scrollTop = t.scrollTop;
+}
+function majToutesLignes(){
+  const h = $('#ed-html'), c = $('#ed-css');
+  if (h) majLignes(h, marquesHtml === null ? [] : (marquesHtml = balises(h.value).flatMap(x => x.lignes)));
+  if (c) majLignes(c, []);
+}
+function allerLigne(n){
+  const t = $('#ed-html'); if(!t) return;
+  const l = t.value.split('\n'), debut = l.slice(0, n-1).reduce((a, x) => a + x.length + 1, 0);
+  t.focus({preventScroll:true}); t.setSelectionRange(debut, debut + (l[n-1] || '').length);
+  const lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
+  t.scrollTop = Math.max(0, (n-3)*lh); t.scrollLeft = 0;
+  t.closest('.ed-zone').scrollIntoView({behavior:'smooth', block:'nearest'});
+  majToutesLignes();
+}
+
 /* ---------- affichage d'une étape ---------- */
 function quizHTML(e){
   return (e.quiz||[]).map((q,i)=>`<div class="qcm${i?' cache':''}" data-q="${i}"><p class="q">${i+1}. ${q.q}</p>${q.ch.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}"> <span>${c}</span></label>`).join('')}<p class="pourquoi" hidden></p></div>`).join('');
@@ -603,15 +650,15 @@ function afficher(){
   const e = ETAPES[vue], i = vue, fait = S.fait.includes(e.id);
   const code = S.codes[e.id] || {};
   const aCode = e.html !== undefined, aCss = e.css !== undefined;
-  essais = 0;
+  essais = 0; marquesHtml = null;
   box.innerHTML = `<h2><span class="partie">${({HTML:'A · HTML',CSS:'B · CSS',SYN:'C · Synthèse'})[e.partie]}</span><span class="num">${i+1}</span> ${e.titre}</h2>
     ${e.cours}
     ${e.consigne?`<div class="consigne"><b>À toi.</b> ${e.consigne}</div>`:''}
     ${aCode?`<div class="atelier"><div class="eds">
         <div class="ed-box"><label class="ed-tit" for="ed-html"><span>Éditeur <span class="lang">HTML</span></span><button type="button" class="ghost" id="reset" style="min-height:32px;padding:.15rem .6rem;font-size:.82rem">↺ Code de départ</button></label>
-        <textarea class="ed" id="ed-html" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Écris ton code HTML ici…">${esc(code.html ?? e.html)}</textarea></div>
+        ${zoneEd('<textarea class="ed" id="ed-html" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Écris ton code HTML ici…">'+esc(code.html ?? e.html)+'</textarea>')}</div>
         ${aCss?`<div class="ed-box"><label class="ed-tit" for="ed-css"><span>Éditeur <span class="lang">CSS</span></span></label>
-        <textarea class="ed css" id="ed-css" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(code.css ?? e.css)}</textarea></div>`:''}
+        ${zoneEd('<textarea class="ed css" id="ed-css" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off">'+esc(code.css ?? e.css)+'</textarea>')}</div>`:''}
       </div><div class="apercu"><p class="ed-tit"><span>Aperçu (ce qu'affiche le navigateur)</span></p>
         <iframe id="apercu" title="Aperçu de ton code" sandbox="allow-same-origin"></iframe></div></div>`:''}
     ${e.champs?`<div>${e.champs.map((c,k)=>`<div class="champ"><span>${c.avant}</span><input type="text" id="ch${k}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Chemin ${k+1}"><span>${c.apres}</span></div><p class="hint" id="ach${k}" hidden></p>`).join('')}</div>`:''}
@@ -627,9 +674,12 @@ function afficher(){
   if (aCode){
     ['#ed-html','#ed-css'].forEach(s => { const t = $(s); if(!t) return;
       t.addEventListener('input', majPlusTard);
+      t.addEventListener('input', majToutesLignes);
+      t.addEventListener('scroll', majToutesLignes);
       t.addEventListener('keydown', ev => { if(ev.key==='Tab' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey){ ev.preventDefault(); const a=t.selectionStart, b=t.selectionEnd; t.setRangeText('  ', a, b, 'end'); majPlusTard(); } });
     });
-    $('#reset').onclick = ev => { ev.preventDefault(); if(!confirm('Revenir au code de départ de cette étape ? Ton code sera effacé.')) return; $('#ed-html').value = e.html; if($('#ed-css')) $('#ed-css').value = e.css; majApercu(); };
+    $('#reset').onclick = ev => { ev.preventDefault(); if(!confirm('Revenir au code de départ de cette étape ? Ton code sera effacé.')) return; $('#ed-html').value = e.html; if($('#ed-css')) $('#ed-css').value = e.css; majToutesLignes(); majApercu(); };
+    majToutesLignes();
     majApercu();
   }
   $('#verif').onclick = verifier;
@@ -682,6 +732,7 @@ async function verifier(){
   });
   if (e.quiz && !tout && !lignes.some(l=>l.includes('class="ko"'))) lignes.push(`<li class="ko">✗ Réponds juste à chaque question : la suivante s'ouvre quand la précédente est juste.</li>`);
   $('#checks').innerHTML = lignes.join('');
+  if ($('#ed-html') && (e.checks||[]).some(k => k.balises)) { marquesHtml = []; majToutesLignes(); }
   const m = $('#msg');
   if (tout){
     m.className = 'msg ok'; m.textContent = vue === ETAPES.length-1 ? 'Tout est juste ! Le parcours est terminé.' : 'Tout est juste ! Étape validée : tu peux passer à la suivante.';
@@ -697,10 +748,12 @@ async function verifier(){
 }
 
 document.addEventListener('click', ev => {
+  const l = ev.target.closest('button.ligne'); if (l) { allerLigne(+l.dataset.ligne); return; }
   const b = ev.target.closest('[data-pas]'); if (!b || b.disabled) return;
   vue = +b.dataset.pas; afficher();
 });
 afficher();
+window.addEventListener('resize', majToutesLignes);
 // Étapes déjà validées sur cet appareil (par exemple avant l'ouverture dans le site) : on les signale aussi.
 S.fait.forEach(signaler);
 })();
