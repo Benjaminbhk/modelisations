@@ -463,14 +463,21 @@ function bilan(el){
     <li>Un astre situé à N années-lumière est vu tel qu'il était il y a N années : <b>voir loin, c'est voir dans le passé</b>.</li>
     <li>L'Univers est surtout fait de vide : les distances entre les étoiles sont immenses par rapport à leur taille.</li>
   </ul></div>
-  <p class="reg">Note ton score et ton badge dans ton cahier sous le « À retenir ». Tu peux recommencer la mission pour améliorer ton score.</p>
+  <p class="reg">Note ton score et ton badge dans ton cahier sous le « À retenir ». Si tu fais la mission depuis le site du labo, ton professeur voit ta progression et ton meilleur score. Tu peux recommencer la mission pour l'améliorer.</p>
   <div class="suite"><button class="ghost" id="recommencer">Recommencer la mission</button></div>`;
   $("#recommencer").onclick = () => { if (confirm("Effacer ta progression et recommencer la mission ?")) { ETAT = { etape:0, faites:[], pts:{}, rep:{} }; sauver(); aller(0); majScore(); } };
 }
 
 /* ---------------- navigation ---------------- */
 QUESTIONS_TOTAL = ETAPES.reduce((a,e)=>a+e.q.length,0);
+/* Dans le site élèves (page /modelisation), la progression est envoyée à la page pour le suivi du professeur.
+   Seule, la page ne fait rien de plus (pas de cadre parent). */
+function signaler(){
+  try { if (window.parent !== window) window.parent.postMessage({ source:"modelisation", app:"mission-hong-kong-univers", type:"progression",
+    etapes: ETAT.faites.length, pts: totalPts(), total: MAXPTS() }, "*"); } catch(e) {}
+}
 function majScore(){
+  signaler();
   const p = totalPts(), m = MAXPTS(), n = Math.round(5 * p / m);
   $("#sc-pts").textContent = `${p} point${p>1?"s":""} sur ${m}`;
   $("#sc-et").textContent = "★".repeat(n) + "☆".repeat(5-n);
