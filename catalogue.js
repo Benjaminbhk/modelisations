@@ -262,6 +262,16 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "mission-hong-kong-univers",
+    titre: "Mission : un message de Hong Kong",
+    resume: "Activité-jeu en 7 étapes (environ 1 h) : envoyer un message de Tsim Sha Tsui jusqu'aux galaxies. Kilomètre, unité astronomique et année-lumière, placer les planètes en ua, maquette du système solaire, durée du trajet de la lumière, calcul de l'année-lumière, voir dans le passé, choisir la bonne unité. Points, badge et « À retenir ».",
+    theme: "matiere-4",
+    niveau: "quatrieme",
+    chapitre: "Système solaire et univers",
+    mots: ["unité astronomique", "année-lumière", "kilomètre", "conversions", "vitesse de la lumière", "système solaire", "galaxie", "voir dans le passé", "activité"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "vitesse-lumiere",
     titre: "La vitesse de la lumière",
     resume: "Envoyer un éclair de lumière vers la Lune, les planètes et les étoiles avec une horloge en temps réel, découvrir l'année-lumière, mesurer la distance d'un orage avec le décalage entre l'éclair et le tonnerre, et comprendre que voir loin, c'est voir dans le passé (une étoile qui bouge, vue avec retard). Exercices corrigés.",

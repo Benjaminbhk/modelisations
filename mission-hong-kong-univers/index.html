@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission : un message de Hong Kong</title>
+<meta name="description" content="Activité-jeu (4e) : envoyer un message de Hong Kong jusqu'aux galaxies. Kilomètre, unité astronomique, année-lumière, conversions, vitesse de la lumière et regarder dans le passé.">
+<script src="../commun/integre.js"></script>
+<style>
+:root{
+  --bg:#f3f4fb; --surface:#ffffff; --text:#1b2033; --muted:#5a6278; --border:#dde1ee;
+  --accent:#4b3fd0; --accent-soft:#ecebfd; --accent-ink:#ffffff;
+  --ok:#1f8a52; --ok-soft:#e3f5ea; --ko:#c0392b; --ko-soft:#fbe9e7; --gold:#c98a00;
+  --space:#0d1230; --space2:#1b2257; --star:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f121b; --surface:#171b27; --text:#e6e8f2; --muted:#9aa2b8; --border:#2a3043;
+    --accent:#a79dff; --accent-soft:#262250; --accent-ink:#14111f;
+    --ok:#5fd08f; --ok-soft:#173323; --ko:#ff8a7a; --ko-soft:#3a1b18; --gold:#f2c14e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f121b; --surface:#171b27; --text:#e6e8f2; --muted:#9aa2b8; --border:#2a3043;
+  --accent:#a79dff; --accent-soft:#262250; --accent-ink:#14111f;
+  --ok:#5fd08f; --ok-soft:#173323; --ko:#ff8a7a; --ko-soft:#3a1b18; --gold:#f2c14e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 22px}
+.scene h2{margin:0 0 .3rem;font-size:1.3rem}
+.scene h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
+button{font:inherit;font-weight:600;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text]{font:inherit;padding:.45rem .6rem;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);width:11em}
+/* carte de progression */
+.carte{display:flex;gap:6px;flex-wrap:wrap;margin:.6rem 0 1rem;padding:0;list-style:none}
+.carte li{flex:1 1 120px}
+.carte button{width:100%;text-align:left;background:var(--bg);color:var(--text);border-color:var(--border);font-size:.85rem;line-height:1.25;padding:.45rem .6rem}
+.carte button b{display:block;font-size:.95rem}
+.carte button[aria-current="step"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.carte button.fait{background:var(--ok-soft);border-color:var(--ok)}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-weight:700}
+.score .etoiles{color:var(--gold);letter-spacing:2px}
+/* documents et questions */
+.doc{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:.6rem .85rem;margin:.7rem 0}
+.doc p{margin:.25rem 0}
+.q{border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;margin:.7rem 0;background:var(--bg)}
+.q .enonce{margin:0 0 .45rem;font-weight:600}
+.q .choix{display:flex;flex-wrap:wrap;gap:6px}
+.q .choix button{background:var(--surface);color:var(--text);border-color:var(--border);font-weight:500}
+.q .choix button.bon{background:var(--ok-soft);border-color:var(--ok);color:var(--text)}
+.q .choix button.bon:disabled{opacity:1;font-weight:700}
+.q .choix button.faux{background:var(--ko-soft);border-color:var(--ko);color:var(--text)}
+.q form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{margin:.45rem 0 0;padding:.4rem .6rem;border-radius:8px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--text);border-left:4px solid var(--ok)}
+.fb.ko{background:var(--ko-soft);color:var(--text);border-left:4px solid var(--ko)}
+.fb.info{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.suite{margin-top:1rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cache{display:none}
+/* visuels */
+.barres{display:grid;gap:6px;margin:.6rem 0}
+.barre{display:grid;grid-template-columns:12em 1fr 9em;gap:8px;align-items:center;font-size:.9rem}
+.barre i{display:block;height:16px;border-radius:5px;background:var(--accent);min-width:2px;transition:width .8s}
+.barre span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.ciel{background:radial-gradient(ellipse at 30% 20%,var(--space2),var(--space));border-radius:12px}
+.reg{font-size:.9rem;color:var(--muted)}
+.paires{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paires .col{display:flex;flex-direction:column;gap:6px}
+.paires button{background:var(--surface);color:var(--text);border-color:var(--border);font-weight:500;text-align:left}
+.paires button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.paires button.ok{background:var(--ok-soft);border-color:var(--ok)}
+.paires button.ko{background:var(--ko-soft);border-color:var(--ko)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:.6rem}
+.tri button{min-height:56px}
+.carteTri{font-size:1.15rem;font-weight:700;text-align:center;padding:1rem;border:2px dashed var(--accent);border-radius:12px;margin:.6rem 0;min-height:4.2em;display:flex;align-items:center;justify-content:center}
+.retenir{border:2px solid var(--accent);border-radius:12px;padding:.6rem 1rem;margin:.8rem 0;background:var(--surface)}
+.retenir h3{margin-top:.3rem}
+.badge{font-size:3rem;text-align:center;margin:.3rem 0}
+.horloge{font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:700;color:var(--accent)}
+.cibles{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.cibles button{background:var(--surface);color:var(--text);border-color:var(--border);font-weight:500}
+.cibles button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+footer{max-width:1040px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:700px){
+  .barre{grid-template-columns:7.5em 1fr 6.5em;font-size:.8rem}
+  .paires{grid-template-columns:1fr}
+  .tri{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Mission : un message de Hong Kong</h1>
+    <a class="crumb" href="../quatrieme/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Tu es opérateur ou opératrice radio d'une station installée sur le port de Victoria. Ta mission : envoyer un message
+  de plus en plus loin, de Tsim Sha Tsui jusqu'aux autres galaxies. À chaque étape, il te faudra une meilleure unité de distance.
+  Compte environ <b>une heure</b>. Ta progression est gardée sur cet appareil : tu peux t'arrêter et reprendre plus tard.</p>
+
+  <section class="scene" aria-label="Progression de la mission">
+    <div class="score"><span id="sc-pts">0 point</span><span class="etoiles" id="sc-et" aria-label="étoiles"></span><span id="sc-fin" class="reg"></span></div>
+    <ol class="carte" id="carte"></ol>
+  </section>
+
+  <section class="scene" id="etape" aria-live="polite"></section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Distances moyennes arrondies ; tailles des astres non à l'échelle.</span></footer>
+
+<script>
+"use strict";
+/* ---------------- outils ---------------- */
+const $ = s => document.querySelector(s);
+const CLE = "mission-hk-v1";
+let ETAT = { etape:0, faites:[], pts:{}, rep:{} };
+try { const x = JSON.parse(localStorage.getItem(CLE)); if (x && typeof x === "object") ETAT = Object.assign(ETAT, x); } catch(e) {}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(ETAT)); } catch(e) {} };
+const nf = (x, d=0) => x.toLocaleString("fr-FR", {maximumFractionDigits:d}).replace(/ /g," ");
+/* lit un nombre écrit par un élève : « 150 000 000 », « 1,5e8 », « 1,5 x 10^8 », « 1,5×10⁸ » */
+function lireNombre(s){
+  s = String(s).trim().toLowerCase().replace(/[   ]/g,"").replace(/,/g,".").replace(/[×*]/g,"x").replace(/−/g,"-");
+  const sup = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"};
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => "^" + [...m].map(c=>sup[c]).join(""));
+  let m = s.match(/^(-?\d*\.?\d+)x10\^?(-?\d+)$/); if (m) return parseFloat(m[1]) * 10 ** +m[2];
+  m = s.match(/^10\^(-?\d+)$/); if (m) return 10 ** +m[1];
+  m = s.match(/^(-?\d*\.?\d+)e(-?\d+)$/); if (m) return parseFloat(m[1]) * 10 ** +m[2];
+  m = s.match(/^-?\d*\.?\d+$/); if (m) return parseFloat(s);
+  return NaN;
+}
+/* points : 2 si juste du premier coup, 1 si juste au deuxième essai, 0 ensuite */
+function noter(id, essai){ if (ETAT.pts[id] === undefined){ ETAT.pts[id] = essai === 1 ? 2 : essai === 2 ? 1 : 0; sauver(); majScore(); } }
+const totalPts = () => Object.values(ETAT.pts).reduce((a,b)=>a+b,0);
+const MAXPTS = () => QUESTIONS_TOTAL * 2;
+let QUESTIONS_TOTAL = 0;
+
+/* une question QCM */
+function qcm(parent, id, enonce, choix, bon, expl, apres){
+  const d = document.createElement("div"); d.className = "q";
+  d.innerHTML = `<p class="enonce">${enonce}</p><div class="choix">${choix.map((c,i)=>`<button type="button" data-i="${i}">${c}</button>`).join("")}</div><div class="fbz"></div>`;
+  parent.appendChild(d);
+  let essai = 0; const fini = () => ETAT.rep[id] === true;
+  const montrer = juste => { d.querySelector(".fbz").innerHTML = `<p class="fb ${juste?"ok":"ko"}">${juste?"Juste ! ":"Pas encore. "}${juste?expl:"Relis bien et réessaie."}</p>`; };
+  const finir = () => { d.querySelectorAll(".choix button").forEach(b=>{ b.disabled = true; if (+b.dataset.i === bon) b.classList.add("bon"); }); montrer(true); if (apres) apres(); };
+  if (fini()) { finir(); return d; }
+  d.querySelectorAll(".choix button").forEach(b => b.onclick = () => {
+    essai++;
+    if (+b.dataset.i === bon){ noter(id, essai); ETAT.rep[id] = true; sauver(); finir(); verifierEtape(); }
+    else { b.classList.add("faux"); b.disabled = true; montrer(false); }
+  });
+  return d;
+}
+/* une question à réponse numérique (tolérance relative tol) */
+function num(parent, id, enonce, val, unite, tol, expl, aide){
+  const d = document.createElement("div"); d.className = "q";
+  d.innerHTML = `<p class="enonce">${enonce}</p><form><input type="text" inputmode="decimal" autocomplete="off" aria-label="Ta réponse"> <span>${unite}</span> <button>Vérifier</button></form><div class="fbz"></div>`;
+  parent.appendChild(d);
+  const inp = d.querySelector("input"), f = d.querySelector("form"), z = d.querySelector(".fbz");
+  let essai = 0;
+  const finir = () => { inp.value = ETAT.rep[id + "_v"] || inp.value; inp.disabled = true; f.querySelector("button").disabled = true; z.innerHTML = `<p class="fb ok">Juste ! ${expl}</p>`; };
+  if (ETAT.rep[id] === true) { finir(); return d; }
+  f.onsubmit = e => {
+    e.preventDefault(); const v = lireNombre(inp.value);
+    if (!isFinite(v)) { z.innerHTML = `<p class="fb ko">Écris un nombre, par exemple 1 500 ou 1,5.</p>`; return; }
+    essai++;
+    if (Math.abs(v - val) <= tol * Math.abs(val)) { noter(id, essai); ETAT.rep[id] = true; ETAT.rep[id + "_v"] = inp.value; sauver(); finir(); verifierEtape(); }
+    else z.innerHTML = `<p class="fb ko">Pas encore.${essai >= 2 && aide ? " Coup de pouce : " + aide : " Vérifie ton calcul et l'unité demandée."}</p>`;
+  };
+  return d;
+}
+/* l'étape est finie quand toutes ses questions sont justes */
+let QIDS = [];
+function verifierEtape(){
+  if (QIDS.length && QIDS.every(id => ETAT.rep[id] === true)) {
+    const n = ETAT.etape;
+    if (!ETAT.faites.includes(n)) { ETAT.faites.push(n); sauver(); majCarte(); }
+    const s = $("#suite"); if (s) s.classList.remove("cache");
+  }
+}
+
+/* ---------------- les étapes ---------------- */
+const ETAPES = [];
+const etape = (titre, court, q, f) => ETAPES.push({ titre, court, q, f });
+
+/* 1. À l'échelle de Hong Kong */
+etape("Étape 1 · À l'échelle de Hong Kong", "Le kilomètre", ["e1a","e1b","e1c","e1d"], el => {
+  el.innerHTML = `<h2>Étape 1 · À l'échelle de Hong Kong</h2>
+  <p>Premier essai radio : ton message traverse le port. Sur Terre, on mesure les distances en <b>mètres (m)</b> et en <b>kilomètres (km)</b>.</p>
+  <div class="doc"><p><b>1 km = 1 000 m.</b></p><p>Traversée du Star Ferry, de Tsim Sha Tsui à Central : environ <b>1 km</b>.<br>
+  Vol Hong Kong → Paris : environ <b>9 600 km</b>. Tour de la Terre : <b>40 000 km</b>. Distance Terre → Lune : <b>384 000 km</b>.</p></div>
+  <p>Compare ces distances sur le même dessin :</p>
+  <div class="barres" id="b1"></div>
+  <p class="reg">Le Star Ferry et le vol pour Paris sont devenus presque invisibles à côté de la Lune : pour l'espace, il va falloir changer d'échelle.</p>
+  <div id="qs"></div>`;
+  const D = [["Star Ferry",1],["Hong Kong → Paris",9600],["Tour de la Terre",40000],["Terre → Lune",384000]];
+  $("#b1").innerHTML = D.map(([n,v])=>`<div class="barre"><span>${n}</span><i style="width:0" data-w="${100*v/384000}"></i><span>${nf(v)} km</span></div>`).join("");
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll("#b1 i").forEach(i=>i.style.width=i.dataset.w+"%"),60));
+  const qs = $("#qs");
+  num(qs,"e1a","1. La traversée du Star Ferry fait environ 1 km. Combien de mètres ?",1000,"m",0,"1 km = 1 000 m.");
+  num(qs,"e1b","2. Combien de fois faut-il faire le tour de la Terre pour parcourir la distance Terre → Lune ? (arrondis à l'unité)",10,"fois",0.06,"384 000 ÷ 40 000 ≈ 9,6, donc environ 10 tours de la Terre.","divise 384 000 par 40 000.");
+  num(qs,"e1c","3. Combien d'allers simples Hong Kong → Paris faut-il pour aller jusqu'à la Lune ? (arrondis à l'unité)",40,"vols",0.06,"384 000 ÷ 9 600 = 40 vols.","divise 384 000 par 9 600.");
+  qcm(qs,"e1d","4. Un avion de ligne vole à environ 900 km/h. Combien de temps lui faudrait-il pour aller sur la Lune ?",
+    ["environ 4 heures","environ 18 jours","environ 1 an","environ 400 ans"],1,
+    "t = d ÷ v = 384 000 ÷ 900 ≈ 427 h, soit environ 18 jours. Et la Lune est notre plus proche voisine !");
+});
+
+/* 2. L'unité astronomique */
+const PLA = [["Mercure",58,0.39,"#a8a29e",5],["Vénus",108,0.72,"#e0b25b",7],["Terre",150,1,"#3b82f6",7],["Mars",228,1.52,"#d9622b",6],
+             ["Jupiter",778,5.2,"#c99a6b",13],["Saturne",1430,9.5,"#e3c37a",12],["Uranus",2870,19.2,"#7dd3e8",10],["Neptune",4500,30,"#4466e0",10]];
+etape("Étape 2 · L'unité astronomique", "L'unité astronomique", ["e2place","e2a","e2b","e2c"], el => {
+  el.innerHTML = `<h2>Étape 2 · L'unité astronomique</h2>
+  <p>Ton message doit maintenant atteindre les sondes qui explorent les planètes. En kilomètres, les nombres deviennent énormes.
+  Les astronomes utilisent une unité plus grande : la distance moyenne entre la Terre et le Soleil.</p>
+  <div class="doc"><p><b>1 unité astronomique (ua) = 150 millions de km</b> = 150 000 000 km (distance moyenne Terre-Soleil).</p>
+  <p>Pour convertir des millions de km en ua : <b>distance en ua = distance en millions de km ÷ 150</b>.</p></div>
+  <h3>Place les planètes</h3>
+  <p>Distances moyennes au Soleil, en <b>millions de km</b> :
+  ${PLA.map(p=>`${p[0]} ${nf(p[1])}`).join(" · ")}.<br>Convertis chaque distance en ua, puis fais glisser chaque planète au bon endroit sur sa règle
+  (ou clique dessus et utilise les flèches du clavier). Elle devient verte quand elle est bien placée.</p>
+  <p class="reg">Règle du haut : les planètes rocheuses (telluriques), de 0 à 2 ua. Règle du bas : les planètes géantes, de 0 à 32 ua.</p>
+  <svg id="regles" viewBox="0 0 900 330" class="ciel" role="application" aria-label="Deux règles graduées en unités astronomiques avec les planètes à placer"></svg>
+  <p id="placeMsg" class="fb info">Planètes bien placées : 0 sur 8.</p>
+  <div id="qs"></div>`;
+  regles();
+  const qs = $("#qs");
+  num(qs,"e2a","1. Combien de kilomètres y a-t-il entre Jupiter et le Soleil, si Jupiter est à 5,2 ua ? (en millions de km)",780,"millions de km",0.02,"5,2 × 150 = 780 millions de km.","multiplie par 150.");
+  num(qs,"e2b","2. Neptune est à 4 500 millions de km du Soleil. Combien d'ua ?",30,"ua",0.02,"4 500 ÷ 150 = 30 ua : Neptune est 30 fois plus loin du Soleil que la Terre.","divise par 150.");
+  qcm(qs,"e2c","3. Pourquoi l'ua n'est-elle pas pratique pour mesurer la distance Hong Kong → Paris ?",
+    ["Parce qu'on obtiendrait un nombre minuscule (0,000 064 ua)","Parce que l'ua ne s'utilise que pour le Soleil","Parce qu'une ua est plus petite qu'un kilomètre","Parce qu'on ne peut pas convertir des km en ua"],0,
+    "On choisit l'unité adaptée à l'échelle : le km sur Terre, l'ua dans le système solaire.");
+});
+function regles(){
+  const svg = $("#regles"), W = 900, X0 = 50, X1 = 860;
+  const R = [{y:110,max:2,pl:[0,1,2,3]},{y:260,max:32,pl:[4,5,6,7]}];
+  const x = (r,v) => X0 + (X1-X0) * v / r.max;
+  let h = `<g fill="#fff">${Array.from({length:60},(_,i)=>`<circle cx="${(i*149)%W}" cy="${(i*83)%330}" r="${i%5?0.8:1.4}" opacity=".7"/>`).join("")}</g>`;
+  R.forEach(r=>{
+    h += `<line x1="${X0}" y1="${r.y}" x2="${X1}" y2="${r.y}" stroke="#cfd6ff" stroke-width="2"/>`;
+    h += `<circle cx="${X0}" cy="${r.y}" r="14" fill="#ffcc33"/><text x="${X0}" y="${r.y+34}" fill="#ffcc33" font-size="13" text-anchor="middle">Soleil</text>`;
+    const pas = r.max === 2 ? 0.25 : 2;
+    for (let v = pas; v <= r.max + 1e-9; v += pas){
+      const big = r.max === 2 ? Math.abs(v*2 - Math.round(v*2)) < 1e-9 : v % 4 === 0;
+      h += `<line x1="${x(r,v)}" y1="${r.y-(big?9:5)}" x2="${x(r,v)}" y2="${r.y+(big?9:5)}" stroke="#cfd6ff"/>`;
+      if (big) h += `<text x="${x(r,v)}" y="${r.y+26}" fill="#cfd6ff" font-size="12" text-anchor="middle">${nf(v,2)}</text>`;
+    }
+    h += `<text x="${X1}" y="${r.y+44}" fill="#cfd6ff" font-size="12" text-anchor="end">distance au Soleil (ua)</text>`;
+  });
+  svg.innerHTML = h;
+  const pos = ETAT.rep.e2pos || {};
+  R.forEach((r,ri)=>r.pl.forEach((pi,k)=>{
+    const p = PLA[pi], g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("tabindex","0"); g.setAttribute("role","slider"); g.setAttribute("aria-label",p[0]);
+    g.style.cursor = "grab";
+    const v0 = pos[pi] !== undefined ? pos[pi] : null;
+    const yDep = r.y - 52, xDep = X0 + 120 + k * 150;
+    g.innerHTML = `<line class="tige" stroke="#fff" stroke-dasharray="3 3" opacity="0"/><circle r="${p[4]+8}" fill="transparent"/><circle class="pl" r="${p[4]}" fill="${p[3]}" stroke="#fff" stroke-width="1.5"/><text y="${-p[4]-6}" fill="#fff" font-size="13" text-anchor="middle">${p[0]}</text>`;
+    svg.appendChild(g);
+    let val = v0;
+    const bien = () => val !== null && Math.abs(val - p[2]) <= Math.max(0.06, p[2]*0.08);
+    const poser = () => {
+      const cx = val === null ? xDep : x(r,val), cy = val === null ? yDep : r.y;
+      g.setAttribute("transform",`translate(${cx},${cy})`);
+      g.setAttribute("aria-valuetext", val === null ? "pas encore placée" : nf(val,2)+" ua");
+      g.querySelector(".pl").setAttribute("stroke", bien() ? "#5fd08f" : "#fff");
+      g.querySelector(".pl").setAttribute("stroke-width", bien() ? 4 : 1.5);
+    };
+    const fixer = v => { val = Math.max(0, Math.min(r.max, v)); pos[pi] = val; ETAT.rep.e2pos = pos; poser(); compter(); };
+    poser();
+    const versV = ev => { const b = svg.getBoundingClientRect(); const sx = (ev.clientX - b.left) * W / b.width; return (sx - X0) / (X1 - X0) * r.max; };
+    g._drag = ev => { g.style.cursor="grabbing";
+      const mv = e => fixer(versV(e)); const up = () => { g.style.cursor="grab"; svg.removeEventListener("pointermove",mv); svg.removeEventListener("pointerup",up); svg.removeEventListener("pointercancel",up); sauver(); };
+      svg.addEventListener("pointermove",mv); svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); mv(ev); };
+    g._xy = () => { const t = g.getAttribute("transform").match(/translate\(([-\d.]+),([-\d.]+)\)/); return [+t[1], +t[2]]; };
+    g.addEventListener("keydown", e => { if (ETAT.rep.e2place === true) return; const st = r.max === 2 ? 0.01 : 0.1;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); fixer((val ?? 0) + (e.shiftKey ? st*10 : st)); sauver(); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); fixer((val ?? 0) - (e.shiftKey ? st*10 : st)); sauver(); } });
+    g._bien = bien;
+  }));
+  // Sur téléphone, les planètes sont petites : on attrape la planète la plus proche du doigt.
+  svg.addEventListener("pointerdown", ev => {
+    if (ETAT.rep.e2place === true) return;
+    const b = svg.getBoundingClientRect(), k = W / b.width, sx = (ev.clientX - b.left) * k, sy = (ev.clientY - b.top) * k;
+    let best = null, dmin = Math.max(30, 28 * k);
+    svg.querySelectorAll("g[role=slider]").forEach(g => { const [gx, gy] = g._xy(), d = Math.hypot(gx - sx, gy - sy); if (d < dmin) { dmin = d; best = g; } });
+    if (!best) return;
+    ev.preventDefault(); svg.setPointerCapture(ev.pointerId); best.focus({preventScroll:true}); best._drag(ev);
+  });
+  const compter = () => {
+    const gs = [...svg.querySelectorAll("g[role=slider]")], n = gs.filter(g=>g._bien()).length;
+    const m = $("#placeMsg");
+    if (n === 8 && ETAT.rep.e2place !== true) { ETAT.rep.e2place = true; noter("e2place", 1); sauver(); verifierEtape(); }
+    if (m) { m.className = "fb " + (n === 8 ? "ok" : "info"); m.textContent = n === 8 ? "Bravo, les 8 planètes sont bien placées ! Les planètes géantes sont bien plus loin que les planètes telluriques." : `Planètes bien placées : ${n} sur 8.`; }
+  };
+  compter();
+}
+
+/* 3. La maquette */
+etape("Étape 3 · Une maquette à Tsim Sha Tsui", "Maquette", ["e3a","e3b","e3c","e3d"], el => {
+  el.innerHTML = `<h2>Étape 3 · Une maquette à Tsim Sha Tsui</h2>
+  <p>Pour la journée portes ouvertes de la station, on construit une maquette du système solaire le long de la promenade de Tsim Sha Tsui.
+  Le Soleil est posé devant l'embarcadère du Star Ferry.</p>
+  <div class="doc"><p>Échelle de la maquette : <b>1 ua → 100 m</b>.</p><p>Rappel : Terre 1 ua · Jupiter 5,2 ua · Neptune 30 ua.</p></div>
+  <div id="qs"></div>`;
+  const qs = $("#qs");
+  num(qs,"e3a","1. À combien de mètres du Soleil faut-il placer la Terre ?",100,"m",0.01,"1 ua → 100 m.");
+  num(qs,"e3b","2. Et Jupiter ?",520,"m",0.02,"5,2 × 100 = 520 m.","multiplie la distance en ua par 100.");
+  num(qs,"e3c","3. Et Neptune ? (en mètres)",3000,"m",0.02,"30 × 100 = 3 000 m, soit 3 km : plus loin que la marche de l'embarcadère jusqu'à Jordan !","30 ua × 100 m.");
+  qcm(qs,"e3d","4. L'étoile la plus proche du Soleil, Proxima du Centaure, est à environ 266 000 ua. Où faudrait-il la placer sur la maquette ?",
+    ["À l'autre bout de Hong Kong (environ 30 km)","À Pékin (environ 2 000 km)","À environ 26 600 km : plus de la moitié du tour de la Terre","Sur la Lune"],2,
+    "266 000 × 100 m = 26 600 000 m = 26 600 km. Entre les étoiles, il y a surtout… du vide. Même l'ua devient trop petite !");
+});
+
+/* 4. À la vitesse de la lumière */
+const CIB = [["Lune",384000],["Soleil",150e6],["Mars (au plus près)",56e6],["Mars (au plus loin)",400e6],["Neptune",4500e6]];
+etape("Étape 4 · À la vitesse de la lumière", "Vitesse de la lumière", ["e4a","e4b","e4c","e4d"], el => {
+  el.innerHTML = `<h2>Étape 4 · À la vitesse de la lumière</h2>
+  <p>Ton message radio voyage à la <b>vitesse de la lumière</b>. Rien ne va plus vite.</p>
+  <div class="doc"><p><b>Vitesse de la lumière dans le vide : c = 300 000 km/s</b> (300 000 kilomètres par seconde !).</p>
+  <p>Durée du trajet : <b>t = d ÷ v</b> (d en km, v en km/s, t en s).</p></div>
+  <p>Choisis une cible, puis envoie ton message. L'horloge compte le temps réel du trajet (accéléré pour les cibles lointaines).</p>
+  <div class="cibles" id="cibles">${CIB.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i?"false":"true"}">${c[0]}</button>`).join("")}</div>
+  <svg id="vol" viewBox="0 0 900 140" style="min-height:110px" class="ciel" aria-label="Le message part de la Terre vers la cible choisie"></svg>
+  <div class="suite"><button id="envoi">📡 Envoyer le message</button><span class="horloge" id="hor">0 s</span><span class="reg" id="acc"></span></div>
+  <div id="qs"></div>`;
+  let ci = 0, anim = null;
+  const svg = $("#vol");
+  const dessiner = (f) => {
+    const c = CIB[ci];
+    svg.innerHTML = `<circle cx="60" cy="70" r="16" fill="#3b82f6"/><text x="60" y="110" fill="#fff" font-size="13" text-anchor="middle">Hong Kong</text>
+      <circle cx="840" cy="70" r="14" fill="${ci===1?"#ffcc33":ci===0?"#d6d3d1":ci===4?"#4466e0":"#d9622b"}"/><text x="840" y="110" fill="#fff" font-size="13" text-anchor="middle">${c[0].split(" ")[0]}</text>
+      <line x1="80" y1="70" x2="${80+(740)*f}" y2="70" stroke="#ffe066" stroke-width="3"/><circle cx="${80+740*f}" cy="70" r="6" fill="#ffe066"/>
+      <text x="450" y="28" fill="#cfd6ff" font-size="13" text-anchor="middle">${nf(c[1])} km</text>`;
+  };
+  const fmtT = s => s < 60 ? `${nf(s,1)} s` : s < 3600 ? `${Math.floor(s/60)} min ${nf(s%60,0)} s` : `${Math.floor(s/3600)} h ${Math.floor((s%3600)/60)} min`;
+  dessiner(0);
+  $("#cibles").querySelectorAll("button").forEach(b=>b.onclick=()=>{ cancelAnimationFrame(anim); ci=+b.dataset.i; $("#cibles").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); dessiner(0); $("#hor").textContent="0 s"; $("#acc").textContent=""; });
+  $("#envoi").onclick = () => {
+    cancelAnimationFrame(anim);
+    const T = CIB[ci][1] / 300000, dur = Math.min(T, 6), acc = T / dur, t0 = performance.now();
+    $("#acc").textContent = acc > 1.01 ? `(film accéléré ×${nf(acc,0)})` : "(temps réel)";
+    const pas = now => { const e = Math.min(1, (now - t0) / 1000 / dur); dessiner(e); $("#hor").textContent = fmtT(e * T); if (e < 1) anim = requestAnimationFrame(pas); else $("#hor").textContent = "Reçu après " + fmtT(T); };
+    anim = requestAnimationFrame(pas);
+  };
+  const qs = $("#qs");
+  num(qs,"e4a","1. Calcule la durée du trajet du message jusqu'à la Lune (384 000 km). Arrondis au dixième.",1.28,"s",0.04,"t = 384 000 ÷ 300 000 ≈ 1,3 s.","t = d ÷ v = 384 000 ÷ 300 000.");
+  num(qs,"e4b","2. Calcule la durée du trajet de la lumière du Soleil jusqu'à la Terre (150 000 000 km), en secondes.",500,"s",0.01,"t = 150 000 000 ÷ 300 000 = 500 s, soit 8 min 20 s.","t = 150 000 000 ÷ 300 000.");
+  num(qs,"e4c","3. Convertis ces 500 s en minutes (arrondis au dixième).",8.3,"min",0.02,"500 ÷ 60 ≈ 8,3 min, soit 8 min 20 s.","1 min = 60 s.");
+  qcm(qs,"e4d","4. Un robot roule sur Mars. Peut-on le piloter depuis Hong Kong avec une manette, comme une voiture télécommandée ?",
+    ["Oui, car la lumière arrive instantanément","Oui, car Mars est très proche","Non, car chaque ordre met entre 3 et 22 minutes pour arriver","Non, car les ondes radio ne vont pas dans l'espace"],2,
+    "Entre 3 min (Mars au plus près) et 22 min (au plus loin) pour l'aller, autant pour voir le résultat : les robots martiens se conduisent seuls.");
+});
+
+/* 5. L'année-lumière */
+etape("Étape 5 · L'année-lumière", "L'année-lumière", ["e5a","e5b","e5c","e5d","e5e"], el => {
+  el.innerHTML = `<h2>Étape 5 · L'année-lumière</h2>
+  <p>Cap sur les étoiles ! À l'étape 3, tu as vu que même l'ua est trop petite. On utilise alors la distance parcourue par la lumière en un an.</p>
+  <div class="doc"><p><b>1 année-lumière (al)</b> = distance parcourue par la lumière, dans le vide, en 1 an.</p>
+  <p>⚠️ Malgré son nom, <b>l'année-lumière est une distance</b>, pas une durée.</p></div>
+  <h3>Calcule une année-lumière, en 3 étapes</h3>
+  <div id="qs"></div>`;
+  const qs = $("#qs");
+  num(qs,"e5a","1. Combien de secondes y a-t-il dans une journée ? (60 s × 60 min × 24 h)",86400,"s",0,"60 × 60 × 24 = 86 400 s.");
+  num(qs,"e5b","2. Et dans une année de 365 jours ?",31536000,"s",0.001,"86 400 × 365 = 31 536 000 s : environ 31,5 millions de secondes.","multiplie 86 400 par 365.");
+  num(qs,"e5c","3. Distance parcourue par la lumière en un an : d = v × t = 300 000 km/s × 31 536 000 s. Donne le résultat en milliards de km (arrondi à l'unité).",9461,"milliards de km",0.01,"300 000 × 31 536 000 ≈ 9 461 000 000 000 km, soit environ 9 500 milliards de km (9,5 × 10¹² km).","calcule 300 000 × 31 536 000, puis divise par 1 000 000 000.");
+  qcm(qs,"e5d","4. « L'étoile Proxima du Centaure est à 4,2 années-lumière. » Cette phrase donne…",
+    ["une durée : il faut 4,2 ans pour y aller en fusée","une distance : la lumière met 4,2 ans pour venir jusqu'à nous","une vitesse","l'âge de l'étoile"],1,
+    "L'année-lumière est une distance. La lumière de Proxima voyage 4,2 ans pour nous parvenir. En fusée, il faudrait des dizaines de milliers d'années.");
+  qcm(qs,"e5e","5. Notre galaxie, la Voie lactée, mesure environ 100 000 al de diamètre. Combien de temps la lumière met-elle pour la traverser ?",
+    ["100 000 secondes","100 000 jours","100 000 ans","on ne peut pas savoir"],2,
+    "Par définition, la lumière parcourt 1 al en 1 an : 100 000 al en 100 000 ans.");
+});
+
+/* 6. Voir dans le passé */
+const PAIRES = [["La Lune (1,3 seconde-lumière)","Il y a 1,3 seconde"],["Le Soleil (8 minutes-lumière)","Il y a 8 minutes"],
+  ["Sirius (8,6 al)","Vers 2018, quand tu étais à l'école primaire"],["L'étoile Polaire (environ 430 al)","À la fin du XVIᵉ siècle"],
+  ["La galaxie d'Andromède (2,5 millions d'al)","Quand vivaient les premiers humains (genre Homo)"]];
+etape("Étape 6 · Regarder dans le passé", "Voir le passé", ["e6paires","e6a"], el => {
+  el.innerHTML = `<h2>Étape 6 · Regarder dans le passé</h2>
+  <p>Ce soir, depuis Victoria Peak (loin des lumières de la ville, par une nuit claire), tu observes le ciel. Mais la lumière que tu reçois est partie
+  il y a longtemps : <b>voir loin, c'est voir dans le passé</b>.</p>
+  <div class="doc"><p>Un astre situé à <b>N années-lumière</b> est vu tel qu'il était <b>il y a N années</b>.</p></div>
+  <h3>Associe chaque astre au moment où est partie la lumière que tu vois ce soir</h3>
+  <p class="reg">Clique sur un astre à gauche, puis sur un moment à droite.</p>
+  <div class="paires"><div class="col" id="pg"></div><div class="col" id="pd"></div></div>
+  <p id="pmsg" class="fb info">Paires trouvées : 0 sur 5.</p>
+  <div id="qs"></div>`;
+  const fait = ETAT.rep.e6ok || [], ordreD = [3,0,4,1,2];
+  let sel = null, erreurs = ETAT.rep.e6err || 0;
+  $("#pg").innerHTML = PAIRES.map((p,i)=>`<button type="button" data-g="${i}">${p[0]}</button>`).join("");
+  $("#pd").innerHTML = ordreD.map(i=>`<button type="button" data-d="${i}">${PAIRES[i][1]}</button>`).join("");
+  const maj = () => {
+    document.querySelectorAll("[data-g],[data-d]").forEach(b=>{ const i = +(b.dataset.g ?? b.dataset.d); b.classList.toggle("ok", fait.includes(i)); b.disabled = fait.includes(i); b.classList.toggle("sel", b.dataset.g !== undefined && +b.dataset.g === sel); });
+    $("#pmsg").textContent = `Paires trouvées : ${fait.length} sur 5.`;
+    if (fait.length === 5 && ETAT.rep.e6paires !== true) { ETAT.rep.e6paires = true; noter("e6paires", erreurs === 0 ? 1 : erreurs <= 2 ? 2 : 3); sauver(); verifierEtape(); }
+    if (fait.length === 5) { $("#pmsg").className = "fb ok"; $("#pmsg").textContent = "Bravo ! Plus un astre est loin, plus sa lumière est ancienne."; }
+  };
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ sel = +b.dataset.g; maj(); });
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
+    if (sel === null) { $("#pmsg").textContent = "Choisis d'abord un astre à gauche."; return; }
+    if (+b.dataset.d === sel) { fait.push(sel); ETAT.rep.e6ok = fait; sel = null; sauver(); maj(); }
+    else { erreurs++; ETAT.rep.e6err = erreurs; sauver(); b.classList.add("ko"); setTimeout(()=>b.classList.remove("ko"),600); }
+  });
+  maj();
+  qcm($("#qs"),"e6a","Une étoile située à 1 000 al explose aujourd'hui. Quand les astronomes sur Terre verront-ils l'explosion ?",
+    ["Ce soir","Dans 1 000 jours","Dans 1 000 ans","Ils l'ont déjà vue il y a 1 000 ans"],2,
+    "La lumière de l'explosion doit d'abord parcourir 1 000 al : il lui faut 1 000 ans.");
+});
+
+/* 7. Défi final : la bonne unité */
+const TRI = [["Hong Kong → Shenzhen","km"],["Le diamètre de la Lune","km"],["Le tour de l'île de Hong Kong à vélo","km"],["La Terre → Mars","ua"],
+  ["Le Soleil → Saturne","ua"],["L'orbite d'une comète autour du Soleil","ua"],["Le Soleil → l'étoile Sirius","al"],["Le diamètre de la Voie lactée","al"],
+  ["La Terre → la galaxie d'Andromède","al"],["La Terre → la Station spatiale internationale","km"]];
+etape("Étape 7 · Défi final : la bonne unité", "Défi final", ["e7tri","e7a"], el => {
+  el.innerHTML = `<h2>Étape 7 · Défi final : la bonne unité</h2>
+  <p>Dernière épreuve avant ton badge : pour chaque distance, choisis l'unité la plus adaptée.</p>
+  <div class="carteTri" id="tc"></div>
+  <div class="tri"><button type="button" data-u="km">kilomètre (km)</button><button type="button" data-u="ua">unité astronomique (ua)</button><button type="button" data-u="al">année-lumière (al)</button></div>
+  <p id="tmsg" class="fb info"></p>
+  <div id="qs"></div>`;
+  let k = ETAT.rep.e7k || 0, err = ETAT.rep.e7err || 0;
+  const montrer = () => {
+    if (k >= TRI.length) { $("#tc").textContent = "✔ Tri terminé"; document.querySelectorAll("[data-u]").forEach(b=>b.disabled=true);
+      $("#tmsg").className = "fb ok"; $("#tmsg").textContent = `Tri terminé avec ${err} erreur${err>1?"s":""}.`;
+      if (ETAT.rep.e7tri !== true) { ETAT.rep.e7tri = true; noter("e7tri", err === 0 ? 1 : err <= 2 ? 2 : 3); sauver(); verifierEtape(); } return; }
+    $("#tc").textContent = TRI[k][0]; $("#tmsg").className = "fb info"; $("#tmsg").textContent = `Distance ${k+1} sur ${TRI.length} · erreurs : ${err}`;
+  };
+  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{
+    if (b.dataset.u === TRI[k][1]) { k++; ETAT.rep.e7k = k; sauver(); montrer(); }
+    else { err++; ETAT.rep.e7err = err; sauver(); $("#tmsg").className = "fb ko"; $("#tmsg").textContent = `Pas cette unité pour « ${TRI[k][0]} ». Réessaie (erreurs : ${err}).`; }
+  });
+  montrer();
+  qcm($("#qs"),"e7a","Dernière question : range ces unités de la plus petite à la plus grande.",
+    ["km < al < ua","ua < km < al","km < ua < al","al < ua < km"],2,
+    "1 km < 1 ua (150 millions de km) < 1 al (environ 9 500 milliards de km, soit 63 000 ua).");
+});
+
+/* bilan */
+function bilan(el){
+  const p = totalPts(), m = MAXPTS(), r = p / m;
+  const badge = r >= 0.85 ? ["🌌","Messager ou messagère des galaxies"] : r >= 0.6 ? ["⭐","Messager ou messagère des étoiles"] : ["🪐","Messager ou messagère du système solaire"];
+  el.innerHTML = `<h2>Mission accomplie !</h2>
+  <div class="badge" aria-hidden="true">${badge[0]}</div>
+  <p style="text-align:center"><b>${badge[1]}</b><br>Score : <b>${p} / ${m} points</b> (2 points par réponse juste du premier coup, 1 point au deuxième essai).</p>
+  <div class="retenir"><h3>À retenir (à recopier dans ton cahier)</h3>
+  <ul>
+    <li>On choisit l'unité de distance adaptée à l'échelle : le <b>kilomètre</b> sur Terre, l'<b>unité astronomique</b> dans le système solaire, l'<b>année-lumière</b> pour les étoiles et les galaxies.</li>
+    <li><b>1 ua = 150 millions de km</b> : c'est la distance moyenne entre la Terre et le Soleil. Neptune est à 30 ua du Soleil.</li>
+    <li>La lumière se propage dans le vide à <b>300 000 km/s</b>. Elle met 1,3 s pour venir de la Lune et 8 min 20 s pour venir du Soleil.</li>
+    <li><b>1 année-lumière</b> est la <b>distance</b> parcourue par la lumière en un an : environ <b>9 500 milliards de km</b>.</li>
+    <li>Un astre situé à N années-lumière est vu tel qu'il était il y a N années : <b>voir loin, c'est voir dans le passé</b>.</li>
+    <li>L'Univers est surtout fait de vide : les distances entre les étoiles sont immenses par rapport à leur taille.</li>
+  </ul></div>
+  <p class="reg">Note ton score et ton badge dans ton cahier sous le « À retenir ». Tu peux recommencer la mission pour améliorer ton score.</p>
+  <div class="suite"><button class="ghost" id="recommencer">Recommencer la mission</button></div>`;
+  $("#recommencer").onclick = () => { if (confirm("Effacer ta progression et recommencer la mission ?")) { ETAT = { etape:0, faites:[], pts:{}, rep:{} }; sauver(); aller(0); majScore(); } };
+}
+
+/* ---------------- navigation ---------------- */
+QUESTIONS_TOTAL = ETAPES.reduce((a,e)=>a+e.q.length,0);
+function majScore(){
+  const p = totalPts(), m = MAXPTS(), n = Math.round(5 * p / m);
+  $("#sc-pts").textContent = `${p} point${p>1?"s":""} sur ${m}`;
+  $("#sc-et").textContent = "★".repeat(n) + "☆".repeat(5-n);
+  $("#sc-fin").textContent = `${ETAT.faites.length} étape${ETAT.faites.length>1?"s":""} sur ${ETAPES.length} réussie${ETAT.faites.length>1?"s":""}`;
+}
+const ouverte = i => i === 0 || i === ETAPES.length ? (i === 0 || ETAT.faites.length === ETAPES.length) : ETAT.faites.includes(i-1);
+function majCarte(){
+  $("#carte").innerHTML = ETAPES.map((e,i)=>`<li><button type="button" data-e="${i}" ${ouverte(i)?"":"disabled"} class="${ETAT.faites.includes(i)?"fait":""}" ${ETAT.etape===i?'aria-current="step"':""}><b>${ETAT.faites.includes(i)?"✔ ":ouverte(i)?"":"🔒 "}${i+1}</b>${e.court}</button></li>`).join("")
+    + `<li><button type="button" data-e="${ETAPES.length}" ${ouverte(ETAPES.length)?"":"disabled"} ${ETAT.etape===ETAPES.length?'aria-current="step"':""}><b>${ouverte(ETAPES.length)?"🏅":"🔒"}</b>Badge et bilan</button></li>`;
+  $("#carte").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>aller(+b.dataset.e));
+  majScore();
+}
+function aller(i){
+  if (!ouverte(i)) i = 0;
+  ETAT.etape = i; sauver();
+  const el = $("#etape");
+  if (i === ETAPES.length) { QIDS = []; bilan(el); majCarte(); return; }
+  const e = ETAPES[i]; QIDS = e.q;
+  e.f(el);
+  const s = document.createElement("div"); s.className = "suite cache"; s.id = "suite";
+  s.innerHTML = i + 1 < ETAPES.length ? `<button id="next">Étape suivante →</button>` : `<button id="next">Recevoir mon badge 🏅</button>`;
+  el.appendChild(s);
+  $("#next").onclick = () => { aller(i + 1); el.scrollIntoView({behavior:"smooth", block:"start"}); };
+  majCarte(); verifierEtape();
+}
+aller(ETAT.etape || 0);
+</script>
+</body>
+</html>
