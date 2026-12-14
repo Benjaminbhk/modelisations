@@ -5,6 +5,8 @@
 //   niveau : facultatif, "seconde" par défaut ; "quatrieme" pour la 4e (thèmes de la 4e dans niveaux.js :
 //            "matiere-4" | "mouvement-4" | "energie-4" | "signaux-4") ; "terminale" pour la Terminale
 //            (thèmes "matiere-t" | "mouvement-t" | "energie-t" | "ondes-t")
+//   type : facultatif ; "activite" = activité-jeu d'un chapitre (ex. mission de 4e) : sur le site élèves, elle va dans
+//          l'onglet « Activités et exercices » du chapitre, pas dans « Modélisations »
 window.THEMES = [
   { id: "matiere",   titre: "Constitution et transformations de la matière", couleur: "#7a3fd0" },
   { id: "mouvement", titre: "Mouvement et interactions",                      couleur: "#1f7fbf" },
@@ -263,6 +265,7 @@ window.CATALOGUE = [
   },
   {
     dossier: "mission-hong-kong-univers",
+    type: "activite",
     titre: "Mission : un message de Hong Kong",
     resume: "Activité-jeu en 7 étapes (environ 1 h) : envoyer un message de Tsim Sha Tsui jusqu'aux galaxies. Kilomètre, unité astronomique et année-lumière, placer les planètes en ua, maquette du système solaire, durée du trajet de la lumière, calcul de l'année-lumière, voir dans le passé, choisir la bonne unité. Points, badge et « À retenir ».",
     theme: "matiere-4",
