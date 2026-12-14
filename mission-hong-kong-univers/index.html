@@ -230,8 +230,8 @@ etape("Étape 2 · L'unité astronomique", "L'unité astronomique", ["e2place","
   <p>Distances moyennes au Soleil, en <b>millions de km</b> :
   ${PLA.map(p=>`${p[0]} ${nf(p[1])}`).join(" · ")}.<br>Convertis chaque distance en ua, puis fais glisser chaque planète au bon endroit sur sa règle
   (ou clique dessus et utilise les flèches du clavier). Elle devient verte quand elle est bien placée.</p>
-  <p class="reg">Règle du haut : les planètes rocheuses (telluriques), de 0 à 2 ua. Règle du bas : les planètes géantes, de 0 à 32 ua.</p>
-  <svg id="regles" viewBox="0 0 900 330" class="ciel" role="application" aria-label="Deux règles graduées en unités astronomiques avec les planètes à placer"></svg>
+  <p class="reg">Règle du haut : les planètes rocheuses (telluriques), de 0 à 2 ua. Règle du bas : les planètes géantes, de 0 à 32 ua. Les 2 premières ua de la règle du bas, c'est toute la règle du haut : les planètes rocheuses y réapparaissent en petits points.</p>
+  <svg id="regles" viewBox="0 0 900 350" class="ciel" role="application" aria-label="Deux règles graduées en unités astronomiques avec les planètes à placer"></svg>
   <p id="placeMsg" class="fb info">Planètes bien placées : 0 sur 8.</p>
   <div id="qs"></div>`;
   regles();
@@ -246,7 +246,7 @@ function regles(){
   const svg = $("#regles"), W = 900, X0 = 50, X1 = 860;
   const R = [{y:110,max:2,pl:[0,1,2,3]},{y:260,max:32,pl:[4,5,6,7]}];
   const x = (r,v) => X0 + (X1-X0) * v / r.max;
-  let h = `<g fill="#fff">${Array.from({length:60},(_,i)=>`<circle cx="${(i*149)%W}" cy="${(i*83)%330}" r="${i%5?0.8:1.4}" opacity=".7"/>`).join("")}</g>`;
+  let h = `<g fill="#fff">${Array.from({length:60},(_,i)=>`<circle cx="${(i*149)%W}" cy="${(i*83)%350}" r="${i%5?0.8:1.4}" opacity=".7"/>`).join("")}</g>`;
   R.forEach(r=>{
     h += `<line x1="${X0}" y1="${r.y}" x2="${X1}" y2="${r.y}" stroke="#cfd6ff" stroke-width="2"/>`;
     h += `<circle cx="${X0}" cy="${r.y}" r="14" fill="#ffcc33"/><text x="${X0}" y="${r.y+34}" fill="#ffcc33" font-size="13" text-anchor="middle">Soleil</text>`;
@@ -258,6 +258,18 @@ function regles(){
     }
     h += `<text x="${X1}" y="${r.y+44}" fill="#cfd6ff" font-size="12" text-anchor="end">distance au Soleil (ua)</text>`;
   });
+  // Zoom : la règle du haut (0 à 2 ua) correspond au tout début de la règle du bas.
+  const [H, B] = R, xb2 = x(B,2);
+  h += `<g pointer-events="none">
+    <polygon points="${X0},${H.y+12} ${X1},${H.y+12} ${xb2},${B.y-8} ${X0},${B.y-8}" fill="#a79dff" opacity=".13"/>
+    <line x1="${X1}" y1="${H.y+12}" x2="${xb2}" y2="${B.y-8}" stroke="#a79dff" stroke-dasharray="5 4" marker-end="url(#fl)"/>
+    <line x1="${X0}" y1="${H.y+12}" x2="${X0}" y2="${B.y-8}" stroke="#a79dff" stroke-dasharray="5 4"/>
+    <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a79dff"/></marker></defs>
+    <line x1="${X0}" y1="${B.y}" x2="${xb2}" y2="${B.y}" stroke="#a79dff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+    <text x="${X0+34+3*78+52}" y="${B.y+74}" fill="#d9d4ff" font-size="12">← les planètes rocheuses, entre 0 et 2 ua : toute la règle du haut tient dans ce petit bout</text>
+    ${H.pl.map((pi,k)=>`<g id="mini-${pi}" visibility="hidden"><line class="ml" stroke="${PLA[pi][3]}" stroke-width="1"/><circle class="mc" r="3" fill="${PLA[pi][3]}" stroke="#fff" stroke-width=".8"/>
+      <text class="mt" x="${X0+34+k*78}" y="${B.y+74}" fill="${PLA[pi][3]}" font-size="12" text-anchor="middle">${PLA[pi][0]}</text></g>`).join("")}
+  </g>`;
   svg.innerHTML = h;
   const pos = ETAT.rep.e2pos || {};
   R.forEach((r,ri)=>r.pl.forEach((pi,k)=>{
@@ -276,6 +288,16 @@ function regles(){
       g.setAttribute("aria-valuetext", val === null ? "pas encore placée" : nf(val,2)+" ua");
       g.querySelector(".pl").setAttribute("stroke", bien() ? "#5fd08f" : "#fff");
       g.querySelector(".pl").setAttribute("stroke-width", bien() ? 4 : 1.5);
+      // Planète rocheuse : son petit point sur la règle du bas, relié à son nom.
+      const mini = ri === 0 && svg.querySelector("#mini-" + pi);
+      if (mini) {
+        mini.setAttribute("visibility", val === null ? "hidden" : "visible");
+        if (val !== null) {
+          const mx = x(R[1], val), my = R[1].y, tx = +mini.querySelector(".mt").getAttribute("x");
+          mini.querySelector(".mc").setAttribute("cx", mx); mini.querySelector(".mc").setAttribute("cy", my);
+          const l = mini.querySelector(".ml"); l.setAttribute("x1", mx); l.setAttribute("y1", my + 3); l.setAttribute("x2", tx); l.setAttribute("y2", my + 62);
+        }
+      }
     };
     const fixer = v => { val = Math.max(0, Math.min(r.max, v)); pos[pi] = val; ETAT.rep.e2pos = pos; poser(); compter(); };
     poser();
