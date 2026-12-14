@@ -37,6 +37,7 @@ Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : l
 | La lunette astronomique (Terminale) | https://benjaminbhk.github.io/modelisations/lunette-astronomique/ |
 | Les combustions (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/combustions/ |
 | La vitesse de la lumière (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vitesse-lumiere/ |
+| Mission : un message de Hong Kong (4e, activité-jeu, distances dans l'Univers) | https://benjaminbhk.github.io/modelisations/mission-hong-kong-univers/ |
 | Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/circuits-serie-derivation/ |
 | Mouvements et interactions dans l'espace (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/mecanique-espace/ |
 | La rétrogradation de Mars (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/retrogradation-mars/ |
