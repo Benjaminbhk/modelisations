@@ -406,22 +406,23 @@ etape("Étape 5 · L'année-lumière", "L'année-lumière", ["e5a","e5b","e5c","
 });
 
 /* 6. Voir dans le passé */
-const PAIRES = [["La Lune (1,3 seconde-lumière)","Il y a 1,3 seconde"],["Le Soleil (8 minutes-lumière)","Il y a 8 minutes"],
-  ["Sirius (8,6 al)","Vers 2018, quand tu étais à l'école primaire"],["L'étoile Polaire (environ 430 al)","À la fin du XVIᵉ siècle"],
-  ["La galaxie d'Andromède (2,5 millions d'al)","Quand vivaient les premiers humains (genre Homo)"]];
+// Sans les distances : l'élève raisonne par élimination (du plus proche au plus lointain). Les deux colonnes sont mélangées.
+const PAIRES = [["La Lune","Il y a 1,3 seconde"],["Le Soleil","Il y a 8 minutes"],
+  ["Sirius","Vers 2018, quand tu étais à l'école primaire"],["L'étoile Polaire","À la fin du XVIᵉ siècle"],
+  ["La galaxie d'Andromède","Quand vivaient les premiers humains (genre Homo)"]];
 etape("Étape 6 · Regarder dans le passé", "Voir le passé", ["e6paires","e6a"], el => {
   el.innerHTML = `<h2>Étape 6 · Regarder dans le passé</h2>
   <p>Ce soir, depuis Victoria Peak (loin des lumières de la ville, par une nuit claire), tu observes le ciel. Mais la lumière que tu reçois est partie
   il y a longtemps : <b>voir loin, c'est voir dans le passé</b>.</p>
   <div class="doc"><p>Un astre situé à <b>N années-lumière</b> est vu tel qu'il était <b>il y a N années</b>.</p></div>
   <h3>Associe chaque astre au moment où est partie la lumière que tu vois ce soir</h3>
-  <p class="reg">Clique sur un astre à gauche, puis sur un moment à droite.</p>
+  <p class="reg">Clique sur un astre à gauche, puis sur un moment à droite. Pas de distance donnée : réfléchis à quel astre est le plus proche, lequel est le plus lointain, et procède par élimination.</p>
   <div class="paires"><div class="col" id="pg"></div><div class="col" id="pd"></div></div>
   <p id="pmsg" class="fb info">Paires trouvées : 0 sur 5.</p>
   <div id="qs"></div>`;
-  const fait = ETAT.rep.e6ok || [], ordreD = [3,0,4,1,2];
+  const fait = ETAT.rep.e6ok || [], ordreG = [3,0,4,2,1], ordreD = [2,4,1,3,0];
   let sel = null, erreurs = ETAT.rep.e6err || 0;
-  $("#pg").innerHTML = PAIRES.map((p,i)=>`<button type="button" data-g="${i}">${p[0]}</button>`).join("");
+  $("#pg").innerHTML = ordreG.map(i=>`<button type="button" data-g="${i}">${PAIRES[i][0]}</button>`).join("");
   $("#pd").innerHTML = ordreD.map(i=>`<button type="button" data-d="${i}">${PAIRES[i][1]}</button>`).join("");
   const maj = () => {
     document.querySelectorAll("[data-g],[data-d]").forEach(b=>{ const i = +(b.dataset.g ?? b.dataset.d); b.classList.toggle("ok", fait.includes(i)); b.disabled = fait.includes(i); b.classList.toggle("sel", b.dataset.g !== undefined && +b.dataset.g === sel); });
